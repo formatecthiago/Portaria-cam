@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#121212">
-    <title>Admin — Histórico Portaria-cam</title>
+    <title>Admin — Histórico e Alertas Portaria-cam</title>
 
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -16,9 +16,12 @@
             min-height: 100vh;
         }
 
+        .container-geral {
+            max-width: 920px;
+            margin: 0 auto;
+        }
+
         .topo {
-            max-width: 900px;
-            margin: 0 auto 18px auto;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
@@ -28,6 +31,7 @@
             padding: 14px 16px;
             border-radius: 12px;
             border: 1px solid #333;
+            margin-bottom: 18px;
         }
 
         .titulo-area h1 {
@@ -67,9 +71,19 @@
             border-color: #00ffcc;
         }
 
+        .secao-titulo {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #00ffcc;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin: 20px 0 10px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
         .lista-unidades {
-            max-width: 900px;
-            margin: 0 auto;
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
             gap: 14px;
@@ -85,6 +99,7 @@
             align-items: center;
             box-shadow: 0 6px 18px rgba(0,0,0,0.45);
             transition: border-color 0.2s ease, transform 0.15s ease;
+            cursor: pointer;
         }
 
         .card-unidade:active {
@@ -95,7 +110,6 @@
             border-color: #00ffcc;
         }
 
-        /* Miniatura com contador pequeno e legível no canto */
         .thumb-box {
             position: relative;
             width: 84px;
@@ -105,7 +119,6 @@
             overflow: hidden;
             background: #000;
             border: 1px solid #444;
-            cursor: pointer;
         }
 
         .thumb-box img {
@@ -139,7 +152,6 @@
             font-size: 0.72rem;
             font-weight: 700;
             line-height: 1.25;
-            letter-spacing: 0.2px;
             pointer-events: none;
         }
 
@@ -178,18 +190,216 @@
             opacity: 0.9;
         }
 
+        /* Últimos 10 registros do dia */
+        .lista-dia {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .item-dia {
+            background: #1b1b1b;
+            border: 1px solid #2e2e2e;
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .item-dia:hover {
+            border-color: #00ffcc;
+        }
+
+        .mini-dia {
+            width: 52px;
+            height: 52px;
+            border-radius: 6px;
+            overflow: hidden;
+            background: #000;
+            border: 1px solid #444;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mini-dia img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .info-dia {
+            flex: 1;
+            min-width: 0;
+            font-size: 0.82rem;
+        }
+
+        .info-dia strong {
+            color: #00ffcc;
+        }
+
+        /* Central de Solicitações e Alertas */
+        .lista-solicitacoes, .lista-publicados {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card-solicitacao {
+            background: #1e1e1e;
+            border: 1px solid #383838;
+            border-left: 4px solid #ffa502;
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            transition: opacity 0.25s ease;
+        }
+
+        .card-solicitacao.standby-translucido {
+            opacity: 0.42;
+            border-left-color: #747d8c;
+        }
+
+        .card-publicado {
+            background: #1e1e1e;
+            border: 1px solid #383838;
+            border-left: 4px solid #ff4757;
+            border-radius: 12px;
+            padding: 12px 14px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .foto-solicitacao {
+            width: 88px;
+            height: 88px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #000;
+            border: 1px solid #444;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .foto-solicitacao img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .corpo-solicitacao {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .cabecalho-sol {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .badge-status {
+            font-size: 0.72rem;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 999px;
+            text-transform: uppercase;
+        }
+
+        .badge-pendente {
+            background: rgba(255, 165, 2, 0.18);
+            color: #ffa502;
+            border: 1px solid #ffa502;
+        }
+
+        .badge-standby {
+            background: rgba(116, 125, 140, 0.25);
+            color: #dfe4ea;
+            border: 1px solid #747d8c;
+        }
+
+        .badge-aprovado {
+            background: rgba(0, 255, 127, 0.16);
+            color: #00ff7f;
+            border: 1px solid #00ff7f;
+        }
+
+        .relato-box {
+            background: #141414;
+            border: 1px solid #2c2c2c;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.85rem;
+            color: #f1f1f1;
+            line-height: 1.45;
+            white-space: pre-wrap;
+            word-break: break-word;
+            margin: 8px 0 10px 0;
+        }
+
+        .botoes-decisao {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-aprovar-v {
+            background: #00ff00;
+            color: #121212;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-standby-x {
+            background: #2f3542;
+            color: #ff6b81;
+            border: 1px solid #ff4757;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-excluir-admin {
+            background: #ff4757;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
         .vazio {
-            max-width: 900px;
-            margin: 30px auto;
             text-align: center;
             color: #9aa0a6;
             background: #1e1e1e;
-            padding: 24px;
+            padding: 18px;
             border-radius: 12px;
             border: 1px dashed #3a3a3a;
+            font-size: 0.88rem;
         }
 
-        /* Modal para ampliar imagem ao tocar */
+        /* Modal Submenu da Unidade */
         .modal-ampliar {
             display: none;
             position: fixed;
@@ -207,7 +417,9 @@
 
         .modal-conteudo {
             width: 100%;
-            max-width: 520px;
+            max-width: 560px;
+            max-height: 90vh;
+            overflow-y: auto;
             background: #1b1b1b;
             border: 1px solid #444;
             border-radius: 12px;
@@ -216,9 +428,9 @@
         }
 
         .btn-fechar-modal {
-            position: absolute;
-            top: 10px;
-            right: 10px;
+            position: sticky;
+            top: 0;
+            float: right;
             width: 34px;
             height: 34px;
             border-radius: 50%;
@@ -228,36 +440,102 @@
             font-size: 1.1rem;
             font-weight: bold;
             cursor: pointer;
+            z-index: 10;
         }
 
         .img-ampliada-box {
             width: 100%;
-            max-height: 62vh;
+            max-height: 46vh;
             background: #000;
             border-radius: 8px;
             overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
 
         .img-ampliada-box img {
             width: 100%;
             height: auto;
-            max-height: 62vh;
+            max-height: 46vh;
             object-fit: contain;
             display: block;
+        }
+
+        .faixa-5-fotos {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            margin-bottom: 12px;
+        }
+
+        .thumb-5 {
+            width: 64px;
+            height: 64px;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 2px solid #444;
+            background: #000;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .thumb-5.ativa {
+            border-color: #00ffcc;
+        }
+
+        .thumb-5 img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
 
         .modal-detalhes {
             font-size: 0.85rem;
             color: #ddd;
-            line-height: 1.5;
+            line-height: 1.45;
+            margin-bottom: 12px;
         }
 
         .modal-detalhes strong {
             color: #00ffcc;
+        }
+
+        .submenu-7-titulo {
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: #00ffcc;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .lista-7-registros {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .linha-7-item {
+            background: #141414;
+            border: 1px solid #2b2b2b;
+            border-radius: 8px;
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .linha-7-item img {
+            width: 42px;
+            height: 42px;
+            border-radius: 5px;
+            object-fit: cover;
+            background: #000;
+            flex-shrink: 0;
         }
     </style>
 
@@ -265,32 +543,63 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 </head>
 <body>
+    <div class="container-geral">
+        <div class="topo">
+            <div class="titulo-area">
+                <h1>Admin — Histórico e Alertas</h1>
+                <p id="resumoTopo">Conectando ao histórico...</p>
+            </div>
+            <div class="controles">
+                <input
+                    type="text"
+                    id="filtroBusca"
+                    class="filtro-input"
+                    placeholder="Buscar unidade, CPF ou telefone..."
+                    oninput="renderizarTudo()"
+                >
+            </div>
+        </div>
 
-    <div class="topo">
-        <div class="titulo-area">
-            <h1>Admin — Registros por Unidade</h1>
-            <p id="resumoTopo">Conectando ao histórico...</p>
+        <!-- Solicitações enviadas pelos moradores para avaliação do Admin -->
+        <div class="secao-titulo">
+            <span>Solicitações de Alerta para Avaliação</span>
+            <span id="contadorSolicitacoes" style="font-size:0.8rem;color:#ffa502;">0</span>
         </div>
-        <div class="controles">
-            <input
-                type="text"
-                id="filtroBusca"
-                class="filtro-input"
-                placeholder="Buscar unidade, CPF ou telefone..."
-                oninput="renderizarLista()"
-            >
+        <div id="listaSolicitacoes" class="lista-solicitacoes"></div>
+        <div id="vazioSolicitacoes" class="vazio" style="display:none;">Nenhuma solicitação de alerta recebida.</div>
+
+        <!-- Alertas publicados (removíveis apenas pelo Admin) -->
+        <div class="secao-titulo">
+            <span>Alertas Publicados aos Moradores</span>
+            <span id="contadorPublicados" style="font-size:0.8rem;color:#00ff7f;">0</span>
         </div>
+        <div id="listaPublicados" class="lista-publicados"></div>
+        <div id="vazioPublicados" class="vazio" style="display:none;">Nenhum alerta publicado no momento.</div>
+
+        <!-- Unidades agrupadas (acumulativo + última imagem -> submenu com últimas 5 fotos e últimos 7 registros) -->
+        <div class="secao-titulo">
+            <span>Unidades (Últimos 7 Dias)</span>
+        </div>
+        <div id="listaUnidades" class="lista-unidades"></div>
+        <div id="estadoVazio" class="vazio" style="display:none;">Nenhum registro encontrado nos últimos 7 dias.</div>
+
+        <!-- Últimos 10 registros do dia -->
+        <div class="secao-titulo">
+            <span>Últimos 10 Registros do Dia</span>
+        </div>
+        <div id="listaUltimos10Dia" class="lista-dia"></div>
+        <div id="vazioUltimos10Dia" class="vazio" style="display:none;">Nenhum registro hoje até o momento.</div>
     </div>
 
-    <div id="listaUnidades" class="lista-unidades"></div>
-    <div id="estadoVazio" class="vazio" style="display: none;">Nenhum registro encontrado no histórico.</div>
-
-    <!-- Modal de Ampliação ao Tocar na Imagem -->
+    <!-- Modal Submenu da Unidade (Imagem Ampliada + Últimas 5 Fotos + Últimos 7 Registros) -->
     <div id="modalAmpliar" class="modal-ampliar" onclick="fecharModalSeFundo(event)">
         <div class="modal-conteudo">
-            <button class="btn-fechar-modal" onclick="fecharModal()">✕</button>
+            <button type="button" class="btn-fechar-modal" onclick="fecharModal()">✕</button>
             <div class="img-ampliada-box" id="boxImgAmpliada"></div>
+            <div class="faixa-5-fotos" id="faixa5Fotos"></div>
             <div class="modal-detalhes" id="detalhesModal"></div>
+            <div class="submenu-7-titulo">Últimos 7 Registros da Residência</div>
+            <div class="lista-7-registros" id="lista7RegistrosUnidade"></div>
         </div>
     </div>
 
@@ -305,14 +614,52 @@
         }
         const database = firebase.database();
 
+        const SETE_DIAS_MS = 7 * 24 * 60 * 60 * 1000;
+
         let registrosBrutos = [];
         let gruposAtuais = [];
+        let solicitacoesLista = [];
+        let publicadosLista = [];
 
         function ehImagemValida(src) {
             if (!src || typeof src !== "string") return false;
             const limpa = src.trim();
             if (!limpa || limpa === "http://localhost/" || limpa.startsWith("http://localhost")) return false;
             return limpa.startsWith("data:image/") || limpa.startsWith("https://");
+        }
+
+        function escaparHtml(texto) {
+            return String(texto || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function limparRegistrosAntigos7Dias(lista) {
+            const limite = Date.now() - SETE_DIAS_MS;
+            const validos = [];
+
+            lista.forEach((item) => {
+                const ts = Number(item.timestamp || 0);
+                if (ts > 0 && ts < limite) {
+                    if (item.id) {
+                        database.ref(`historico_chamadas/${item.id}`).remove().catch(() => {});
+                    }
+                } else {
+                    validos.push(item);
+                }
+            });
+
+            return validos;
+        }
+
+        function ehDoDiaAtual(item) {
+            const hojeStr = new Date().toLocaleDateString("pt-BR");
+            if (item.data === hojeStr) return true;
+            const ts = Number(item.timestamp || 0);
+            if (!ts) return false;
+            return new Date(ts).toLocaleDateString("pt-BR") === hojeStr;
         }
 
         function agruparPorUnidade(lista) {
@@ -343,6 +690,150 @@
             return Object.values(mapa);
         }
 
+        function renderizarSolicitacoes() {
+            const container = document.getElementById("listaSolicitacoes");
+            const vazio = document.getElementById("vazioSolicitacoes");
+            const contador = document.getElementById("contadorSolicitacoes");
+
+            const visiveis = solicitacoesLista.filter((s) => s.status !== "aprovado");
+            contador.textContent = String(visiveis.length);
+
+            if (visiveis.length === 0) {
+                container.innerHTML = "";
+                vazio.style.display = "block";
+                return;
+            }
+
+            vazio.style.display = "none";
+            container.innerHTML = visiveis.map((sol) => {
+                const isStandby = sol.status === "standby";
+                const classeCard = isStandby ? "card-solicitacao standby-translucido" : "card-solicitacao";
+                const badgeClass = isStandby ? "badge-status badge-standby" : "badge-status badge-pendente";
+                const badgeLabel = isStandby ? "Em Standby / Inativo" : "Aguardando Avaliação";
+
+                const fotoHtml = ehImagemValida(sol.imagem)
+                    ? `<img src="${sol.imagem.trim()}" alt="Foto ${escaparHtml(sol.unidade)}">`
+                    : `<div class="sem-foto">Sem foto</div>`;
+
+                return `
+                    <div class="${classeCard}">
+                        <div class="foto-solicitacao">${fotoHtml}</div>
+                        <div class="corpo-solicitacao">
+                            <div class="cabecalho-sol">
+                                <strong style="color:#00ffcc;">${escaparHtml(sol.unidade || "Unidade")}</strong>
+                                <span class="${badgeClass}">${badgeLabel}</span>
+                                <span style="font-size:0.78rem;color:#9aa0a6;">${escaparHtml(sol.data || "-")} às ${escaparHtml(sol.hora || "-")}</span>
+                            </div>
+                            <div class="linha-info"><span>CPF:</span> ${escaparHtml(sol.cpf || "-")} • <span>Tel:</span> ${escaparHtml(sol.numeroTelefone || "-")}</div>
+                            <div class="relato-box">${escaparHtml(sol.relato || "Sem relato.")}</div>
+                            <div class="botoes-decisao">
+                                <button type="button" class="btn-aprovar-v" onclick="aprovarSolicitacao('${sol.id}')">✓ Aprovar e Enviar para Todos</button>
+                                <button type="button" class="btn-standby-x" onclick="colocarEmStandby('${sol.id}')">✕ Standby / Inativo</button>
+                                <button type="button" class="btn-excluir-admin" onclick="excluirSolicitacao('${sol.id}')">Excluir</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        async function aprovarSolicitacao(solId) {
+            const sol = solicitacoesLista.find((item) => item.id === solId);
+            if (!sol) return;
+
+            try {
+                const agora = Date.now();
+                const alertaPublico = {
+                    solicitacaoId: sol.id,
+                    unidade: sol.unidade || "Unidade",
+                    cpf: sol.cpf || "",
+                    numeroTelefone: sol.numeroTelefone || "",
+                    relato: sol.relato || "",
+                    imagem: ehImagemValida(sol.imagem) ? sol.imagem.trim() : "",
+                    data: sol.data || new Date(agora).toLocaleDateString("pt-BR"),
+                    hora: sol.hora || new Date(agora).toLocaleTimeString("pt-BR"),
+                    timestamp: sol.timestamp || agora,
+                    aprovadoEm: agora,
+                    ativo: true
+                };
+
+                await database.ref("alertas_publicados").push(alertaPublico);
+                await database.ref(`solicitacoes_alerta/${solId}`).update({
+                    status: "aprovado",
+                    aprovadoEm: agora
+                });
+                await database.ref("alerta_notificacao").set({
+                    unidade: alertaPublico.unidade,
+                    timestamp: agora
+                });
+            } catch (e) {
+                console.error("Erro ao aprovar solicitação:", e);
+                alert("Erro ao publicar alerta.");
+            }
+        }
+
+        async function colocarEmStandby(solId) {
+            try {
+                await database.ref(`solicitacoes_alerta/${solId}`).update({
+                    status: "standby",
+                    standbyEm: Date.now()
+                });
+            } catch (e) {
+                console.error("Erro ao colocar em standby:", e);
+            }
+        }
+
+        async function excluirSolicitacao(solId) {
+            if (!confirm("Excluir permanentemente esta solicitação de alerta?")) return;
+            try {
+                await database.ref(`solicitacoes_alerta/${solId}`).remove();
+            } catch (e) {
+                console.error("Erro ao excluir solicitação:", e);
+            }
+        }
+
+        function renderizarPublicados() {
+            const container = document.getElementById("listaPublicados");
+            const vazio = document.getElementById("vazioPublicados");
+            const contador = document.getElementById("contadorPublicados");
+
+            contador.textContent = String(publicadosLista.length);
+
+            if (publicadosLista.length === 0) {
+                container.innerHTML = "";
+                vazio.style.display = "block";
+                return;
+            }
+
+            vazio.style.display = "none";
+            container.innerHTML = publicadosLista.map((item) => {
+                return `
+                    <div class="card-publicado">
+                        <div style="display:flex;gap:10px;align-items:center;flex:1;min-width:220px;">
+                            <div class="mini-dia">
+                                ${ehImagemValida(item.imagem) ? `<img src="${item.imagem.trim()}" alt="Alerta">` : `<span class="sem-foto">Sem foto</span>`}
+                            </div>
+                            <div class="info-dia">
+                                <div><strong>${escaparHtml(item.unidade || "Unidade")}</strong> <span class="badge-status badge-aprovado">Ativo</span></div>
+                                <div style="color:#aaa;font-size:0.76rem;">${escaparHtml(item.data || "-")} às ${escaparHtml(item.hora || "-")}</div>
+                                <div style="color:#ddd;margin-top:3px;">${escaparHtml(item.relato || "")}</div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-excluir-admin" onclick="excluirAlertaPublicado('${item.id}')">Remover Alerta</button>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        async function excluirAlertaPublicado(alertaId) {
+            if (!confirm("Remover este alerta publicado da lista dos moradores?")) return;
+            try {
+                await database.ref(`alertas_publicados/${alertaId}`).remove();
+            } catch (e) {
+                console.error("Erro ao remover alerta publicado:", e);
+            }
+        }
+
         function renderizarLista() {
             const termo = (document.getElementById("filtroBusca").value || "").trim().toLowerCase();
             const container = document.getElementById("listaUnidades");
@@ -357,7 +848,7 @@
             });
 
             gruposAtuais = grupos;
-            resumo.textContent = `${grupos.length} unidade(s) • ${registrosBrutos.length} registro(s) no total`;
+            resumo.textContent = `${grupos.length} unidade(s) • ${registrosBrutos.length} registro(s) nos últimos 7 dias`;
 
             if (grupos.length === 0) {
                 container.innerHTML = "";
@@ -370,25 +861,77 @@
             container.innerHTML = grupos.map((grupo, idx) => {
                 const ult = grupo.ultimoRegistro || {};
                 const conteudoFoto = grupo.miniaturaValida
-                    ? `<img src="${grupo.miniaturaValida}" alt="Foto ${grupo.unidade}">`
+                    ? `<img src="${grupo.miniaturaValida}" alt="Foto ${escaparHtml(grupo.unidade)}">`
                     : `<div class="sem-foto">Sem foto</div>`;
 
                 return `
                     <div class="card-unidade" onclick="abrirModal(${idx})">
-                        <div class="thumb-box" title="Toque para ampliar">
+                        <div class="thumb-box" title="Toque para abrir submenu">
                             ${conteudoFoto}
                             <span class="badge-contador">${grupo.totalRegistros}</span>
                         </div>
                         <div class="dados-unidade">
-                            <div class="nome-unidade">${grupo.unidade}</div>
-                            <div class="linha-info"><span>Tel:</span> ${ult.numeroTelefone || "-"}</div>
-                            <div class="linha-info"><span>CPF:</span> ${ult.cpf || "-"}</div>
-                            <div class="linha-info"><span>Último:</span> ${ult.data || "-"} ${ult.hora || ""}</div>
-                            <div class="dica-ampliar">Toque para ampliar</div>
+                            <div class="nome-unidade">${escaparHtml(grupo.unidade)}</div>
+                            <div class="linha-info"><span>Tel:</span> ${escaparHtml(ult.numeroTelefone || "-")}</div>
+                            <div class="linha-info"><span>CPF:</span> ${escaparHtml(ult.cpf || "-")}</div>
+                            <div class="linha-info"><span>Último:</span> ${escaparHtml(ult.data || "-")} ${escaparHtml(ult.hora || "")}</div>
+                            <div class="dica-ampliar">Toque para submenu (5 fotos / 7 registros)</div>
                         </div>
                     </div>
                 `;
             }).join("");
+        }
+
+        function renderizarUltimos10DoDia() {
+            const container = document.getElementById("listaUltimos10Dia");
+            const vazio = document.getElementById("vazioUltimos10Dia");
+
+            const hoje = [...registrosBrutos]
+                .filter(ehDoDiaAtual)
+                .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
+                .slice(0, 10);
+
+            if (hoje.length === 0) {
+                container.innerHTML = "";
+                vazio.style.display = "block";
+                return;
+            }
+
+            vazio.style.display = "none";
+            container.innerHTML = hoje.map((item) => {
+                const unid = (item.unidade || item.casa || "Sem Unidade").toString().trim();
+                const foto = ehImagemValida(item.miniatura)
+                    ? `<img src="${item.miniatura.trim()}" alt="Foto ${escaparHtml(unid)}">`
+                    : `<span class="sem-foto">Sem foto</span>`;
+
+                return `
+                    <div class="item-dia" onclick="abrirSubmenuPorUnidade('${escaparHtml(unid)}')">
+                        <div class="mini-dia">${foto}</div>
+                        <div class="info-dia">
+                            <div><strong>${escaparHtml(unid)}</strong> • ${escaparHtml(item.hora || "-")}</div>
+                            <div style="color:#aaa;font-size:0.76rem;">Tel: ${escaparHtml(item.numeroTelefone || "-")} • CPF: ${escaparHtml(item.cpf || "-")}</div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function abrirSubmenuPorUnidade(nomeUnidade) {
+            const idx = gruposAtuais.findIndex((g) => g.unidade === nomeUnidade);
+            if (idx >= 0) {
+                abrirModal(idx);
+            }
+        }
+
+        function selecionarFotoNoSubmenu(src, indice5) {
+            const boxImg = document.getElementById("boxImgAmpliada");
+            boxImg.innerHTML = ehImagemValida(src)
+                ? `<img src="${src}" alt="Imagem ampliada">`
+                : `<div class="sem-foto" style="padding: 24px;">Sem imagem disponível.</div>`;
+
+            document.querySelectorAll(".thumb-5").forEach((el, i) => {
+                el.classList.toggle("ativa", i === indice5);
+            });
         }
 
         function abrirModal(indice) {
@@ -396,19 +939,50 @@
             if (!grupo) return;
 
             const ult = grupo.ultimoRegistro || {};
-            const boxImg = document.getElementById("boxImgAmpliada");
+            const ultimos7 = grupo.todos.slice(0, 7);
+            const ultimas5Fotos = grupo.todos
+                .map((r) => (ehImagemValida(r.miniatura) ? r.miniatura.trim() : ""))
+                .filter(Boolean)
+                .slice(0, 5);
+
+            const fotoInicial = ultimas5Fotos[0] || grupo.miniaturaValida || "";
+            selecionarFotoNoSubmenu(fotoInicial, 0);
+
+            const faixa5 = document.getElementById("faixa5Fotos");
+            if (ultimas5Fotos.length > 0) {
+                faixa5.innerHTML = ultimas5Fotos.map((src, i) => `
+                    <div class="thumb-5 ${i === 0 ? "ativa" : ""}" onclick="selecionarFotoNoSubmenu('${src.replace(/'/g, "\\'")}', ${i})">
+                        <img src="${src}" alt="Foto ${i + 1}">
+                    </div>
+                `).join("");
+            } else {
+                faixa5.innerHTML = "";
+            }
+
             const detalhes = document.getElementById("detalhesModal");
-
-            boxImg.innerHTML = grupo.miniaturaValida
-                ? `<img src="${grupo.miniaturaValida}" alt="Imagem ampliada ${grupo.unidade}">`
-                : `<div class="sem-foto" style="padding: 30px; font-size: 0.95rem;">Nenhuma imagem disponível para esta unidade.</div>`;
-
             detalhes.innerHTML = `
-                <div><strong>Unidade:</strong> ${grupo.unidade} (${grupo.totalRegistros} registro(s))</div>
-                <div><strong>Telefone:</strong> ${ult.numeroTelefone || "-"}</div>
-                <div><strong>CPF:</strong> ${ult.cpf || "-"}</div>
-                <div><strong>Data / Hora:</strong> ${ult.data || "-"} às ${ult.hora || "-"}</div>
+                <div><strong>Unidade:</strong> ${escaparHtml(grupo.unidade)} (${grupo.totalRegistros} registro(s) nos últimos 7 dias)</div>
+                <div><strong>Telefone:</strong> ${escaparHtml(ult.numeroTelefone || "-")}</div>
+                <div><strong>CPF:</strong> ${escaparHtml(ult.cpf || "-")}</div>
+                <div><strong>Último registro:</strong> ${escaparHtml(ult.data || "-")} às ${escaparHtml(ult.hora || "-")}</div>
             `;
+
+            const lista7 = document.getElementById("lista7RegistrosUnidade");
+            lista7.innerHTML = ultimos7.map((reg) => {
+                const mini = ehImagemValida(reg.miniatura)
+                    ? `<img src="${reg.miniatura.trim()}" alt="Registro">`
+                    : `<div class="sem-foto" style="width:42px;height:42px;">Sem foto</div>`;
+
+                return `
+                    <div class="linha-7-item" onclick="selecionarFotoNoSubmenu('${ehImagemValida(reg.miniatura) ? reg.miniatura.trim().replace(/'/g, "\\'") : ""}', -1)">
+                        ${mini}
+                        <div>
+                            <div><strong>${escaparHtml(reg.data || "-")}</strong> às <strong>${escaparHtml(reg.hora || "-")}</strong></div>
+                            <div style="color:#aaa;font-size:0.75rem;">Tel: ${escaparHtml(reg.numeroTelefone || "-")}</div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
 
             document.getElementById("modalAmpliar").classList.add("aberto");
         }
@@ -423,20 +997,52 @@
             }
         }
 
+        function renderizarTudo() {
+            renderizarLista();
+            renderizarUltimos10DoDia();
+            renderizarSolicitacoes();
+            renderizarPublicados();
+        }
+
         database.ref("historico_chamadas").on("value", (snapshot) => {
             const val = snapshot.val();
             if (!val) {
                 registrosBrutos = [];
             } else {
-                registrosBrutos = Object.keys(val).map((id) => ({
+                const brutos = Object.keys(val).map((id) => ({
                     id,
                     ...val[id]
                 }));
+                registrosBrutos = limparRegistrosAntigos7Dias(brutos);
             }
-            renderizarLista();
+            renderizarTudo();
         }, (err) => {
             document.getElementById("resumoTopo").textContent = "Erro ao carregar histórico do Firebase.";
             console.error(err);
+        });
+
+        database.ref("solicitacoes_alerta").on("value", (snapshot) => {
+            const val = snapshot.val();
+            if (!val) {
+                solicitacoesLista = [];
+            } else {
+                solicitacoesLista = Object.keys(val)
+                    .map((id) => ({ id, ...val[id] }))
+                    .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            }
+            renderizarSolicitacoes();
+        });
+
+        database.ref("alertas_publicados").on("value", (snapshot) => {
+            const val = snapshot.val();
+            if (!val) {
+                publicadosLista = [];
+            } else {
+                publicadosLista = Object.keys(val)
+                    .map((id) => ({ id, ...val[id] }))
+                    .sort((a, b) => (b.aprovadoEm || b.timestamp || 0) - (a.aprovadoEm || a.timestamp || 0));
+            }
+            renderizarPublicados();
         });
     </script>
 </body>
