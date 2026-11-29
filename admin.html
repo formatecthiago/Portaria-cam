@@ -1,358 +1,514 @@
-<!--
-  ============================================================================
-  ARQUIVO: index.html (Portaria-cam - HTML receptor / aplicativo)
-  INTERVENÇÃO: Removido script externo do Capacitor no <head>, garantida
-               exibição inicial sem tela preta e mantidos botão 190, fluxo
-               Print Alerta (2 confirmações + relato até 1.000 caracteres) e
-               acesso/abertura de alertas.html.
-  ============================================================================
--->
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#121212">
-    <title>Portaria - Portaria-cam</title>
+    <title>Admin — Portaria-cam</title>
 
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             background-color: #121212;
-            color: #00ffcc;
+            color: #e0e0e0;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
+            padding: 16px;
             min-height: 100vh;
-            padding: 20px;
         }
 
-        .card {
-            width: 100%;
-            max-width: 400px;
+        .container-geral {
+            max-width: 920px;
+            margin: 0 auto;
+        }
+
+        .aviso-erro-tela {
+            display: none;
+            background: #2b1115;
+            border: 1px solid #ff4757;
+            color: #ffb8c0;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            font-size: 0.82rem;
+            word-break: break-word;
+        }
+
+        .topo {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
             background: #1e1e1e;
+            padding: 14px 16px;
             border-radius: 12px;
-            padding: 25px 20px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.6);
             border: 1px solid #333;
+            margin-bottom: 18px;
         }
 
-        h2 {
-            font-size: 1.3rem;
-            margin-bottom: 20px;
-            text-align: center;
-            text-transform: uppercase;
-            letter-spacing: 1px;
+        .titulo-area h1 {
+            font-size: 1.15rem;
             color: #00ffcc;
-        }
-
-        label {
-            font-size: 0.8rem;
-            color: #aaa;
             text-transform: uppercase;
-            display: block;
-            margin-bottom: 6px;
-            font-weight: bold;
+            letter-spacing: 0.8px;
         }
 
-        input, textarea {
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 16px;
+        .titulo-area p {
+            font-size: 0.8rem;
+            color: #9aa0a6;
+            margin-top: 3px;
+        }
+
+        .busca-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1 1 260px;
             background: #121212;
             border: 1px solid #444;
-            color: #fff;
-            border-radius: 6px;
-            font-size: 1rem;
-            box-sizing: border-box;
-            font-family: inherit;
+            border-radius: 8px;
+            padding: 0 10px;
         }
 
-        input:focus, textarea:focus {
+        .busca-box:focus-within {
             border-color: #00ffcc;
+        }
+
+        .lupa-icone {
+            font-size: 0.95rem;
+            color: #00ffcc;
+            user-select: none;
+        }
+
+        .filtro-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: #fff;
+            padding: 9px 4px;
+            font-size: 0.9rem;
+        }
+
+        .filtro-input:focus {
             outline: none;
         }
 
-        .btn-principal {
-            width: 100%;
-            padding: 14px;
-            background: #00ff00;
-            color: #121212;
-            border: none;
-            border-radius: 6px;
-            font-weight: bold;
-            font-size: 1rem;
-            cursor: pointer;
-            text-transform: uppercase;
-            box-shadow: 0 4px 12px rgba(0,255,0,0.3);
-        }
-
-        .btn-principal:active { transform: scale(0.98); }
-
-        #telaPortaria { display: none; width: 100%; max-width: 400px; flex-direction: column; align-items: center; position: relative; }
-
-        .info-unidade {
-            font-size: 1.1rem;
-            font-weight: bold;
+        .secao-titulo {
+            font-size: 0.95rem;
+            font-weight: 700;
             color: #00ffcc;
-            margin-bottom: 12px;
-            text-align: center;
             text-transform: uppercase;
-            padding-right: 42px;
-        }
-
-        .video-wrapper {
-            width: 100%;
-            height: 240px;
-            background-color: #000;
-            border-radius: 8px;
-            overflow: hidden;
-            border: 1px solid #444;
-            position: relative;
+            letter-spacing: 0.6px;
+            margin: 20px 0 10px 0;
             display: flex;
             align-items: center;
-            justify-content: center;
+            justify-content: space-between;
         }
 
-        #frameImg {
+        .resultado-busca-casa {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .card-casa-pesquisa {
+            background: #1e1e1e;
+            border: 1px solid #00ffcc;
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+        }
+
+        .thumb-box {
+            position: relative;
+            width: 78px;
+            height: 78px;
+            flex-shrink: 0;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #000;
+            border: 1px solid #444;
+        }
+
+        .thumb-box img {
             width: 100%;
             height: 100%;
             object-fit: cover;
             display: block;
         }
 
-        .btn-fechar-x {
+        .badge-contador {
             position: absolute;
-            top: 0;
-            right: 0;
-            background: #ff4757;
-            color: #fff;
-            border: none;
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            font-size: 1.3rem;
-            font-weight: bold;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.7);
-            z-index: 99;
-        }
-        .btn-fechar-x:active { transform: scale(0.90); }
-
-        .timer-bolinha {
-            position: absolute;
-            bottom: 12px;
-            right: 12px;
-            width: 45px;
-            height: 45px;
-            background: rgba(18, 18, 18, 0.85);
-            border: 2px solid #00ffcc;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.85rem;
-            font-weight: bold;
-            color: #00ffcc;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.6);
-            z-index: 10;
-        }
-
-        .alerta-gigante {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
+            top: 4px;
+            right: 4px;
             background: rgba(0, 0, 0, 0.85);
-            color: #ff4757;
-            font-size: 3.5rem;
-            font-weight: bold;
-            padding: 10px 25px;
-            border-radius: 12px;
-            border: 3px solid #ff4757;
-            box-shadow: 0 0 20px rgba(255, 71, 87, 0.8);
-            z-index: 20;
-            animation: piscarAlerta 0.5s infinite alternate;
-            display: none;
+            color: #00ffcc;
+            border: 1px solid #00ffcc;
+            border-radius: 999px;
+            padding: 1px 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
         }
 
-        @keyframes piscarAlerta {
-            from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-            to { opacity: 0.6; transform: translate(-50%, -50%) scale(1.08); }
+        .dados-unidade {
+            flex: 1;
+            min-width: 0;
         }
 
-        .acoes-portaria {
-            width: 100%;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-top: 14px;
+        .nome-unidade {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #00ffcc;
+            margin-bottom: 3px;
         }
 
-        .btn-190 {
-            padding: 12px 10px;
-            background: #ff4757;
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            font-weight: bold;
-            font-size: 0.9rem;
+        .linha-info {
+            font-size: 0.8rem;
+            color: #ccc;
+            margin-bottom: 2px;
+        }
+
+        .linha-info span {
+            color: #8b949e;
+        }
+
+        .dica-ampliar {
+            margin-top: 5px;
+            font-size: 0.74rem;
+            color: #00ff00;
+        }
+
+        .lista-eventos-10 {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .item-evento {
+            background: #1b1b1b;
+            border: 1px solid #2e2e2e;
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
             cursor: pointer;
+        }
+
+        .item-evento:hover {
+            border-color: #00ffcc;
+        }
+
+        .mini-evento {
+            width: 54px;
+            height: 54px;
+            border-radius: 6px;
+            overflow: hidden;
+            background: #000;
+            border: 1px solid #444;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mini-evento img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .sem-foto {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.68rem;
+            color: #888;
+            text-align: center;
+            padding: 4px;
+        }
+
+        .info-evento {
+            flex: 1;
+            min-width: 0;
+            font-size: 0.82rem;
+        }
+
+        .info-evento strong {
+            color: #00ffcc;
+        }
+
+        .lista-solicitacoes, .lista-publicados {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card-solicitacao {
+            background: #1e1e1e;
+            border: 1px solid #383838;
+            border-left: 4px solid #ffa502;
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            transition: opacity 0.25s ease;
+        }
+
+        .card-solicitacao.standby-translucido {
+            opacity: 0.42;
+            border-left-color: #747d8c;
+        }
+
+        .card-publicado {
+            background: #1e1e1e;
+            border: 1px solid #383838;
+            border-left: 4px solid #ff4757;
+            border-radius: 12px;
+            padding: 12px 14px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .foto-solicitacao {
+            width: 88px;
+            height: 88px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #000;
+            border: 1px solid #444;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .foto-solicitacao img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .corpo-solicitacao {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .cabecalho-sol {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .badge-status {
+            font-size: 0.72rem;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 999px;
             text-transform: uppercase;
         }
 
-        .btn-print-alerta {
-            padding: 12px 10px;
-            background: #ffa502;
+        .badge-pendente {
+            background: rgba(255, 165, 2, 0.18);
+            color: #ffa502;
+            border: 1px solid #ffa502;
+        }
+
+        .badge-standby {
+            background: rgba(116, 125, 140, 0.25);
+            color: #dfe4ea;
+            border: 1px solid #747d8c;
+        }
+
+        .badge-aprovado {
+            background: rgba(0, 255, 127, 0.16);
+            color: #00ff7f;
+            border: 1px solid #00ff7f;
+        }
+
+        .relato-box {
+            background: #141414;
+            border: 1px solid #2c2c2c;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.85rem;
+            color: #f1f1f1;
+            line-height: 1.45;
+            white-space: pre-wrap;
+            word-break: break-word;
+            margin: 8px 0 10px 0;
+        }
+
+        .botoes-decisao {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-aprovar-v {
+            background: #00ff00;
             color: #121212;
             border: none;
             border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 0.85rem;
             font-weight: bold;
-            font-size: 0.9rem;
             cursor: pointer;
-            text-transform: uppercase;
         }
 
-        .btn-lista-alertas {
-            width: 100%;
-            margin-top: 10px;
-            padding: 10px;
-            background: #1e1e1e;
-            color: #00ffcc;
-            border: 1px solid #00ffcc;
+        .btn-standby-x {
+            background: #2f3542;
+            color: #ff6b81;
+            border: 1px solid #ff4757;
             border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 0.85rem;
             font-weight: bold;
-            font-size: 0.85rem;
             cursor: pointer;
-            text-transform: uppercase;
         }
 
-        .status-bar {
-            margin-top: 12px;
-            font-size: 0.85rem;
-            color: #aaa;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            width: 100%;
-        }
-
-        .status-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background-color: #eccc68;
-            box-shadow: 0 0 8px #eccc68;
-        }
-        .status-dot.online { background-color: #00ff00; box-shadow: 0 0 8px #00ff00; }
-
-        .btn-redefinir {
-            margin-top: 18px;
-            background: none;
+        .btn-excluir-admin {
+            background: #ff4757;
+            color: #fff;
             border: none;
-            color: #ff4757;
+            border-radius: 8px;
+            padding: 7px 12px;
             font-size: 0.8rem;
-            cursor: pointer;
-            text-decoration: underline;
-        }
-
-        #telaEncerrada {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background-color: #000;
-            color: #ff4757;
-            font-size: 1.8rem;
             font-weight: bold;
-            align-items: center;
-            justify-content: center;
-            z-index: 999;
+            cursor: pointer;
             text-transform: uppercase;
-            text-align: center;
-            padding: 20px;
         }
 
-        .modal-alerta-overlay {
+        .vazio {
+            text-align: center;
+            color: #9aa0a6;
+            background: #1e1e1e;
+            padding: 18px;
+            border-radius: 12px;
+            border: 1px dashed #3a3a3a;
+            font-size: 0.88rem;
+        }
+
+        .modal-ampliar {
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.88);
-            z-index: 1200;
+            background: rgba(0, 0, 0, 0.92);
+            z-index: 1000;
             align-items: center;
             justify-content: center;
             padding: 16px;
         }
 
-        .modal-alerta-overlay.ativo {
+        .modal-ampliar.aberto {
             display: flex;
         }
 
-        .modal-alerta-box {
+        .modal-conteudo {
             width: 100%;
-            max-width: 420px;
-            background: #1e1e1e;
-            border: 1px solid #00ffcc;
+            max-width: 560px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: #1b1b1b;
+            border: 1px solid #444;
             border-radius: 12px;
-            padding: 18px;
-            color: #fff;
+            padding: 14px;
+            position: relative;
         }
 
-        .modal-alerta-titulo {
-            font-size: 1.05rem;
-            font-weight: bold;
-            color: #00ffcc;
-            margin-bottom: 10px;
-            text-align: center;
-        }
-
-        .modal-alerta-texto {
-            font-size: 0.92rem;
-            line-height: 1.45;
-            color: #e0e0e0;
-            margin-bottom: 16px;
-            text-align: center;
-        }
-
-        .modal-botoes-sn {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-
-        .btn-sim {
-            padding: 12px;
-            background: #00ff00;
-            color: #121212;
+        .btn-fechar-modal {
+            position: sticky;
+            top: 0;
+            float: right;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
             border: none;
-            border-radius: 8px;
-            font-weight: bold;
-            cursor: pointer;
-            text-transform: uppercase;
-        }
-
-        .btn-nao {
-            padding: 12px;
             background: #ff4757;
             color: #fff;
-            border: none;
-            border-radius: 8px;
+            font-size: 1.1rem;
             font-weight: bold;
             cursor: pointer;
+            z-index: 10;
+        }
+
+        .img-ampliada-box {
+            width: 100%;
+            max-height: 45vh;
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+
+        .img-ampliada-box img {
+            width: 100%;
+            height: auto;
+            max-height: 45vh;
+            object-fit: contain;
+            display: block;
+        }
+
+        .modal-detalhes {
+            font-size: 0.85rem;
+            color: #ddd;
+            line-height: 1.45;
+            margin-bottom: 12px;
+        }
+
+        .modal-detalhes strong {
+            color: #00ffcc;
+        }
+
+        .submenu-7-titulo {
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: #00ffcc;
+            margin-bottom: 8px;
             text-transform: uppercase;
         }
 
-        .contador-chars {
-            font-size: 0.78rem;
-            color: #aaa;
-            text-align: right;
-            margin-top: -10px;
-            margin-bottom: 12px;
+        .lista-7-registros {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .linha-7-item {
+            background: #141414;
+            border: 1px solid #2b2b2b;
+            border-radius: 8px;
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .linha-7-item img {
+            width: 42px;
+            height: 42px;
+            border-radius: 5px;
+            object-fit: cover;
+            background: #000;
+            flex-shrink: 0;
         }
     </style>
 
@@ -360,126 +516,102 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 </head>
 <body>
+    <div class="container-geral">
+        <div id="avisoErroTela" class="aviso-erro-tela"></div>
 
-    <div id="telaCadastro" class="card" style="display: block;">
-        <h2>Configuração da Portaria</h2>
-
-        <label for="inputUnidade">Número da Unidade:</label>
-        <input type="text" id="inputUnidade" placeholder="Ex: Unidade 101">
-
-        <label for="inputCpf">CPF:</label>
-        <input type="text" id="inputCpf" placeholder="Ex: 000.000.000-00">
-
-        <label for="inputTelefone">Número de Telefone Alvo:</label>
-        <input type="tel" id="inputTelefone" placeholder="Ex: 084988040811">
-
-        <button class="btn-principal" onclick="salvarCadastro()">Salvar e Entrar</button>
-    </div>
-
-    <div id="telaPortaria">
-        <button class="btn-fechar-x" onclick="fecharAppCompleto()">✕</button>
-
-        <div class="info-unidade" id="txtIdentificacaoUnidade">Unidade 101 — Ouvindo Portaria</div>
-
-        <div class="video-wrapper">
-            <img id="frameImg" src="" alt="Aguardando sinal da câmera...">
-            <div class="timer-bolinha" id="contadorBolinha">60s</div>
-            <div class="alerta-gigante" id="alertaGigante">10</div>
-        </div>
-
-        <div class="acoes-portaria">
-            <button type="button" class="btn-190" onclick="chamarPolicia190()">🚨 Chamar 190</button>
-            <button type="button" class="btn-print-alerta" onclick="iniciarFluxoPrintAlerta()">📸 Print Alerta</button>
-        </div>
-
-        <button type="button" class="btn-lista-alertas" onclick="abrirPaginaAlertas()">📋 Ver Alertas Aprovados</button>
-
-        <div class="status-bar">
-            <div id="statusDot" class="status-dot"></div>
-            <span id="statusTxt" style="color: #eccc68;">Aguardando sinal da câmera...</span>
-        </div>
-
-        <button class="btn-redefinir" onclick="redefinirConfiguracao()">⚙️ Redefinir Configurações</button>
-    </div>
-
-    <div id="telaEncerrada">Vídeo encerrado</div>
-
-    <div id="modalPrintAlerta" class="modal-alerta-overlay">
-        <div class="modal-alerta-box">
-            <div id="etapa1Box">
-                <div class="modal-alerta-titulo">Confirmação 1 de 2</div>
-                <div class="modal-alerta-texto">
-                    Esse recurso é para informar risco de segurança pessoal ou comum a todos não cabendo a utilização por motivos fúteis ou disabores. Confirma?
-                </div>
-                <div class="modal-botoes-sn">
-                    <button type="button" class="btn-sim" onclick="irParaEtapa2()">Sim</button>
-                    <button type="button" class="btn-nao" onclick="fecharModalPrintAlerta()">Não</button>
-                </div>
+        <div class="topo">
+            <div class="titulo-area">
+                <h1>Admin — Portaria-cam</h1>
+                <p id="resumoTopo">Conectando ao histórico...</p>
             </div>
-
-            <div id="etapa2Box" style="display:none;">
-                <div class="modal-alerta-titulo">Confirmação 2 de 2</div>
-                <div class="modal-alerta-texto">
-                    Este alerta será enviado administração, será avaliado, e confirmados fatos será disponibilizado na lista de alerta no aplicativo portariacam. Confirma?
-                </div>
-                <div class="modal-botoes-sn">
-                    <button type="button" class="btn-sim" onclick="irParaEtapa3()">Sim</button>
-                    <button type="button" class="btn-nao" onclick="fecharModalPrintAlerta()">Não</button>
-                </div>
-            </div>
-
-            <div id="etapa3Box" style="display:none;">
-                <div class="modal-alerta-titulo">Ajude a entendermos o que aconteceu.</div>
-                <textarea
-                    id="txtRelatoAlerta"
-                    rows="5"
-                    maxlength="1000"
-                    placeholder="Descreva o ocorrido com até 1.000 caracteres..."
-                    oninput="atualizarContadorRelato()"
-                ></textarea>
-                <div id="contadorRelato" class="contador-chars">0 / 1000</div>
-                <div class="modal-botoes-sn">
-                    <button type="button" class="btn-sim" id="btnEnviarSolicitacao" onclick="enviarSolicitacaoAlerta()">Enviar</button>
-                    <button type="button" class="btn-nao" onclick="fecharModalPrintAlerta()">Cancelar</button>
-                </div>
+            <div class="busca-box">
+                <span class="lupa-icone">🔍</span>
+                <input
+                    type="text"
+                    id="filtroBusca"
+                    class="filtro-input"
+                    placeholder="Buscar número da casa / unidade..."
+                    oninput="renderizarPesquisaCasa()"
+                >
             </div>
         </div>
+
+        <div id="secaoPesquisaCasa" style="display:none;">
+            <div class="secao-titulo">
+                <span>Resultado da Pesquisa por Casa</span>
+            </div>
+            <div id="resultadoPesquisaCasa" class="resultado-busca-casa"></div>
+        </div>
+
+        <div class="secao-titulo">
+            <span>Solicitações de Alerta para Avaliação</span>
+            <span id="contadorSolicitacoes" style="font-size:0.8rem;color:#ffa502;">0</span>
+        </div>
+        <div id="listaSolicitacoes" class="lista-solicitacoes"></div>
+        <div id="vazioSolicitacoes" class="vazio">Nenhuma solicitação de alerta recebida.</div>
+
+        <div class="secao-titulo">
+            <span>Alertas Publicados aos Moradores</span>
+            <span id="contadorPublicados" style="font-size:0.8rem;color:#00ff7f;">0</span>
+        </div>
+        <div id="listaPublicados" class="lista-publicados"></div>
+        <div id="vazioPublicados" class="vazio">Nenhum alerta publicado no momento.</div>
+
+        <div class="secao-titulo">
+            <span>Últimos 10 Eventos da Portaria</span>
+        </div>
+        <div id="listaUltimos10Eventos" class="lista-eventos-10"></div>
+        <div id="vazioUltimos10Eventos" class="vazio">Nenhum evento registrado no momento.</div>
     </div>
 
-    <canvas id="canvasFlexRgb565" style="display:none;"></canvas>
-    <canvas id="canvasMiniaturaAlerta" width="160" height="120" style="display:none;"></canvas>
+    <div id="modalAmpliar" class="modal-ampliar" onclick="fecharModalSeFundo(event)">
+        <div class="modal-conteudo">
+            <button type="button" class="btn-fechar-modal" onclick="fecharModal()">✕</button>
+            <div class="img-ampliada-box" id="boxImgAmpliada"></div>
+            <div class="modal-detalhes" id="detalhesModal"></div>
+            <div class="submenu-7-titulo">Últimos 7 Registros da Residência</div>
+            <div class="lista-7-registros" id="lista7RegistrosUnidade"></div>
+        </div>
+    </div>
 
     <script>
+        function mostrarErroNaTela(msg) {
+            const box = document.getElementById("avisoErroTela");
+            if (box) {
+                box.style.display = "block";
+                box.textContent = "Aviso: " + msg;
+            }
+        }
+
+        window.onerror = function(message, source, lineno) {
+            mostrarErroNaTela((message || "Erro de script") + (lineno ? " (linha " + lineno + ")" : ""));
+        };
+
         const firebaseConfig = {
             apiKey: "AIzaSyCyOvvGYTCe6EBb8BC20-oHW6ClWYJZFiM",
             databaseURL: "https://portaria-cam-default-rtdb.firebaseio.com"
         };
 
-        if (!firebase.apps.length) {
-            firebase.initializeApp(firebaseConfig);
-        }
-        const database = firebase.database();
-
-        let timerInterval = null;
-        let notificacaoRenovacaoInterval = null;
-        let tempoRestante = 60;
-        let ultimoFrameValido = "";
-        let ultimoFrameId = null;
-        let renderEmAndamento = false;
-        let escutaNotificacaoAprovacaoIniciada = false;
-
-        const DURACAO_BANNER_SEGUNDOS = 25;
-
-        window.addEventListener('DOMContentLoaded', () => {
-            try {
-                verificarEstadoInicial();
-                iniciarEscutaAlertaAprovado();
-                prepararNotificacoesMaximas();
-            } catch (e) {
-                console.error("Erro na inicialização:", e);
-                document.getElementById("telaCadastro").style.display = "block";
+        let database = null;
+        try {
+            if (typeof firebase !== "undefined") {
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(firebaseConfig);
+                }
+                database = firebase.database();
+            } else {
+                mostrarErroNaTela("Sem conexão com a biblioteca do Firebase. Verifique a internet.");
             }
-        });
+        } catch (e) {
+            mostrarErroNaTela("Falha ao iniciar o Firebase: " + e.message);
+        }
+
+        const SETE_DIAS_MS = 7 * 24 * 60 * 60 * 1000;
+
+        let registrosBrutos = [];
+        let mapaUnidades = {};
+        let solicitacoesLista = [];
+        let publicadosLista = [];
 
         function ehImagemValida(src) {
             if (!src || typeof src !== "string") return false;
@@ -488,583 +620,399 @@
             return limpa.startsWith("data:image/") || limpa.startsWith("https://");
         }
 
-        function extrairAlvoStream(data) {
-            if (!data || typeof data !== "object") return null;
-            if (data.latest && typeof data.latest === "object") return data.latest;
-            return data;
+        function escaparHtml(texto) {
+            return String(texto || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
         }
 
-        function montarBase64DeBlocos(data) {
-            if (!data || !data.meta || !data.blocos) return null;
-            const meta = data.meta;
-            if (meta.formato !== "rgb565") return null;
+        function limparRegistrosAntigos7Dias(lista) {
+            const limite = Date.now() - SETE_DIAS_MS;
+            const validos = [];
 
-            const w = parseInt(meta.w, 10);
-            const h = parseInt(meta.h, 10);
-            const totalBlocos = parseInt(meta.blocos, 10);
-            if (!w || !h || !totalBlocos || w <= 0 || h <= 0 || totalBlocos <= 0) return null;
-
-            const listaBlocos = Array.isArray(data.blocos)
-                ? data.blocos
-                : Object.keys(data.blocos)
-                    .sort((a, b) => Number(a) - Number(b))
-                    .map((k) => data.blocos[k]);
-
-            if (listaBlocos.length < totalBlocos) return null;
-
-            let b64Concat = "";
-            for (let i = 0; i < totalBlocos; i++) {
-                const blk = listaBlocos[i];
-                if (!blk || typeof blk.d !== "string" || blk.d.length === 0) return null;
-                b64Concat += blk.d.trim();
-            }
-
-            return { w, h, b64: b64Concat };
-        }
-
-        function converterRgb565ParaDataUrl(alvo) {
-            let w = 0;
-            let h = 0;
-            let b64Str = "";
-
-            const deBlocos = montarBase64DeBlocos(alvo);
-            if (deBlocos) {
-                w = deBlocos.w;
-                h = deBlocos.h;
-                b64Str = deBlocos.b64;
-            } else if (alvo && alvo.formato === "rgb565" && typeof alvo.dados === "string") {
-                w = parseInt(alvo.w, 10);
-                h = parseInt(alvo.h, 10);
-                b64Str = alvo.dados.trim();
-            }
-
-            if (!w || !h || w <= 0 || h <= 0 || !b64Str) return "";
-
-            const binStr = atob(b64Str);
-            const totalBytes = binStr.length;
-            const bytes = new Uint8Array(totalBytes);
-            for (let i = 0; i < totalBytes; i++) {
-                bytes[i] = binStr.charCodeAt(i);
-            }
-
-            const totalPixels = Math.min(w * h, Math.floor(totalBytes / 2));
-            if (totalPixels <= 0) return "";
-
-            const canvas = document.getElementById("canvasFlexRgb565");
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext("2d", { willReadFrequently: false });
-            const imgData = ctx.createImageData(w, h);
-            const out = imgData.data;
-
-            for (let i = 0; i < totalPixels; i++) {
-                const b0 = bytes[i * 2];
-                const b1 = bytes[i * 2 + 1];
-                const p = (b0 << 8) | b1;
-
-                const r = ((p >> 11) & 0x1f) * 255 / 31;
-                const g = ((p >> 5) & 0x3f) * 255 / 63;
-                const bVal = (p & 0x1f) * 255 / 31;
-
-                const o = i * 4;
-                out[o] = r;
-                out[o + 1] = g;
-                out[o + 2] = bVal;
-                out[o + 3] = 255;
-            }
-
-            ctx.putImageData(imgData, 0, 0);
-            return canvas.toDataURL("image/jpeg", 0.75);
-        }
-
-        function resolverImagemDoNo(data) {
-            const alvo = extrairAlvoStream(data);
-            if (!alvo) return "";
-            if (alvo.imagem && ehImagemValida(alvo.imagem)) {
-                return alvo.imagem.trim();
-            }
-            if (alvo.formato === "jpeg" && typeof alvo.dados === "string" && alvo.dados.trim().length > 0) {
-                const limpaDados = alvo.dados.trim();
-                return limpaDados.startsWith("data:image/")
-                    ? limpaDados
-                    : "data:image/jpeg;base64," + limpaDados;
-            }
-            if ((alvo.meta && alvo.meta.formato === "rgb565") || alvo.formato === "rgb565") {
-                return converterRgb565ParaDataUrl(alvo);
-            }
-            return "";
-        }
-
-        function obterMiniaturaAtual() {
-            const frameImg = document.getElementById("frameImg");
-            if (frameImg && ehImagemValida(frameImg.src)) {
-                return frameImg.src.trim();
-            }
-            if (ehImagemValida(ultimoFrameValido)) {
-                return ultimoFrameValido.trim();
-            }
-            return "";
-        }
-
-        function compactarImagemAlerta(src) {
-            return new Promise((resolve) => {
-                if (!ehImagemValida(src)) {
-                    resolve("");
-                    return;
+            lista.forEach((item) => {
+                const ts = Number(item.timestamp || 0);
+                if (ts > 0 && ts < limite) {
+                    if (item.id && database) {
+                        database.ref("historico_chamadas/" + item.id).remove().catch(() => {});
+                    }
+                } else {
+                    validos.push(item);
                 }
-                const img = new Image();
-                img.onload = () => {
-                    try {
-                        const canvas = document.getElementById("canvasMiniaturaAlerta");
-                        canvas.width = 160;
-                        canvas.height = 120;
-                        const ctx = canvas.getContext("2d");
-                        ctx.drawImage(img, 0, 0, 160, 120);
-                        resolve(canvas.toDataURL("image/jpeg", 0.55));
-                    } catch (e) {
-                        resolve(src);
-                    }
-                };
-                img.onerror = () => resolve(src);
-                img.src = src;
             });
+
+            return validos;
         }
 
-        function buscarMiniaturaNoStream() {
-            return new Promise((resolve) => {
-                const atual = obterMiniaturaAtual();
-                if (atual) {
-                    resolve(atual);
-                    return;
+        function construirMapaUnidades(lista) {
+            const mapa = {};
+            const ordenados = [...lista].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+            ordenados.forEach((item) => {
+                const chave = (item.unidade || item.casa || "Sem Unidade").toString().trim();
+                if (!mapa[chave]) {
+                    mapa[chave] = {
+                        unidade: chave,
+                        ultimoRegistro: item,
+                        miniaturaValida: ehImagemValida(item.miniatura) ? item.miniatura.trim() : "",
+                        totalRegistros: 1,
+                        todos: [item]
+                    };
+                } else {
+                    mapa[chave].totalRegistros += 1;
+                    mapa[chave].todos.push(item);
+                    if (!mapa[chave].miniaturaValida && ehImagemValida(item.miniatura)) {
+                        mapa[chave].miniaturaValida = item.miniatura.trim();
+                    }
                 }
-
-                let resolvido = false;
-                const timeout = setTimeout(() => {
-                    if (!resolvido) {
-                        resolvido = true;
-                        resolve(obterMiniaturaAtual());
-                    }
-                }, 2000);
-
-                database.ref("camera/stream").once("value", (snapshot) => {
-                    if (resolvido) return;
-                    const resolvida = resolverImagemDoNo(snapshot.val());
-                    if (resolvida && ehImagemValida(resolvida)) {
-                        ultimoFrameValido = resolvida;
-                        resolvido = true;
-                        clearTimeout(timeout);
-                        resolve(ultimoFrameValido);
-                    }
-                }).catch(() => {
-                    if (!resolvido) {
-                        resolvido = true;
-                        clearTimeout(timeout);
-                        resolve(obterMiniaturaAtual());
-                    }
-                });
             });
+
+            return mapa;
         }
 
-        function chamarPolicia190() {
-            window.location.href = "tel:190";
-        }
+        function renderizarPesquisaCasa() {
+            const termo = (document.getElementById("filtroBusca").value || "").trim().toLowerCase();
+            const secao = document.getElementById("secaoPesquisaCasa");
+            const container = document.getElementById("resultadoPesquisaCasa");
 
-        function abrirPaginaAlertas() {
-            window.location.href = "alertas.html";
-        }
-
-        function iniciarFluxoPrintAlerta() {
-            const unidadeSalva = localStorage.getItem("unidadeAlvo");
-            const cpfSalvo = localStorage.getItem("cpfMorador");
-            if (!unidadeSalva || !cpfSalvo) {
-                alert("Faça o cadastro da unidade e CPF antes de enviar um alerta.");
+            if (!termo) {
+                secao.style.display = "none";
+                container.innerHTML = "";
                 return;
             }
 
-            document.getElementById("etapa1Box").style.display = "block";
-            document.getElementById("etapa2Box").style.display = "none";
-            document.getElementById("etapa3Box").style.display = "none";
-            document.getElementById("txtRelatoAlerta").value = "";
-            atualizarContadorRelato();
-            document.getElementById("modalPrintAlerta").classList.add("ativo");
-        }
+            const encontradas = Object.values(mapaUnidades).filter((g) => {
+                const ult = g.ultimoRegistro || {};
+                const texto = `${g.unidade} ${ult.cpf || ""} ${ult.numeroTelefone || ""}`.toLowerCase();
+                return texto.includes(termo);
+            });
 
-        function irParaEtapa2() {
-            document.getElementById("etapa1Box").style.display = "none";
-            document.getElementById("etapa2Box").style.display = "block";
-            document.getElementById("etapa3Box").style.display = "none";
-        }
+            secao.style.display = "block";
 
-        function irParaEtapa3() {
-            document.getElementById("etapa1Box").style.display = "none";
-            document.getElementById("etapa2Box").style.display = "none";
-            document.getElementById("etapa3Box").style.display = "block";
-            document.getElementById("txtRelatoAlerta").focus();
-        }
-
-        function fecharModalPrintAlerta() {
-            document.getElementById("modalPrintAlerta").classList.remove("ativo");
-        }
-
-        function atualizarContadorRelato() {
-            const txt = document.getElementById("txtRelatoAlerta").value || "";
-            const total = Math.min(txt.length, 1000);
-            document.getElementById("contadorRelato").textContent = `${total} / 1000`;
-        }
-
-        async function enviarSolicitacaoAlerta() {
-            const relato = (document.getElementById("txtRelatoAlerta").value || "").trim().slice(0, 1000);
-            if (!relato) {
-                alert("Por favor, preencha o relato do que aconteceu.");
+            if (encontradas.length === 0) {
+                container.innerHTML = `<div class="vazio">Nenhuma casa encontrada para "${escaparHtml(termo)}".</div>`;
                 return;
             }
 
-            const btnEnviar = document.getElementById("btnEnviarSolicitacao");
-            btnEnviar.disabled = true;
-            btnEnviar.textContent = "Enviando...";
+            container.innerHTML = encontradas.map((grupo) => {
+                const ult = grupo.ultimoRegistro || {};
+                const fotoHtml = grupo.miniaturaValida
+                    ? `<img src="${grupo.miniaturaValida}" alt="Foto ${escaparHtml(grupo.unidade)}">`
+                    : `<div class="sem-foto">Sem foto</div>`;
 
-            try {
-                const unidade = localStorage.getItem("unidadeAlvo") || "Desconhecida";
-                const cpf = localStorage.getItem("cpfMorador") || "";
-                const telefone = localStorage.getItem("telefonePortariaAlvo") || "";
-                const agora = new Date();
-                const imagemBruta = await buscarMiniaturaNoStream();
-                const imagemCompacta = await compactarImagemAlerta(imagemBruta);
-
-                const solicitacao = {
-                    unidade,
-                    cpf,
-                    numeroTelefone: telefone,
-                    relato,
-                    status: "pendente",
-                    data: agora.toLocaleDateString("pt-BR"),
-                    hora: agora.toLocaleTimeString("pt-BR"),
-                    imagem: imagemCompacta,
-                    timestamp: Date.now()
-                };
-
-                await database.ref("solicitacoes_alerta").push(solicitacao);
-                fecharModalPrintAlerta();
-                alert("Solicitação enviada para avaliação da administração.");
-            } catch (e) {
-                console.error("Erro ao enviar solicitação de alerta:", e);
-                alert("Não foi possível enviar a solicitação. Tente novamente.");
-            } finally {
-                btnEnviar.disabled = false;
-                btnEnviar.textContent = "Enviar";
-            }
+                return `
+                    <div class="card-casa-pesquisa" onclick="abrirSubmenuCasa('${encodeURIComponent(grupo.unidade)}')">
+                        <div class="thumb-box">
+                            ${fotoHtml}
+                            <span class="badge-contador">${grupo.totalRegistros}</span>
+                        </div>
+                        <div class="dados-unidade">
+                            <div class="nome-unidade">${escaparHtml(grupo.unidade)}</div>
+                            <div class="linha-info"><span>Último evento:</span> ${escaparHtml(ult.data || "-")} às ${escaparHtml(ult.hora || "-")}</div>
+                            <div class="linha-info"><span>Tel:</span> ${escaparHtml(ult.numeroTelefone || "-")} • <span>CPF:</span> ${escaparHtml(ult.cpf || "-")}</div>
+                            <div class="dica-ampliar">Toque para abrir os últimos 7 registros da casa</div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
         }
 
-        function iniciarEscutaAlertaAprovado() {
-            if (escutaNotificacaoAprovacaoIniciada) return;
-            escutaNotificacaoAprovacaoIniciada = true;
+        function renderizarUltimos10Eventos() {
+            const container = document.getElementById("listaUltimos10Eventos");
+            const vazio = document.getElementById("vazioUltimos10Eventos");
+            const resumo = document.getElementById("resumoTopo");
 
-            const inicioSessao = Date.now();
-            database.ref("alerta_notificacao").on("value", (snapshot) => {
-                const notif = snapshot.val();
-                if (!notif || !notif.timestamp || notif.timestamp <= inicioSessao) return;
-                window.location.href = "alertas.html";
-            });
-        }
+            const ordenados = [...registrosBrutos]
+                .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
+                .slice(0, 10);
 
-        async function prepararNotificacoesMaximas() {
-            try {
-                const localNotif = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
-                if (localNotif) {
-                    if (typeof localNotif.createChannel === "function") {
-                        await localNotif.createChannel({
-                            id: "portaria_chamada_max",
-                            name: "Chamadas da Portaria (Máxima)",
-                            description: "Alerta de prioridade máxima para abrir o monitor da portaria",
-                            importance: 5,
-                            visibility: 1,
-                            vibration: true,
-                            lights: true
-                        });
-                    }
-                    if (typeof localNotif.requestPermissions === "function") {
-                        await localNotif.requestPermissions();
-                    }
-                    if (typeof localNotif.addListener === "function") {
-                        localNotif.addListener("localNotificationActionPerformed", () => {
-                            mostrarTelaPortaria();
-                        });
-                    }
-                    return;
-                }
-            } catch (e) {
-                console.log("Notificação nativa indisponível:", e);
+            resumo.textContent = `${Object.keys(mapaUnidades).length} unidade(s) • ${registrosBrutos.length} registro(s) ativos`;
+
+            if (ordenados.length === 0) {
+                container.innerHTML = "";
+                vazio.style.display = "block";
+                return;
             }
 
-            if ("Notification" in window && Notification.permission === "default") {
-                Notification.requestPermission().catch(() => {});
-            }
+            vazio.style.display = "none";
+            container.innerHTML = ordenados.map((item) => {
+                const unid = (item.unidade || item.casa || "Sem Unidade").toString().trim();
+                const foto = ehImagemValida(item.miniatura)
+                    ? `<img src="${item.miniatura.trim()}" alt="Foto ${escaparHtml(unid)}">`
+                    : `<span class="sem-foto">Sem foto</span>`;
+
+                return `
+                    <div class="item-evento" onclick="abrirSubmenuCasa('${encodeURIComponent(unid)}')">
+                        <div class="mini-evento">${foto}</div>
+                        <div class="info-evento">
+                            <div><strong>${escaparHtml(unid)}</strong> • ${escaparHtml(item.data || "-")} às ${escaparHtml(item.hora || "-")}</div>
+                            <div style="color:#aaa;font-size:0.76rem;">Tel: ${escaparHtml(item.numeroTelefone || "-")} • CPF: ${escaparHtml(item.cpf || "-")}</div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
         }
 
-        function mostrarTelaPortaria() {
-            const unidadeSalva = localStorage.getItem("unidadeAlvo");
-            const telSalvo = localStorage.getItem("telefonePortariaAlvo");
-            if (!unidadeSalva || !telSalvo) return;
-
-            document.getElementById("telaCadastro").style.display = "none";
-            document.getElementById("telaEncerrada").style.display = "none";
-            document.getElementById("telaPortaria").style.display = "flex";
-            document.getElementById("txtIdentificacaoUnidade").textContent = `${unidadeSalva} — Ouvindo Portaria`;
-            iniciarEscutaFirebase();
+        function selecionarFotoNoSubmenu(src) {
+            const boxImg = document.getElementById("boxImgAmpliada");
+            boxImg.innerHTML = ehImagemValida(src)
+                ? `<img src="${src}" alt="Imagem do registro">`
+                : `<div class="sem-foto" style="padding: 24px;">Sem imagem disponível neste registro.</div>`;
         }
 
-        async function dispararBannerMaximo(numeroChamada) {
-            const unidade = localStorage.getItem("unidadeAlvo") || "Unidade";
-            const titulo = "PORTARIA — CHAMADA ATIVA";
-            const corpo = `${unidade} • Origem: ${numeroChamada} • Toque para abrir`;
+        function abrirSubmenuCasa(unidadeCodificada) {
+            const nomeUnidade = decodeURIComponent(unidadeCodificada);
+            const grupo = mapaUnidades[nomeUnidade];
+            if (!grupo) return;
 
-            try {
-                const localNotif = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
-                if (localNotif && typeof localNotif.schedule === "function") {
-                    await localNotif.schedule({
-                        notifications: [{
-                            id: 1001,
-                            title: titulo,
-                            body: corpo,
-                            channelId: "portaria_chamada_max",
-                            autoCancel: false,
-                            ongoing: true,
-                            extra: { numero: numeroChamada }
-                        }]
-                    });
-                    return;
-                }
-            } catch (e) {
-                console.log("Erro ao agendar banner máximo:", e);
-            }
+            const ult = grupo.ultimoRegistro || {};
+            const ultimos7 = grupo.todos.slice(0, 7);
 
-            if ("Notification" in window && Notification.permission === "granted") {
-                const notif = new Notification(titulo, {
-                    body: corpo,
-                    tag: "portaria-chamada-max",
-                    renotify: true,
-                    requireInteraction: true
-                });
-                notif.onclick = () => {
-                    window.focus();
-                    mostrarTelaPortaria();
-                    notif.close();
-                };
-            }
-        }
+            selecionarFotoNoSubmenu(grupo.miniaturaValida || "");
 
-        function iniciarPersistenciaBanner(numeroChamada) {
-            if (notificacaoRenovacaoInterval) clearInterval(notificacaoRenovacaoInterval);
-            dispararBannerMaximo(numeroChamada);
+            const detalhes = document.getElementById("detalhesModal");
+            detalhes.innerHTML = `
+                <div><strong>Residência / Unidade:</strong> ${escaparHtml(grupo.unidade)}</div>
+                <div><strong>Telefone:</strong> ${escaparHtml(ult.numeroTelefone || "-")}</div>
+                <div><strong>CPF:</strong> ${escaparHtml(ult.cpf || "-")}</div>
+                <div><strong>Último registro:</strong> ${escaparHtml(ult.data || "-")} às ${escaparHtml(ult.hora || "-")}</div>
+            `;
 
-            let ciclos = 0;
-            const maxCiclos = 5;
-            notificacaoRenovacaoInterval = setInterval(() => {
-                ciclos++;
-                if (ciclos >= maxCiclos) {
-                    clearInterval(notificacaoRenovacaoInterval);
-                    return;
-                }
-                dispararBannerMaximo(numeroChamada);
-            }, DURACAO_BANNER_SEGUNDOS * 1000);
-        }
-
-        async function limparBannerMaximo() {
-            if (notificacaoRenovacaoInterval) {
-                clearInterval(notificacaoRenovacaoInterval);
-                notificacaoRenovacaoInterval = null;
-            }
-            try {
-                const localNotif = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
-                if (localNotif && typeof localNotif.cancel === "function") {
-                    await localNotif.cancel({ notifications: [{ id: 1001 }] });
-                }
-            } catch (e) {}
-        }
-
-        function verificarEstadoInicial() {
-            const unidadeSalva = localStorage.getItem("unidadeAlvo");
-            const telSalvo = localStorage.getItem("telefonePortariaAlvo");
-
-            if (unidadeSalva && telSalvo) {
-                mostrarTelaPortaria();
-                registrarVisitaHistorico(telSalvo, false);
+            const lista7 = document.getElementById("lista7RegistrosUnidade");
+            if (ultimos7.length === 0) {
+                lista7.innerHTML = `<div class="vazio">Nenhum registro encontrado para esta residência.</div>`;
             } else {
-                document.getElementById("telaCadastro").style.display = "block";
-                document.getElementById("telaPortaria").style.display = "none";
+                lista7.innerHTML = ultimos7.map((reg) => {
+                    const temFoto = ehImagemValida(reg.miniatura);
+                    const fotoLimpa = temFoto ? reg.miniatura.trim() : "";
+                    const mini = temFoto
+                        ? `<img src="${fotoLimpa}" alt="Registro">`
+                        : `<div class="sem-foto" style="width:42px;height:42px;">Sem foto</div>`;
+
+                    return `
+                        <div class="linha-7-item" onclick="selecionarFotoNoSubmenu('${fotoLimpa.replace(/'/g, "\\'")}')">
+                            ${mini}
+                            <div>
+                                <div><strong>${escaparHtml(reg.data || "-")}</strong> às <strong>${escaparHtml(reg.hora || "-")}</strong></div>
+                                <div style="color:#aaa;font-size:0.75rem;">Tel: ${escaparHtml(reg.numeroTelefone || "-")} • CPF: ${escaparHtml(reg.cpf || "-")}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            document.getElementById("modalAmpliar").classList.add("aberto");
+        }
+
+        function fecharModal() {
+            document.getElementById("modalAmpliar").classList.remove("aberto");
+        }
+
+        function fecharModalSeFundo(evento) {
+            if (evento.target && evento.target.id === "modalAmpliar") {
+                fecharModal();
             }
         }
 
-        function salvarCadastro() {
-            const unidade = document.getElementById("inputUnidade").value.trim();
-            const cpf = document.getElementById("inputCpf").value.trim();
-            const telefone = document.getElementById("inputTelefone").value.trim();
+        function renderizarSolicitacoes() {
+            const container = document.getElementById("listaSolicitacoes");
+            const vazio = document.getElementById("vazioSolicitacoes");
+            const contador = document.getElementById("contadorSolicitacoes");
 
-            if (!unidade || !cpf || !telefone) {
-                alert("Por favor, preencha Unidade, CPF e telefone alvo.");
+            const visiveis = solicitacoesLista.filter((s) => s.status !== "aprovado");
+            contador.textContent = String(visiveis.length);
+
+            if (visiveis.length === 0) {
+                container.innerHTML = "";
+                vazio.style.display = "block";
                 return;
             }
 
-            localStorage.setItem("unidadeAlvo", unidade);
-            localStorage.setItem("cpfMorador", cpf);
-            localStorage.setItem("telefonePortariaAlvo", telefone);
+            vazio.style.display = "none";
+            container.innerHTML = visiveis.map((sol) => {
+                const isStandby = sol.status === "standby";
+                const classeCard = isStandby ? "card-solicitacao standby-translucido" : "card-solicitacao";
+                const badgeClass = isStandby ? "badge-status badge-standby" : "badge-status badge-pendente";
+                const badgeLabel = isStandby ? "Em Standby / Inativo" : "Aguardando Avaliação";
+
+                const fotoHtml = ehImagemValida(sol.imagem)
+                    ? `<img src="${sol.imagem.trim()}" alt="Foto ${escaparHtml(sol.unidade)}">`
+                    : `<div class="sem-foto">Sem foto</div>`;
+
+                return `
+                    <div class="${classeCard}">
+                        <div class="foto-solicitacao">${fotoHtml}</div>
+                        <div class="corpo-solicitacao">
+                            <div class="cabecalho-sol">
+                                <strong style="color:#00ffcc;">${escaparHtml(sol.unidade || "Unidade")}</strong>
+                                <span class="${badgeClass}">${badgeLabel}</span>
+                                <span style="font-size:0.78rem;color:#9aa0a6;">${escaparHtml(sol.data || "-")} às ${escaparHtml(sol.hora || "-")}</span>
+                            </div>
+                            <div class="linha-info"><span>CPF:</span> ${escaparHtml(sol.cpf || "-")} • <span>Tel:</span> ${escaparHtml(sol.numeroTelefone || "-")}</div>
+                            <div class="relato-box">${escaparHtml(sol.relato || "Sem relato.")}</div>
+                            <div class="botoes-decisao">
+                                <button type="button" class="btn-aprovar-v" onclick="aprovarSolicitacao('${sol.id}')">✓ Aprovar e Enviar para Todos</button>
+                                <button type="button" class="btn-standby-x" onclick="colocarEmStandby('${sol.id}')">✕ Standby / Inativo</button>
+                                <button type="button" class="btn-excluir-admin" onclick="excluirSolicitacao('${sol.id}')">Excluir</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        async function aprovarSolicitacao(solId) {
+            if (!database) return;
+            const sol = solicitacoesLista.find((item) => item.id === solId);
+            if (!sol) return;
 
             try {
-                if (window.AndroidBridge && typeof window.AndroidBridge.salvarNumeroNativo === "function") {
-                    window.AndroidBridge.salvarNumeroNativo(telefone);
-                }
-            } catch (e) {
-                console.log("Bridge nativa não disponível.");
-            }
+                const agora = Date.now();
+                const alertaPublico = {
+                    solicitacaoId: sol.id,
+                    unidade: sol.unidade || "Unidade",
+                    cpf: sol.cpf || "",
+                    numeroTelefone: sol.numeroTelefone || "",
+                    relato: sol.relato || "",
+                    imagem: ehImagemValida(sol.imagem) ? sol.imagem.trim() : "",
+                    data: sol.data || new Date(agora).toLocaleDateString("pt-BR"),
+                    hora: sol.hora || new Date(agora).toLocaleTimeString("pt-BR"),
+                    timestamp: sol.timestamp || agora,
+                    aprovadoEm: agora,
+                    ativo: true
+                };
 
-            verificarEstadoInicial();
-        }
-
-        async function redefinirConfiguracao() {
-            if (confirm("Deseja realmente redefinir as configurações? Você precisará cadastrar novamente.")) {
-                if (timerInterval) clearInterval(timerInterval);
-                await limparBannerMaximo();
-                localStorage.removeItem("unidadeAlvo");
-                localStorage.removeItem("cpfMorador");
-                localStorage.removeItem("telefonePortariaAlvo");
-                window.location.reload();
-            }
-        }
-
-        async function fecharAppCompleto() {
-            if (timerInterval) clearInterval(timerInterval);
-            await limparBannerMaximo();
-
-            try {
-                if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
-                    await window.Capacitor.Plugins.App.exitApp();
-                    return;
-                }
-                if (window.AndroidBridge && typeof window.AndroidBridge.fecharApp === "function") {
-                    window.AndroidBridge.fecharApp();
-                    return;
-                }
-            } catch (e) {
-                console.log("Erro ao fechar app:", e);
-            }
-
-            document.getElementById("telaPortaria").style.display = "none";
-            document.getElementById("telaEncerrada").style.display = "flex";
-            document.getElementById("telaEncerrada").textContent = "Aplicativo Encerrado";
-        }
-
-        function iniciarTimer(segundos) {
-            tempoRestante = segundos;
-            const spanBolinha = document.getElementById("contadorBolinha");
-            const alertaGigante = document.getElementById("alertaGigante");
-
-            alertaGigante.style.display = "none";
-            spanBolinha.textContent = tempoRestante + "s";
-
-            if (timerInterval) clearInterval(timerInterval);
-
-            timerInterval = setInterval(async () => {
-                tempoRestante--;
-                spanBolinha.textContent = tempoRestante + "s";
-
-                if (tempoRestante <= 10 && tempoRestante > 0) {
-                    alertaGigante.style.display = "block";
-                    alertaGigante.textContent = tempoRestante;
-                }
-
-                if (tempoRestante <= 0) {
-                    clearInterval(timerInterval);
-                    await limparBannerMaximo();
-                    alertaGigante.style.display = "none";
-                    document.getElementById("telaPortaria").style.display = "none";
-                    document.getElementById("telaEncerrada").style.display = "flex";
-                }
-            }, 1000);
-        }
-
-        function iniciarEscutaFirebase() {
-            const frameImg = document.getElementById("frameImg");
-            const statusTxt = document.getElementById("statusTxt");
-            const statusDot = document.getElementById("statusDot");
-
-            database.ref("camera/stream").off();
-            database.ref("camera/stream").on("value", (snapshot) => {
-                if (renderEmAndamento) return;
-
-                const raw = snapshot.val();
-                const alvo = extrairAlvoStream(raw);
-                const frameId = alvo && (alvo.frame !== undefined ? `${alvo.frame}_${alvo.ts || ""}` : (alvo.ts || null));
-
-                if (frameId && frameId === ultimoFrameId && ehImagemValida(ultimoFrameValido)) {
-                    return;
-                }
-
-                renderEmAndamento = true;
-                requestAnimationFrame(() => {
-                    try {
-                        const resolvida = resolverImagemDoNo(raw);
-                        if (resolvida && ehImagemValida(resolvida)) {
-                            ultimoFrameId = frameId || Date.now();
-                            ultimoFrameValido = resolvida;
-                            frameImg.src = ultimoFrameValido;
-                            statusTxt.textContent = "Transmissão Ativa (Ao Vivo)";
-                            statusTxt.style.color = "#00ff00";
-                            statusDot.className = "status-dot online";
-                        } else if (!ehImagemValida(ultimoFrameValido)) {
-                            statusTxt.textContent = "Aguardando sinal da câmera...";
-                            statusTxt.style.color = "#eccc68";
-                            statusDot.className = "status-dot";
-                        }
-                    } finally {
-                        renderEmAndamento = false;
-                    }
+                await database.ref("alertas_publicados").push(alertaPublico);
+                await database.ref("solicitacoes_alerta/" + solId).update({
+                    status: "aprovado",
+                    aprovadoEm: agora
                 });
-            }, (error) => {
-                renderEmAndamento = false;
-                statusTxt.textContent = "Erro ao conectar ao stream";
-                statusTxt.style.color = "#ff4757";
-                statusDot.className = "status-dot";
+                await database.ref("alerta_notificacao").set({
+                    unidade: alertaPublico.unidade,
+                    timestamp: agora
+                });
+            } catch (e) {
+                console.error("Erro ao aprovar solicitação:", e);
+                alert("Erro ao publicar alerta.");
+            }
+        }
+
+        async function colocarEmStandby(solId) {
+            if (!database) return;
+            try {
+                await database.ref("solicitacoes_alerta/" + solId).update({
+                    status: "standby",
+                    standbyEm: Date.now()
+                });
+            } catch (e) {
+                console.error("Erro ao colocar em standby:", e);
+            }
+        }
+
+        async function excluirSolicitacao(solId) {
+            if (!database) return;
+            if (!confirm("Excluir permanentemente esta solicitação de alerta?")) return;
+            try {
+                await database.ref("solicitacoes_alerta/" + solId).remove();
+            } catch (e) {
+                console.error("Erro ao excluir solicitação:", e);
+            }
+        }
+
+        function renderizarPublicados() {
+            const container = document.getElementById("listaPublicados");
+            const vazio = document.getElementById("vazioPublicados");
+            const contador = document.getElementById("contadorPublicados");
+
+            contador.textContent = String(publicadosLista.length);
+
+            if (publicadosLista.length === 0) {
+                container.innerHTML = "";
+                vazio.style.display = "block";
+                return;
+            }
+
+            vazio.style.display = "none";
+            container.innerHTML = publicadosLista.map((item) => {
+                return `
+                    <div class="card-publicado">
+                        <div style="display:flex;gap:10px;align-items:center;flex:1;min-width:220px;">
+                            <div class="mini-evento">
+                                ${ehImagemValida(item.imagem) ? `<img src="${item.imagem.trim()}" alt="Alerta">` : `<span class="sem-foto">Sem foto</span>`}
+                            </div>
+                            <div class="info-evento">
+                                <div><strong>${escaparHtml(item.unidade || "Unidade")}</strong> <span class="badge-status badge-aprovado">Ativo</span></div>
+                                <div style="color:#aaa;font-size:0.76rem;">${escaparHtml(item.data || "-")} às ${escaparHtml(item.hora || "-")}</div>
+                                <div style="color:#ddd;margin-top:3px;">${escaparHtml(item.relato || "")}</div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-excluir-admin" onclick="excluirAlertaPublicado('${item.id}')">Remover Alerta</button>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        async function excluirAlertaPublicado(alertaId) {
+            if (!database) return;
+            if (!confirm("Remover este alerta publicado da lista dos moradores?")) return;
+            try {
+                await database.ref("alertas_publicados/" + alertaId).remove();
+            } catch (e) {
+                console.error("Erro ao remover alerta publicado:", e);
+            }
+        }
+
+        function renderizarTudo() {
+            mapaUnidades = construirMapaUnidades(registrosBrutos);
+            renderizarUltimos10Eventos();
+            renderizarPesquisaCasa();
+            renderizarSolicitacoes();
+            renderizarPublicados();
+        }
+
+        if (database) {
+            database.ref("historico_chamadas").on("value", (snapshot) => {
+                const val = snapshot.val();
+                if (!val) {
+                    registrosBrutos = [];
+                } else {
+                    const brutos = Object.keys(val).map((id) => ({
+                        id,
+                        ...val[id]
+                    }));
+                    registrosBrutos = limparRegistrosAntigos7Dias(brutos);
+                }
+                renderizarTudo();
+            }, (err) => {
+                document.getElementById("resumoTopo").textContent = "Erro ao carregar histórico do Firebase.";
+                console.error(err);
             });
-        }
 
-        async function registrarVisitaHistorico(telefoneChegando, temChamadaAtiva) {
-            const tempoDefinido = temChamadaAtiva ? 120 : 60;
-            iniciarTimer(tempoDefinido);
+            database.ref("solicitacoes_alerta").on("value", (snapshot) => {
+                const val = snapshot.val();
+                if (!val) {
+                    solicitacoesLista = [];
+                } else {
+                    solicitacoesLista = Object.keys(val)
+                        .map((id) => ({ id, ...val[id] }))
+                        .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                }
+                renderizarSolicitacoes();
+            });
 
-            const unidadeAlvo = localStorage.getItem("unidadeAlvo") || "Desconhecida";
-            const cpfMorador = localStorage.getItem("cpfMorador") || "";
-            const agora = new Date();
-            const miniaturaLimpa = await buscarMiniaturaNoStream();
-
-            const dadosVisita = {
-                unidade: unidadeAlvo,
-                cpf: cpfMorador,
-                numeroTelefone: telefoneChegando,
-                data: agora.toLocaleDateString("pt-BR"),
-                hora: agora.toLocaleTimeString("pt-BR"),
-                miniatura: miniaturaLimpa,
-                timestamp: Date.now()
-            };
-
-            database.ref("historico_chamadas").push(dadosVisita)
-                .then(() => {
-                    console.log("Histórico enviado para Portaria-cam.");
-                })
-                .catch((err) => console.error("Erro ao registrar histórico:", err));
-        }
-
-        window.addEventListener("portariaChamando", (e) => {
-            const numDetectado = (e.detail && e.detail.numero)
-                ? e.detail.numero
-                : (localStorage.getItem("telefonePortariaAlvo") || "Chamada");
-            mostrarTelaPortaria();
-            iniciarPersistenciaBanner(numDetectado);
-            registrarVisitaHistorico(numDetectado, true);
-        });
-
-        function onChamadaDetectadaDoNativo(numeroReal) {
-            const evento = new CustomEvent("portariaChamando", { detail: { numero: numeroReal } });
-            window.dispatchEvent(evento);
+            database.ref("alertas_publicados").on("value", (snapshot) => {
+                const val = snapshot.val();
+                if (!val) {
+                    publicadosLista = [];
+                } else {
+                    publicadosLista = Object.keys(val)
+                        .map((id) => ({ id, ...val[id] }))
+                        .sort((a, b) => (b.aprovadoEm || b.timestamp || 0) - (a.aprovadoEm || a.timestamp || 0));
+                }
+                renderizarPublicados();
+            });
         }
     </script>
 </body>
