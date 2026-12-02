@@ -3,8 +3,9 @@
   ARQUIVO: index.html (Portaria-cam - HTML receptor / aplicativo)
   INTERVENÇÃO: Banner visual fixo na frente de tudo na tela (#bannerSobrepostoTela),
                fala sintetizada "clique na notificação e veja a portaria" ao
-               disparar notificação/banner, casinha (🏠) + "Portaria ao vivo"
-               e botão "Alertas recentes" no tema Dark Slate & Glass.
+               disparar notificação/banner, casinha (🏠) + "Portaria ao vivo",
+               botão "Alertas recentes" no tema Dark Slate & Glass e controle
+               de alto-falante (tocar/silenciar) com Portariacam.mp3.
   ============================================================================
 -->
 <!DOCTYPE html>
@@ -214,6 +215,41 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+        }
+
+        .topo-acoes {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        /* Botão pequeno de alto-falante */
+        .btn-alto-falante {
+            background: rgba(56, 189, 248, 0.16);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 0.98rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+
+        .btn-alto-falante.silenciado {
+            background: rgba(148, 163, 184, 0.14);
+            color: #94a3b8;
+            border-color: rgba(148, 163, 184, 0.35);
+        }
+
+        .btn-alto-falante:active {
+            transform: scale(0.92);
         }
 
         .btn-fechar-x {
@@ -506,6 +542,9 @@
 </head>
 <body>
 
+    <!-- Áudio da portaria na raiz do projeto -->
+    <audio id="audioPortariacam" src="Portariacam.mp3" preload="auto" loop></audio>
+
     <!-- Banner visual fixo na frente de tudo na tela -->
     <div id="bannerSobrepostoTela" role="alert" aria-live="assertive">
         <div class="banner-texto-bloco" onclick="aoClicarBannerSobreposto()">
@@ -539,7 +578,17 @@
                 <span class="icone-casinha" aria-hidden="true">🏠</span>
                 <span class="texto-unidade-live">Unidade 100 — Portaria ao vivo</span>
             </div>
-            <button type="button" class="btn-fechar-x" onclick="fecharAppCompleto()">✕</button>
+            <div class="topo-acoes">
+                <button
+                    type="button"
+                    id="btnAltoFalante"
+                    class="btn-alto-falante"
+                    onclick="alternarAltoFalante()"
+                    title="Silenciar ou tocar Portariacam.mp3"
+                    aria-label="Silenciar ou tocar som da portaria"
+                >🔊</button>
+                <button type="button" class="btn-fechar-x" onclick="fecharAppCompleto()">✕</button>
+            </div>
         </div>
 
         <div class="video-card">
@@ -633,14 +682,23 @@
         let escutaNotificacaoAprovacaoIniciada = false;
         let destinoBannerAtual = "portaria";
 
+        // Controle do áudio Portariacam.mp3 (padrão: ativado = true)
+        let somPortariaAtivo = localStorage.getItem("portariacam_som_ativo") !== "false";
+        let audioPortariaTocando = false;
+
         const FRASE_NOTIFICACAO_PORTARIA = "clique na notificação e veja a portaria";
         const DURACAO_BANNER_SEGUNDOS = 25;
 
         window.addEventListener('DOMContentLoaded', () => {
             try {
+                atualizarBotaoAltoFalante();
                 verificarEstadoInicial();
                 iniciarEscutaAlertaAprovado();
                 prepararNotificacoesMaximas();
+                configurarDesbloqueioAudioPorToque();
+                if (somPortariaAtivo) {
+                    tocarAudioPortariacam();
+                }
                 if ("speechSynthesis" in window && typeof window.speechSynthesis.getVoices === "function") {
                     window.speechSynthesis.getVoices();
                 }
@@ -649,6 +707,69 @@
                 document.getElementById("telaCadastro").style.display = "block";
             }
         });
+
+        function atualizarBotaoAltoFalante() {
+            const btn = document.getElementById("btnAltoFalante");
+            if (!btn) return;
+
+            if (somPortariaAtivo) {
+                btn.classList.remove("silenciado");
+                btn.textContent = "🔊";
+                btn.setAttribute("aria-label", "Silenciar som da portaria");
+                btn.setAttribute("title", "Som ativo (Portariacam.mp3) — clique para silenciar");
+            } else {
+                btn.classList.add("silenciado");
+                btn.textContent = "🔇";
+                btn.setAttribute("aria-label", "Tocar som da portaria");
+                btn.setAttribute("title", "Som silenciado — clique para tocar Portariacam.mp3");
+            }
+        }
+
+        function tocarAudioPortariacam() {
+            if (!somPortariaAtivo) return;
+            const audioEl = document.getElementById("audioPortariacam");
+            if (!audioEl) return;
+
+            audioEl.muted = false;
+            const promessa = audioEl.play();
+            if (promessa && typeof promessa.then === "function") {
+                promessa.then(() => {
+                    audioPortariaTocando = true;
+                }).catch(() => {
+                    audioPortariaTocando = false;
+                });
+            }
+        }
+
+        function silenciarAudioPortariacam() {
+            const audioEl = document.getElementById("audioPortariacam");
+            if (audioEl) {
+                audioEl.pause();
+                audioEl.currentTime = 0;
+            }
+            audioPortariaTocando = false;
+        }
+
+        function alternarAltoFalante() {
+            somPortariaAtivo = !somPortariaAtivo;
+            localStorage.setItem("portariacam_som_ativo", somPortariaAtivo ? "true" : "false");
+            atualizarBotaoAltoFalante();
+
+            if (somPortariaAtivo) {
+                tocarAudioPortariacam();
+            } else {
+                silenciarAudioPortariacam();
+            }
+        }
+
+        function configurarDesbloqueioAudioPorToque() {
+            document.addEventListener("pointerdown", function aoPrimeiroToque() {
+                if (somPortariaAtivo && !audioPortariaTocando) {
+                    tocarAudioPortariacam();
+                }
+                document.removeEventListener("pointerdown", aoPrimeiroToque);
+            }, { once: true });
+        }
 
         function atualizarTituloUnidade(unidade) {
             const el = document.getElementById("txtIdentificacaoUnidade");
@@ -697,6 +818,9 @@
             if (tituloEl) tituloEl.textContent = titulo || "PORTARIA AO VIVO";
             if (msgEl) msgEl.textContent = FRASE_NOTIFICACAO_PORTARIA;
             banner.classList.add("ativo");
+            if (somPortariaAtivo) {
+                tocarAudioPortariacam();
+            }
             falarAudioHumanoSintetizado(FRASE_NOTIFICACAO_PORTARIA);
         }
 
@@ -1161,6 +1285,7 @@
         async function redefinirConfiguracao() {
             if (confirm("Deseja realmente redefinir as configurações? Você precisará cadastrar novamente.")) {
                 if (timerInterval) clearInterval(timerInterval);
+                silenciarAudioPortariacam();
                 await limparBannerMaximo();
                 localStorage.removeItem("unidadeAlvo");
                 localStorage.removeItem("cpfMorador");
@@ -1171,6 +1296,7 @@
 
         async function fecharAppCompleto() {
             if (timerInterval) clearInterval(timerInterval);
+            silenciarAudioPortariacam();
             await limparBannerMaximo();
 
             try {
@@ -1212,6 +1338,7 @@
 
                 if (tempoRestante <= 0) {
                     clearInterval(timerInterval);
+                    silenciarAudioPortariacam();
                     await limparBannerMaximo();
                     alertaGigante.style.display = "none";
                     document.getElementById("telaPortaria").style.display = "none";
