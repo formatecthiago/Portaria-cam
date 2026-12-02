@@ -4,8 +4,10 @@
   INTERVENÇÃO: Banner visual fixo na frente de tudo na tela (#bannerSobrepostoTela),
                fala sintetizada "clique na notificação e veja a portaria" ao
                disparar notificação/banner, casinha (🏠) + "Portaria ao vivo",
-               botão "Alertas recentes" no tema Dark Slate & Glass e controle
-               de alto-falante (tocar/silenciar) com portariacam.mp3.
+               botão "Alertas recentes" no tema Dark Slate & Glass, controle
+               de alto-falante (tocar/silenciar) com portariacam.mp3, timer de
+               120s pós-chamada / 60s esporádica, reset de tela encerrada em
+               nova chamada/abertura e confirmação ao fechar o app.
   ============================================================================
 -->
 <!DOCTYPE html>
@@ -591,7 +593,13 @@
                     title="Silenciar ou tocar portariacam.mp3"
                     aria-label="Silenciar ou tocar som da portaria"
                 >🔊</button>
-                <button type="button" class="btn-fechar-x" onclick="fecharAppCompleto()">✕</button>
+                <button
+                    type="button"
+                    class="btn-fechar-x"
+                    onclick="confirmarEFecharApp()"
+                    title="Fechar aplicativo"
+                    aria-label="Fechar aplicativo"
+                >✕</button>
             </div>
         </div>
 
@@ -677,9 +685,12 @@
         }
         const database = firebase.database();
 
+        const TEMPO_POS_CHAMADA_SEGUNDOS = 120; // 2 minutos após chamada telefônica
+        const TEMPO_ESPORADICA_SEGUNDOS = 60;  // 1 minuto na visualização esporádica
+
         let timerInterval = null;
         let notificacaoRenovacaoInterval = null;
-        let tempoRestante = 60;
+        let tempoRestante = TEMPO_ESPORADICA_SEGUNDOS;
         let ultimoFrameValido = "";
         let ultimoFrameId = null;
         let renderEmAndamento = false;
@@ -701,6 +712,7 @@
                 iniciarEscutaAlertaAprovado();
                 prepararNotificacoesMaximas();
                 configurarDesbloqueioAudioPorToque();
+                configurarRetornoAoApp();
                 if (somPortariaAtivo) {
                     tocarAudioPortariacam();
                 }
@@ -712,6 +724,21 @@
                 document.getElementById("telaCadastro").style.display = "block";
             }
         });
+
+        function configurarRetornoAoApp() {
+            document.addEventListener("visibilitychange", () => {
+                if (!document.hidden) {
+                    const unidadeSalva = localStorage.getItem("unidadeAlvo");
+                    const telSalvo = localStorage.getItem("telefonePortariaAlvo");
+                    if (unidadeSalva && telSalvo) {
+                        mostrarTelaPortaria();
+                        if (!timerInterval || tempoRestante <= 0) {
+                            iniciarTimer(TEMPO_ESPORADICA_SEGUNDOS);
+                        }
+                    }
+                }
+            });
+        }
 
         function configurarEventosAudio() {
             const audioEl = document.getElementById("audioPortariacam");
@@ -900,6 +927,7 @@
                 window.location.href = "alertas.html";
             } else {
                 mostrarTelaPortaria();
+                iniciarTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
             }
         }
 
@@ -1212,6 +1240,7 @@
                             fecharBannerSobreposto();
                             if (somPortariaAtivo) tocarAudioPortariacam();
                             mostrarTelaPortaria();
+                            iniciarTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
                         });
                     }
                     return;
@@ -1230,8 +1259,13 @@
             const telSalvo = localStorage.getItem("telefonePortariaAlvo");
             if (!unidadeSalva || !telSalvo) return;
 
+            const telaEncerrada = document.getElementById("telaEncerrada");
+            if (telaEncerrada) {
+                telaEncerrada.style.display = "none";
+                telaEncerrada.textContent = "Vídeo encerrado";
+            }
+
             document.getElementById("telaCadastro").style.display = "none";
-            document.getElementById("telaEncerrada").style.display = "none";
             document.getElementById("telaPortaria").style.display = "flex";
             atualizarTituloUnidade(unidadeSalva);
             iniciarEscutaFirebase();
@@ -1276,6 +1310,7 @@
                     fecharBannerSobreposto();
                     if (somPortariaAtivo) tocarAudioPortariacam();
                     mostrarTelaPortaria();
+                    iniciarTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
                     notif.close();
                 };
             }
@@ -1319,6 +1354,8 @@
                 mostrarTelaPortaria();
                 registrarVisitaHistorico(telSalvo, false);
             } else {
+                const telaEncerrada = document.getElementById("telaEncerrada");
+                if (telaEncerrada) telaEncerrada.style.display = "none";
                 document.getElementById("telaCadastro").style.display = "block";
                 document.getElementById("telaPortaria").style.display = "none";
             }
@@ -1358,6 +1395,12 @@
                 localStorage.removeItem("cpfMorador");
                 localStorage.removeItem("telefonePortariaAlvo");
                 window.location.reload();
+            }
+        }
+
+        function confirmarEFecharApp() {
+            if (confirm("Deseja realmente fechar o aplicativo?")) {
+                fecharAppCompleto();
             }
         }
 
@@ -1405,11 +1448,14 @@
 
                 if (tempoRestante <= 0) {
                     clearInterval(timerInterval);
+                    timerInterval = null;
                     silenciarAudioPortariacam();
                     await limparBannerMaximo();
                     alertaGigante.style.display = "none";
                     document.getElementById("telaPortaria").style.display = "none";
-                    document.getElementById("telaEncerrada").style.display = "flex";
+                    const telaEncerrada = document.getElementById("telaEncerrada");
+                    telaEncerrada.textContent = "Vídeo encerrado";
+                    telaEncerrada.style.display = "flex";
                 }
             }, 1000);
         }
@@ -1460,7 +1506,7 @@
         }
 
         async function registrarVisitaHistorico(telefoneChegando, temChamadaAtiva) {
-            const tempoDefinido = temChamadaAtiva ? 120 : 60;
+            const tempoDefinido = temChamadaAtiva ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS;
             iniciarTimer(tempoDefinido);
 
             const unidadeAlvo = localStorage.getItem("unidadeAlvo") || "Desconhecida";
