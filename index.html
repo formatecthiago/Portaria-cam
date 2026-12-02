@@ -5,7 +5,7 @@
                fala sintetizada "clique na notificação e veja a portaria" ao
                disparar notificação/banner, casinha (🏠) + "Portaria ao vivo",
                botão "Alertas recentes" no tema Dark Slate & Glass e controle
-               de alto-falante (tocar/silenciar) com Portariacam.mp3.
+               de alto-falante (tocar/silenciar) com portariacam.mp3.
   ============================================================================
 -->
 <!DOCTYPE html>
@@ -224,7 +224,6 @@
             flex-shrink: 0;
         }
 
-        /* Botão pequeno de alto-falante */
         .btn-alto-falante {
             background: rgba(56, 189, 248, 0.16);
             color: #38bdf8;
@@ -246,6 +245,11 @@
             background: rgba(148, 163, 184, 0.14);
             color: #94a3b8;
             border-color: rgba(148, 163, 184, 0.35);
+        }
+
+        .btn-alto-falante.bloqueado {
+            border-color: #f59e0b;
+            color: #fbbf24;
         }
 
         .btn-alto-falante:active {
@@ -542,8 +546,8 @@
 </head>
 <body>
 
-    <!-- Áudio da portaria na raiz do projeto -->
-    <audio id="audioPortariacam" src="Portariacam.mp3" preload="auto" loop></audio>
+    <!-- Nome exato na raiz do repositório: portariacam.mp3 -->
+    <audio id="audioPortariacam" src="portariacam.mp3" preload="auto" loop playsinline></audio>
 
     <!-- Banner visual fixo na frente de tudo na tela -->
     <div id="bannerSobrepostoTela" role="alert" aria-live="assertive">
@@ -584,7 +588,7 @@
                     id="btnAltoFalante"
                     class="btn-alto-falante"
                     onclick="alternarAltoFalante()"
-                    title="Silenciar ou tocar Portariacam.mp3"
+                    title="Silenciar ou tocar portariacam.mp3"
                     aria-label="Silenciar ou tocar som da portaria"
                 >🔊</button>
                 <button type="button" class="btn-fechar-x" onclick="fecharAppCompleto()">✕</button>
@@ -682,15 +686,16 @@
         let escutaNotificacaoAprovacaoIniciada = false;
         let destinoBannerAtual = "portaria";
 
-        // Controle do áudio Portariacam.mp3 (padrão: ativado = true)
         let somPortariaAtivo = localStorage.getItem("portariacam_som_ativo") !== "false";
         let audioPortariaTocando = false;
+        let audioBloqueadoPorAutoplay = false;
 
         const FRASE_NOTIFICACAO_PORTARIA = "clique na notificação e veja a portaria";
         const DURACAO_BANNER_SEGUNDOS = 25;
 
         window.addEventListener('DOMContentLoaded', () => {
             try {
+                configurarEventosAudio();
                 atualizarBotaoAltoFalante();
                 verificarEstadoInicial();
                 iniciarEscutaAlertaAprovado();
@@ -708,20 +713,50 @@
             }
         });
 
+        function configurarEventosAudio() {
+            const audioEl = document.getElementById("audioPortariacam");
+            if (!audioEl) return;
+
+            audioEl.addEventListener("playing", () => {
+                audioPortariaTocando = true;
+                audioBloqueadoPorAutoplay = false;
+                atualizarBotaoAltoFalante();
+            });
+
+            audioEl.addEventListener("pause", () => {
+                if (audioEl.currentTime === 0 || !somPortariaAtivo) {
+                    audioPortariaTocando = false;
+                }
+                atualizarBotaoAltoFalante();
+            });
+
+            audioEl.addEventListener("error", () => {
+                audioPortariaTocando = false;
+                console.error("Falha ao carregar portariacam.mp3. Verifique o caminho do arquivo.");
+            });
+        }
+
         function atualizarBotaoAltoFalante() {
             const btn = document.getElementById("btnAltoFalante");
             if (!btn) return;
 
+            btn.classList.remove("silenciado", "bloqueado");
+
             if (somPortariaAtivo) {
-                btn.classList.remove("silenciado");
                 btn.textContent = "🔊";
-                btn.setAttribute("aria-label", "Silenciar som da portaria");
-                btn.setAttribute("title", "Som ativo (Portariacam.mp3) — clique para silenciar");
+                if (audioBloqueadoPorAutoplay && !audioPortariaTocando) {
+                    btn.classList.add("bloqueado");
+                    btn.setAttribute("aria-label", "Toque para ativar som da portaria");
+                    btn.setAttribute("title", "Toque para reproduzir portariacam.mp3");
+                } else {
+                    btn.setAttribute("aria-label", "Silenciar som da portaria");
+                    btn.setAttribute("title", "Som ativo (portariacam.mp3) — clique para silenciar");
+                }
             } else {
                 btn.classList.add("silenciado");
                 btn.textContent = "🔇";
                 btn.setAttribute("aria-label", "Tocar som da portaria");
-                btn.setAttribute("title", "Som silenciado — clique para tocar Portariacam.mp3");
+                btn.setAttribute("title", "Som silenciado — clique para tocar portariacam.mp3");
             }
         }
 
@@ -731,12 +766,24 @@
             if (!audioEl) return;
 
             audioEl.muted = false;
+            audioEl.volume = 1.0;
+
+            try {
+                if (window.AndroidBridge && typeof window.AndroidBridge.tocarSomPortaria === "function") {
+                    window.AndroidBridge.tocarSomPortaria("portariacam.mp3");
+                }
+            } catch (e) {}
+
             const promessa = audioEl.play();
             if (promessa && typeof promessa.then === "function") {
                 promessa.then(() => {
                     audioPortariaTocando = true;
+                    audioBloqueadoPorAutoplay = false;
+                    atualizarBotaoAltoFalante();
                 }).catch(() => {
                     audioPortariaTocando = false;
+                    audioBloqueadoPorAutoplay = true;
+                    atualizarBotaoAltoFalante();
                 });
             }
         }
@@ -747,28 +794,43 @@
                 audioEl.pause();
                 audioEl.currentTime = 0;
             }
+            try {
+                if (window.AndroidBridge && typeof window.AndroidBridge.pararSomPortaria === "function") {
+                    window.AndroidBridge.pararSomPortaria();
+                }
+            } catch (e) {}
             audioPortariaTocando = false;
+            audioBloqueadoPorAutoplay = false;
+            atualizarBotaoAltoFalante();
         }
 
         function alternarAltoFalante() {
-            somPortariaAtivo = !somPortariaAtivo;
-            localStorage.setItem("portariacam_som_ativo", somPortariaAtivo ? "true" : "false");
-            atualizarBotaoAltoFalante();
-
-            if (somPortariaAtivo) {
+            if (!somPortariaAtivo) {
+                somPortariaAtivo = true;
+                localStorage.setItem("portariacam_som_ativo", "true");
+                atualizarBotaoAltoFalante();
                 tocarAudioPortariacam();
-            } else {
-                silenciarAudioPortariacam();
+                return;
             }
+
+            if (audioBloqueadoPorAutoplay && !audioPortariaTocando) {
+                tocarAudioPortariacam();
+                return;
+            }
+
+            somPortariaAtivo = false;
+            localStorage.setItem("portariacam_som_ativo", "false");
+            silenciarAudioPortariacam();
         }
 
         function configurarDesbloqueioAudioPorToque() {
-            document.addEventListener("pointerdown", function aoPrimeiroToque() {
-                if (somPortariaAtivo && !audioPortariaTocando) {
+            const tentarDesbloquear = () => {
+                if (somPortariaAtivo && (!audioPortariaTocando || audioBloqueadoPorAutoplay)) {
                     tocarAudioPortariacam();
                 }
-                document.removeEventListener("pointerdown", aoPrimeiroToque);
-            }, { once: true });
+            };
+            document.addEventListener("pointerdown", tentarDesbloquear, { passive: true });
+            document.addEventListener("touchstart", tentarDesbloquear, { passive: true });
         }
 
         function atualizarTituloUnidade(unidade) {
@@ -831,6 +893,9 @@
 
         function aoClicarBannerSobreposto() {
             fecharBannerSobreposto();
+            if (somPortariaAtivo) {
+                tocarAudioPortariacam();
+            }
             if (destinoBannerAtual === "alertas") {
                 window.location.href = "alertas.html";
             } else {
@@ -1145,6 +1210,7 @@
                     if (typeof localNotif.addListener === "function") {
                         localNotif.addListener("localNotificationActionPerformed", () => {
                             fecharBannerSobreposto();
+                            if (somPortariaAtivo) tocarAudioPortariacam();
                             mostrarTelaPortaria();
                         });
                     }
@@ -1208,6 +1274,7 @@
                 notif.onclick = () => {
                     window.focus();
                     fecharBannerSobreposto();
+                    if (somPortariaAtivo) tocarAudioPortariacam();
                     mostrarTelaPortaria();
                     notif.close();
                 };
