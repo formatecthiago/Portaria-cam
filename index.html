@@ -5,10 +5,10 @@
                fala sintetizada "clique na notificação e veja a portaria" ao
                disparar notificação/banner (quando som ativo), casinha (🏠) +
                "Portaria ao vivo", botão "Alertas recentes" no tema Dark Slate &
-               Glass, toque único de portariacam.mp3 com botão de silenciar
-               (modo somente visual quando silenciado), delay de 3s na chamada,
-               timer de 120s pós-chamada / 60s esporádica, histórico apenas em
-               chamada, reset de tela encerrada e confirmação ao fechar.
+               Glass, alto-falante com toque único de portariacam.mp3 ou modo
+               somente visual quando silenciado, delay de 3s na chamada, 120s
+               pós-chamada / 60s esporádica, histórico de 7 dias apenas em
+               chamada e reset de tela encerrada em nova chamada/abertura.
   ============================================================================
 -->
 <!DOCTYPE html>
@@ -245,14 +245,9 @@
         }
 
         .btn-alto-falante.silenciado {
-            background: rgba(148, 163, 184, 0.14);
-            color: #94a3b8;
-            border-color: rgba(148, 163, 184, 0.35);
-        }
-
-        .btn-alto-falante.bloqueado {
-            border-color: #f59e0b;
+            background: rgba(245, 158, 11, 0.16);
             color: #fbbf24;
+            border-color: rgba(245, 158, 11, 0.5);
         }
 
         .btn-alto-falante:active {
@@ -549,7 +544,7 @@
 </head>
 <body>
 
-    <!-- Toque único na notificação/alerta: sem loop contínuo -->
+    <!-- Toque único (sem loop) do arquivo portariacam.mp3 na raiz do repositório -->
     <audio id="audioPortariacam" src="portariacam.mp3" preload="auto" playsinline></audio>
 
     <!-- Banner visual fixo na frente de tudo na tela -->
@@ -590,9 +585,9 @@
                     type="button"
                     id="btnAltoFalante"
                     class="btn-alto-falante"
-                    onclick="alternarModoSomVisual()"
-                    title="Silenciar (somente visual) ou ativar toque único de portariacam.mp3"
-                    aria-label="Alternar entre som e modo somente visual"
+                    onclick="alternarAltoFalante()"
+                    title="Alternar toque único / modo somente visual"
+                    aria-label="Alternar toque único ou modo somente notificação visual"
                 >🔊</button>
                 <button
                     type="button"
@@ -686,13 +681,15 @@
         }
         const database = firebase.database();
 
-        const TEMPO_POS_CHAMADA_SEGUNDOS = 120; // 2 minutos após chamada telefônica
+        const TEMPO_POS_CHAMADA_SEGUNDOS = 120; // 2 minutos em chamada ativa
         const TEMPO_ESPORADICA_SEGUNDOS = 60;  // 1 minuto na visualização esporádica
-        const ATRASO_CHAMADA_MS = 3000;        // 3 segundos para não disputar com a chamada telefônica
+        const ATRASO_CHAMADA_MS = 3000;        // ~3 segundos para evitar disputa com chamada telefônica
+        const JANELA_HISTORICO_7_DIAS_MS = 7 * 24 * 60 * 60 * 1000;
 
         let timerInterval = null;
         let notificacaoRenovacaoInterval = null;
-        let atrasoChamadaTimeout = null;
+        let chamadaDelayTimeout = null;
+        let chamadaAtivaEmCurso = false;
         let tempoRestante = TEMPO_ESPORADICA_SEGUNDOS;
         let ultimoFrameValido = "";
         let ultimoFrameId = null;
@@ -700,9 +697,8 @@
         let escutaNotificacaoAprovacaoIniciada = false;
         let destinoBannerAtual = "portaria";
 
-        // Quando false, o app notifica SOMENTE de forma visual (sem tocar MP3 nem fala)
-        let somNotificacaoAtivo = localStorage.getItem("portariacam_som_ativo") !== "false";
-        let audioDesbloqueadoPeloUsuario = false;
+        // Quando false, o botão de silenciar deixa o alerta em modo SOMENTE VISUAL
+        let somPortariaAtivo = localStorage.getItem("portariacam_som_ativo") !== "false";
 
         const FRASE_NOTIFICACAO_PORTARIA = "clique na notificação e veja a portaria";
         const DURACAO_BANNER_SEGUNDOS = 25;
@@ -714,8 +710,6 @@
                 verificarEstadoInicial();
                 iniciarEscutaAlertaAprovado();
                 prepararNotificacoesMaximas();
-                configurarDesbloqueioAudioPorToque();
-                configurarRetornoAoApp();
                 if ("speechSynthesis" in window && typeof window.speechSynthesis.getVoices === "function") {
                     window.speechSynthesis.getVoices();
                 }
@@ -725,29 +719,15 @@
             }
         });
 
-        function configurarRetornoAoApp() {
-            document.addEventListener("visibilitychange", () => {
-                if (!document.hidden) {
-                    const unidadeSalva = localStorage.getItem("unidadeAlvo");
-                    const telSalvo = localStorage.getItem("telefonePortariaAlvo");
-                    if (unidadeSalva && telSalvo) {
-                        mostrarTelaPortaria();
-                        if (!timerInterval || tempoRestante <= 0) {
-                            iniciarTimer(TEMPO_ESPORADICA_SEGUNDOS);
-                        }
-                    }
-                }
-            });
-        }
-
         function configurarEventosAudio() {
             const audioEl = document.getElementById("audioPortariacam");
             if (!audioEl) return;
-
             audioEl.loop = false;
-
+            audioEl.addEventListener("ended", () => {
+                audioEl.currentTime = 0;
+            });
             audioEl.addEventListener("error", () => {
-                console.error("Falha ao carregar portariacam.mp3. Verifique se está na raiz do projeto.");
+                console.error("Falha ao carregar portariacam.mp3.");
             });
         }
 
@@ -755,66 +735,28 @@
             const btn = document.getElementById("btnAltoFalante");
             if (!btn) return;
 
-            btn.classList.remove("silenciado", "bloqueado");
-
-            if (somNotificacaoAtivo) {
+            if (somPortariaAtivo) {
+                btn.classList.remove("silenciado");
                 btn.textContent = "🔊";
-                if (!audioDesbloqueadoPeloUsuario) {
-                    btn.classList.add("bloqueado");
-                    btn.setAttribute("aria-label", "Toque para liberar o som da notificação");
-                    btn.setAttribute("title", "Som ativo (toque único de portariacam.mp3) — toque na tela para liberar áudio");
-                } else {
-                    btn.setAttribute("aria-label", "Silenciar som (notificar somente visual)");
-                    btn.setAttribute("title", "Som ativo (toque único de portariacam.mp3) — clique para notificar somente visual");
-                }
+                btn.setAttribute("aria-label", "Silenciar som (manter apenas notificação visual)");
+                btn.setAttribute("title", "Toque único ativo — clique para modo somente notificação visual");
             } else {
                 btn.classList.add("silenciado");
                 btn.textContent = "🔇";
-                btn.setAttribute("aria-label", "Ativar som da notificação");
-                btn.setAttribute("title", "Modo somente visual ativo — clique para ativar o toque de portariacam.mp3");
+                btn.setAttribute("aria-label", "Ativar toque único da portaria");
+                btn.setAttribute("title", "Modo somente notificação visual — clique para ativar toque único");
             }
         }
 
-        // Dispara UM único toque de portariacam.mp3 ao notificar (se não estiver silenciado)
-        function dispararToqueUnicoNotificacao() {
-            if (!somNotificacaoAtivo) return;
-
-            const audioEl = document.getElementById("audioPortariacam");
-            if (!audioEl) return;
-
-            try {
-                if (window.AndroidBridge && typeof window.AndroidBridge.tocarToqueUnicoPortaria === "function") {
-                    window.AndroidBridge.tocarToqueUnicoPortaria("portariacam.mp3");
-                }
-            } catch (e) {}
-
-            audioEl.loop = false;
-            audioEl.muted = false;
-            audioEl.volume = 1.0;
-            audioEl.currentTime = 0;
-
-            const promessa = audioEl.play();
-            if (promessa && typeof promessa.then === "function") {
-                promessa.then(() => {
-                    audioDesbloqueadoPeloUsuario = true;
-                    atualizarBotaoAltoFalante();
-                }).catch(() => {
-                    atualizarBotaoAltoFalante();
-                });
-            }
-        }
-
-        function pararToqueNotificacao() {
+        function pararToqueUnicoPortariacam() {
             const audioEl = document.getElementById("audioPortariacam");
             if (audioEl) {
                 audioEl.pause();
                 audioEl.currentTime = 0;
             }
-            try {
-                if (window.speechSynthesis && typeof window.speechSynthesis.cancel === "function") {
-                    window.speechSynthesis.cancel();
-                }
-            } catch (e) {}
+            if ("speechSynthesis" in window) {
+                try { window.speechSynthesis.cancel(); } catch (e) {}
+            }
             try {
                 if (window.AndroidBridge && typeof window.AndroidBridge.pararSomPortaria === "function") {
                     window.AndroidBridge.pararSomPortaria();
@@ -822,44 +764,42 @@
             } catch (e) {}
         }
 
-        // Alterna entre som ativo e modo SOMENTE VISUAL
-        function alternarModoSomVisual() {
-            somNotificacaoAtivo = !somNotificacaoAtivo;
-            localStorage.setItem("portariacam_som_ativo", somNotificacaoAtivo ? "true" : "false");
+        function dispararToqueUnicoPortariacam() {
+            if (!somPortariaAtivo) {
+                pararToqueUnicoPortariacam();
+                return;
+            }
+            const audioEl = document.getElementById("audioPortariacam");
+            if (!audioEl) return;
 
-            if (!somNotificacaoAtivo) {
-                pararToqueNotificacao();
-                atualizarBotaoAltoFalante();
-            } else {
-                audioDesbloqueadoPeloUsuario = true;
-                atualizarBotaoAltoFalante();
-                dispararToqueUnicoNotificacao();
+            audioEl.loop = false;
+            audioEl.muted = false;
+            audioEl.volume = 1.0;
+            audioEl.currentTime = 0;
+
+            try {
+                if (window.AndroidBridge && typeof window.AndroidBridge.tocarSomPortaria === "function") {
+                    window.AndroidBridge.tocarSomPortaria("portariacam.mp3", false);
+                }
+            } catch (e) {}
+
+            const promessa = audioEl.play();
+            if (promessa && typeof promessa.catch === "function") {
+                promessa.catch(() => {});
             }
         }
 
-        function configurarDesbloqueioAudioPorToque() {
-            const liberarAudio = () => {
-                if (somNotificacaoAtivo && !audioDesbloqueadoPeloUsuario) {
-                    const audioEl = document.getElementById("audioPortariacam");
-                    if (audioEl) {
-                        audioEl.muted = true;
-                        const p = audioEl.play();
-                        if (p && typeof p.then === "function") {
-                            p.then(() => {
-                                audioEl.pause();
-                                audioEl.currentTime = 0;
-                                audioEl.muted = false;
-                                audioDesbloqueadoPeloUsuario = true;
-                                atualizarBotaoAltoFalante();
-                            }).catch(() => {
-                                audioEl.muted = false;
-                            });
-                        }
-                    }
-                }
-            };
-            document.addEventListener("pointerdown", liberarAudio, { once: true, passive: true });
-            document.addEventListener("touchstart", liberarAudio, { once: true, passive: true });
+        function alternarAltoFalante() {
+            somPortariaAtivo = !somPortariaAtivo;
+            localStorage.setItem("portariacam_som_ativo", somPortariaAtivo ? "true" : "false");
+            atualizarBotaoAltoFalante();
+
+            if (!somPortariaAtivo) {
+                // Modo somente visual: silencia som/fala imediatamente
+                pararToqueUnicoPortariacam();
+            } else {
+                dispararToqueUnicoPortariacam();
+            }
         }
 
         function atualizarTituloUnidade(unidade) {
@@ -870,7 +810,7 @@
         }
 
         function falarAudioHumanoSintetizado(texto) {
-            if (!somNotificacaoAtivo) return;
+            if (!somPortariaAtivo) return;
             const mensagem = (texto || FRASE_NOTIFICACAO_PORTARIA).trim();
             if (!mensagem) return;
 
@@ -900,8 +840,7 @@
             }
         }
 
-        // Notificação visual na tela; só emite toque único e fala se somNotificacaoAtivo === true
-        function exibirBannerNaFrenteDeTudo(titulo, destino, comAvisoSonoro = true) {
+        function exibirBannerNaFrenteDeTudo(titulo, destino) {
             destinoBannerAtual = destino || "portaria";
             const banner = document.getElementById("bannerSobrepostoTela");
             const tituloEl = document.getElementById("bannerTituloTxt");
@@ -912,9 +851,11 @@
             if (msgEl) msgEl.textContent = FRASE_NOTIFICACAO_PORTARIA;
             banner.classList.add("ativo");
 
-            if (somNotificacaoAtivo && comAvisoSonoro) {
-                dispararToqueUnicoNotificacao();
+            if (somPortariaAtivo) {
+                dispararToqueUnicoPortariacam();
                 falarAudioHumanoSintetizado(FRASE_NOTIFICACAO_PORTARIA);
+            } else {
+                pararToqueUnicoPortariacam();
             }
         }
 
@@ -929,7 +870,9 @@
                 window.location.href = "alertas.html";
             } else {
                 mostrarTelaPortaria();
-                iniciarTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
+                if (chamadaAtivaEmCurso) {
+                    iniciarTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
+                }
             }
         }
 
@@ -1215,7 +1158,7 @@
             database.ref("alerta_notificacao").on("value", (snapshot) => {
                 const notif = snapshot.val();
                 if (!notif || !notif.timestamp || notif.timestamp <= inicioSessao) return;
-                exibirBannerNaFrenteDeTudo("ALERTA RECENTE APROVADO", "alertas", true);
+                exibirBannerNaFrenteDeTudo("ALERTA RECENTE APROVADO", "alertas");
             });
         }
 
@@ -1225,14 +1168,13 @@
                 if (localNotif) {
                     if (typeof localNotif.createChannel === "function") {
                         await localNotif.createChannel({
-                            id: somNotificacaoAtivo ? "portaria_chamada_som" : "portaria_chamada_visual",
-                            name: somNotificacaoAtivo ? "Chamadas da Portaria (Som)" : "Chamadas da Portaria (Somente Visual)",
-                            description: "Alerta para abrir o monitor da portaria",
+                            id: "portaria_chamada_max",
+                            name: "Chamadas da Portaria (Máxima)",
+                            description: "Alerta de prioridade máxima para abrir o monitor da portaria",
                             importance: 5,
                             visibility: 1,
                             vibration: true,
-                            lights: true,
-                            sound: somNotificacaoAtivo ? "portariacam.mp3" : undefined
+                            lights: true
                         });
                     }
                     if (typeof localNotif.requestPermissions === "function") {
@@ -1242,7 +1184,9 @@
                         localNotif.addListener("localNotificationActionPerformed", () => {
                             fecharBannerSobreposto();
                             mostrarTelaPortaria();
-                            iniciarTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
+                            if (chamadaAtivaEmCurso) {
+                                iniciarTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
+                            }
                         });
                     }
                     return;
@@ -1273,12 +1217,12 @@
             iniciarEscutaFirebase();
         }
 
-        async function dispararBannerMaximo(numeroChamada, comAvisoSonoro = true) {
+        async function dispararBannerMaximo(numeroChamada) {
             const unidade = localStorage.getItem("unidadeAlvo") || "Unidade";
             const titulo = "PORTARIA AO VIVO";
             const corpo = `${unidade} • ${FRASE_NOTIFICACAO_PORTARIA}`;
 
-            exibirBannerNaFrenteDeTudo(`${titulo} — ${unidade}`, "portaria", comAvisoSonoro);
+            exibirBannerNaFrenteDeTudo(`${titulo} — ${unidade}`, "portaria");
 
             try {
                 const localNotif = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
@@ -1288,11 +1232,11 @@
                             id: 1001,
                             title: titulo,
                             body: corpo,
-                            channelId: somNotificacaoAtivo ? "portaria_chamada_som" : "portaria_chamada_visual",
-                            silent: !somNotificacaoAtivo,
+                            channelId: "portaria_chamada_max",
                             autoCancel: false,
                             ongoing: true,
-                            extra: { numero: numeroChamada, fala: FRASE_NOTIFICACAO_PORTARIA, modoVisual: !somNotificacaoAtivo }
+                            sound: somPortariaAtivo ? "portariacam.mp3" : undefined,
+                            extra: { numero: numeroChamada, fala: FRASE_NOTIFICACAO_PORTARIA, silencioso: !somPortariaAtivo }
                         }]
                     });
                     return;
@@ -1305,15 +1249,17 @@
                 const notif = new Notification(titulo, {
                     body: corpo,
                     tag: "portaria-chamada-max",
-                    silent: !somNotificacaoAtivo,
                     renotify: true,
-                    requireInteraction: true
+                    requireInteraction: true,
+                    silent: !somPortariaAtivo
                 });
                 notif.onclick = () => {
                     window.focus();
                     fecharBannerSobreposto();
                     mostrarTelaPortaria();
-                    iniciarTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
+                    if (chamadaAtivaEmCurso) {
+                        iniciarTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
+                    }
                     notif.close();
                 };
             }
@@ -1321,8 +1267,7 @@
 
         function iniciarPersistenciaBanner(numeroChamada) {
             if (notificacaoRenovacaoInterval) clearInterval(notificacaoRenovacaoInterval);
-            // Primeiro disparo emite toque único (se som ativo); renovações visuais não repetem o toque
-            dispararBannerMaximo(numeroChamada, true);
+            dispararBannerMaximo(numeroChamada);
 
             let ciclos = 0;
             const maxCiclos = 12;
@@ -1332,7 +1277,7 @@
                     clearInterval(notificacaoRenovacaoInterval);
                     return;
                 }
-                dispararBannerMaximo(numeroChamada, false);
+                dispararBannerMaximo(numeroChamada);
             }, DURACAO_BANNER_SEGUNDOS * 1000);
         }
 
@@ -1350,14 +1295,16 @@
             } catch (e) {}
         }
 
-        // Abertura esporádica: exibe a câmera por 60s e NÃO grava em historico_chamadas
         function verificarEstadoInicial() {
             const unidadeSalva = localStorage.getItem("unidadeAlvo");
             const telSalvo = localStorage.getItem("telefonePortariaAlvo");
 
             if (unidadeSalva && telSalvo) {
                 mostrarTelaPortaria();
-                iniciarTimer(TEMPO_ESPORADICA_SEGUNDOS);
+                // Visualização esporádica: 60s, sem registrar no admin
+                if (!chamadaAtivaEmCurso) {
+                    iniciarTimer(TEMPO_ESPORADICA_SEGUNDOS);
+                }
             } else {
                 const telaEncerrada = document.getElementById("telaEncerrada");
                 if (telaEncerrada) telaEncerrada.style.display = "none";
@@ -1393,9 +1340,13 @@
 
         async function redefinirConfiguracao() {
             if (confirm("Deseja realmente redefinir as configurações? Você precisará cadastrar novamente.")) {
-                if (atrasoChamadaTimeout) clearTimeout(atrasoChamadaTimeout);
+                if (chamadaDelayTimeout) {
+                    clearTimeout(chamadaDelayTimeout);
+                    chamadaDelayTimeout = null;
+                }
+                chamadaAtivaEmCurso = false;
                 if (timerInterval) clearInterval(timerInterval);
-                pararToqueNotificacao();
+                pararToqueUnicoPortariacam();
                 await limparBannerMaximo();
                 localStorage.removeItem("unidadeAlvo");
                 localStorage.removeItem("cpfMorador");
@@ -1411,9 +1362,13 @@
         }
 
         async function fecharAppCompleto() {
-            if (atrasoChamadaTimeout) clearTimeout(atrasoChamadaTimeout);
+            if (chamadaDelayTimeout) {
+                clearTimeout(chamadaDelayTimeout);
+                chamadaDelayTimeout = null;
+            }
+            chamadaAtivaEmCurso = false;
             if (timerInterval) clearInterval(timerInterval);
-            pararToqueNotificacao();
+            pararToqueUnicoPortariacam();
             await limparBannerMaximo();
 
             try {
@@ -1456,7 +1411,8 @@
                 if (tempoRestante <= 0) {
                     clearInterval(timerInterval);
                     timerInterval = null;
-                    pararToqueNotificacao();
+                    chamadaAtivaEmCurso = false;
+                    pararToqueUnicoPortariacam();
                     await limparBannerMaximo();
                     alertaGigante.style.display = "none";
                     document.getElementById("telaPortaria").style.display = "none";
@@ -1512,52 +1468,64 @@
             });
         }
 
-        // Grava em historico_chamadas EXCLUSIVAMENTE quando houver chamada ativa
         async function registrarVisitaHistorico(telefoneChegando, temChamadaAtiva) {
-            if (!temChamadaAtiva) return;
+            if (!temChamadaAtiva) {
+                return;
+            }
 
+            const agora = new Date();
+            const agoraMs = agora.getTime();
             const unidadeAlvo = localStorage.getItem("unidadeAlvo") || "Desconhecida";
             const cpfMorador = localStorage.getItem("cpfMorador") || "";
-            const agora = new Date();
             const miniaturaLimpa = await buscarMiniaturaNoStream();
+            const chaveCasa = unidadeAlvo.trim().replace(/[.#$[\]]/g, "_");
 
-            const dadosVisita = {
+            const registroChamada = {
                 unidade: unidadeAlvo,
                 cpf: cpfMorador,
                 numeroTelefone: telefoneChegando,
                 data: agora.toLocaleDateString("pt-BR"),
                 hora: agora.toLocaleTimeString("pt-BR"),
                 miniatura: miniaturaLimpa,
-                timestamp: Date.now()
+                timestamp: agoraMs,
+                expiraEm: agoraMs + JANELA_HISTORICO_7_DIAS_MS
             };
 
-            database.ref("historico_chamadas").push(dadosVisita)
-                .then(() => {
-                    console.log("Histórico de chamada enviado para Portaria-cam.");
-                })
-                .catch((err) => console.error("Erro ao registrar histórico:", err));
-        }
+            database.ref("historico_chamadas").push(registroChamada).catch((err) => {
+                console.error("Erro ao registrar histórico de chamada:", err);
+            });
 
-        function processarChamadaComAtraso(numeroReal) {
-            const numDetectado = numeroReal || (localStorage.getItem("telefonePortariaAlvo") || "Chamada");
-            if (atrasoChamadaTimeout) {
-                clearTimeout(atrasoChamadaTimeout);
-            }
-
-            atrasoChamadaTimeout = setTimeout(() => {
-                atrasoChamadaTimeout = null;
-                mostrarTelaPortaria();
-                iniciarPersistenciaBanner(numDetectado);
-                iniciarTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
-                registrarVisitaHistorico(numDetectado, true);
-            }, ATRASO_CHAMADA_MS);
+            // Histórico acumulativo de 7 dias por casa/unidade diferente no admin
+            const refCasa = database.ref(`ultimas_chamadas_7d/${chaveCasa}`);
+            refCasa.push(registroChamada).catch(() => {});
+            refCasa.once("value").then((snap) => {
+                const limite = agoraMs - JANELA_HISTORICO_7_DIAS_MS;
+                snap.forEach((child) => {
+                    const val = child.val();
+                    if (val && typeof val.timestamp === "number" && val.timestamp < limite) {
+                        child.ref.remove().catch(() => {});
+                    }
+                });
+            }).catch(() => {});
         }
 
         window.addEventListener("portariaChamando", (e) => {
             const numDetectado = (e.detail && e.detail.numero)
                 ? e.detail.numero
                 : (localStorage.getItem("telefonePortariaAlvo") || "Chamada");
-            processarChamadaComAtraso(numDetectado);
+
+            chamadaAtivaEmCurso = true;
+            mostrarTelaPortaria();
+            iniciarTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
+            registrarVisitaHistorico(numDetectado, true);
+
+            if (chamadaDelayTimeout) {
+                clearTimeout(chamadaDelayTimeout);
+            }
+            chamadaDelayTimeout = setTimeout(() => {
+                chamadaDelayTimeout = null;
+                iniciarPersistenciaBanner(numDetectado);
+            }, ATRASO_CHAMADA_MS);
         });
 
         function onChamadaDetectadaDoNativo(numeroReal) {
