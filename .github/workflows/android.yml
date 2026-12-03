@@ -38,6 +38,28 @@ jobs:
           npx cap add android || echo "Ja existe"
           npx cap sync android
 
+      - name: 6b. Aplicar Icone do APK (mipmap)
+        run: |
+          if [ -f "icon.svg" ] || [ -f "logo.png" ]; then
+            sudo apt-get update -y && sudo apt-get install -y librsvg2-bin
+            SRC="icon.svg"
+            [ -f "$SRC" ] || SRC="logo.png"
+            for item in "mipmap-mdpi:48" "mipmap-hdpi:72" "mipmap-xhdpi:96" "mipmap-xxhdpi:144" "mipmap-xxxhdpi:192"; do
+              DIR="android/app/src/main/res/${item%%:*}"
+              PX="${item##*:}"
+              mkdir -p "$DIR"
+              if [ "${SRC##*.}" = "svg" ]; then
+                rsvg-convert -w "$PX" -h "$PX" "$SRC" -o "$DIR/ic_launcher.png"
+                rsvg-convert -w "$PX" -h "$PX" "$SRC" -o "$DIR/ic_launcher_round.png"
+                rsvg-convert -w "$PX" -h "$PX" "$SRC" -o "$DIR/ic_launcher_foreground.png"
+              else
+                cp "$SRC" "$DIR/ic_launcher.png"
+                cp "$SRC" "$DIR/ic_launcher_round.png"
+                cp "$SRC" "$DIR/ic_launcher_foreground.png"
+              fi
+            done
+          fi
+
       - name: 7. Copiar Arquivos Nativos
         run: |
           JAVA_DIR="android/app/src/main/java/com/control/door/portaria"
