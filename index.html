@@ -249,4 +249,1652 @@
             letter-spacing: 0.5px;
         }
 
-        .
+        .sub-ordem-interna {
+            font-size: 0.73rem;
+            color: #94a3b8;
+        }
+
+        .lista-alertas-interna {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .card-alerta-interno {
+            background: rgba(30, 41, 59, 0.84);
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            border-left: 4px solid #f43f5e;
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .foto-alerta-interno {
+            width: 86px;
+            height: 86px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #020617;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            flex-shrink: 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .foto-alerta-interno img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .sem-foto-interno {
+            font-size: 0.72rem;
+            color: #94a3b8;
+            text-align: center;
+            padding: 6px;
+        }
+
+        .corpo-alerta-interno {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .meta-alerta-interno {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .tag-unidade-interno {
+            background: rgba(244, 63, 94, 0.18);
+            color: #fda4af;
+            border: 1px solid rgba(244, 63, 94, 0.55);
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.73rem;
+            font-weight: 700;
+        }
+
+        .data-hora-interno {
+            font-size: 0.74rem;
+            color: #94a3b8;
+        }
+
+        .relato-alerta-interno {
+            font-size: 0.86rem;
+            color: #f8fafc;
+            line-height: 1.4;
+            white-space: pre-wrap;
+            word-break: break-word;
+            margin-bottom: 6px;
+        }
+
+        .dica-foto-interno {
+            font-size: 0.73rem;
+            color: #38bdf8;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .vazio-alertas-interno {
+            text-align: center;
+            color: #94a3b8;
+            background: rgba(30, 41, 59, 0.65);
+            padding: 20px;
+            border-radius: 14px;
+            border: 1px dashed rgba(148, 163, 184, 0.35);
+            font-size: 0.86rem;
+        }
+
+        .topo-bar {
+            width: 100%;
+            background: rgba(30, 41, 59, 0.78);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            border-radius: 16px;
+            padding: 11px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+        }
+
+        .info-unidade {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #f8fafc;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .icone-casinha {
+            font-size: 1.05rem;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        .texto-unidade-live {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .topo-acoes {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .btn-alto-falante {
+            background: rgba(56, 189, 248, 0.16);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 0.98rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+
+        .btn-alto-falante.silenciado {
+            background: rgba(245, 158, 11, 0.16);
+            color: #fbbf24;
+            border-color: rgba(245, 158, 11, 0.5);
+        }
+
+        .btn-alto-falante:active {
+            transform: scale(0.92);
+        }
+
+        .btn-fechar-x {
+            background: rgba(244, 63, 94, 0.16);
+            color: #fb7185;
+            border: 1px solid rgba(244, 63, 94, 0.45);
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 1.05rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .btn-fechar-x:active { transform: scale(0.92); }
+
+        .video-card {
+            width: 100%;
+            background: rgba(30, 41, 59, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            border-radius: 18px;
+            padding: 8px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        .video-wrapper {
+            width: 100%;
+            height: 235px;
+            background-color: #020617;
+            border-radius: 13px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #frameImg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .selo-ao-vivo-video {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(6px);
+            color: #34d399;
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            z-index: 10;
+        }
+
+        .timer-bolinha {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            width: 48px;
+            height: 48px;
+            background: rgba(15, 23, 42, 0.86);
+            border: 2px solid #2dd4bf;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #f8fafc;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+            z-index: 10;
+        }
+
+        .alerta-gigante {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(15, 23, 42, 0.9);
+            color: #fb7185;
+            font-size: 3.4rem;
+            font-weight: 800;
+            padding: 10px 24px;
+            border-radius: 14px;
+            border: 2px solid #f43f5e;
+            box-shadow: 0 0 24px rgba(244, 63, 94, 0.55);
+            z-index: 20;
+            animation: piscarAlerta 0.5s infinite alternate;
+            display: none;
+        }
+
+        @keyframes piscarAlerta {
+            from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            to { opacity: 0.65; transform: translate(-50%, -50%) scale(1.06); }
+        }
+
+        .acoes-portaria {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn-190 {
+            padding: 13px 10px;
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            box-shadow: 0 8px 18px rgba(239, 68, 68, 0.25);
+        }
+
+        .btn-print-alerta {
+            padding: 13px 10px;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #0f172a;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            box-shadow: 0 8px 18px rgba(245, 158, 11, 0.24);
+        }
+
+        .btn-lista-alertas {
+            width: 100%;
+            padding: 12px 14px;
+            background: rgba(30, 41, 59, 0.82);
+            color: #f8fafc;
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-lista-alertas:hover {
+            border-color: #38bdf8;
+        }
+
+        .status-bar {
+            margin-top: 2px;
+            font-size: 0.84rem;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background-color: #fbbf24;
+            box-shadow: 0 0 8px rgba(251, 191, 36, 0.7);
+        }
+        .status-dot.online {
+            background-color: #10b981;
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.75);
+        }
+
+        .btn-redefinir {
+            margin-top: 4px;
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 0.8rem;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        #telaEncerrada {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #090d16;
+            color: #fb7185;
+            font-size: 1.7rem;
+            font-weight: 700;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            text-transform: uppercase;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .modal-alerta-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.88);
+            backdrop-filter: blur(6px);
+            z-index: 1200;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-alerta-overlay.ativo {
+            display: flex;
+        }
+
+        .modal-alerta-box {
+            width: 100%;
+            max-width: 420px;
+            background: #1e293b;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            border-radius: 16px;
+            padding: 20px;
+            color: #f8fafc;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+            position: relative;
+        }
+
+        .modal-alerta-titulo {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: #38bdf8;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .modal-alerta-texto {
+            font-size: 0.92rem;
+            line-height: 1.48;
+            color: #e2e8f0;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .modal-botoes-sn {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn-sim {
+            padding: 12px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .btn-nao {
+            padding: 12px;
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .contador-chars {
+            font-size: 0.78rem;
+            color: #94a3b8;
+            text-align: right;
+            margin-top: -10px;
+            margin-bottom: 12px;
+        }
+
+        .btn-fechar-foto-interna {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: #ef4444;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .foto-ampliada-interna {
+            width: 100%;
+            max-height: 55vh;
+            background: #020617;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+
+        .foto-ampliada-interna img {
+            width: 100%;
+            height: auto;
+            max-height: 55vh;
+            object-fit: contain;
+        }
+    </style>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+</head>
+<body>
+
+    <audio id="audioPortariacam" src="portariacam.mp3" preload="auto" playsinline></audio>
+
+    <div id="bannerSobrepostoTela" role="alert" aria-live="assertive">
+        <div class="banner-texto-bloco" onclick="aoClicarBannerSobreposto()">
+            <div class="banner-titulo" id="bannerTituloTxt">PORTARIA AO VIVO</div>
+            <div class="banner-mensagem" id="bannerMsgTxt">clique na notificação e veja a portaria</div>
+        </div>
+        <div class="banner-acoes">
+            <button type="button" class="btn-banner-abrir" onclick="aoClicarBannerSobreposto()">Abrir</button>
+            <button type="button" class="btn-banner-fechar" onclick="fecharBannerSobreposto()">✕</button>
+        </div>
+    </div>
+
+    <div id="telaCadastro" class="card" style="display: block;">
+        <h2>Configuração da Portaria</h2>
+
+        <label for="inputUnidade">Número da Unidade:</label>
+        <input type="text" id="inputUnidade" placeholder="Ex: Unidade 100">
+
+        <label for="inputCpf">CPF:</label>
+        <input type="text" id="inputCpf" placeholder="Ex: 000.000.000-00">
+
+        <label for="inputTelefone">Número de Telefone Alvo:</label>
+        <input type="tel" id="inputTelefone" placeholder="Ex: 084988040811">
+
+        <button class="btn-principal" onclick="salvarCadastro()">Salvar e Entrar</button>
+    </div>
+
+    <div id="telaPortaria">
+        <div class="topo-bar">
+            <div class="info-unidade" id="txtIdentificacaoUnidade">
+                <span class="icone-casinha" aria-hidden="true">🏠</span>
+                <span class="texto-unidade-live">Unidade 100 — Portaria ao vivo</span>
+            </div>
+            <div class="topo-acoes">
+                <button
+                    type="button"
+                    id="btnAltoFalante"
+                    class="btn-alto-falante"
+                    onclick="alternarAltoFalante()"
+                    title="Alternar toque único / modo somente visual"
+                    aria-label="Alternar toque único ou modo somente notificação visual"
+                >🔊</button>
+                <button
+                    type="button"
+                    class="btn-fechar-x"
+                    onclick="confirmarEFecharApp()"
+                    title="Fechar aplicativo"
+                    aria-label="Fechar aplicativo"
+                >✕</button>
+            </div>
+        </div>
+
+        <div class="video-card">
+            <div class="video-wrapper">
+                <div class="selo-ao-vivo-video">● AO VIVO</div>
+                <img id="frameImg" src="" alt="Aguardando sinal da câmera...">
+                <div class="timer-bolinha" id="contadorBolinha">60s</div>
+                <div class="alerta-gigante" id="alertaGigante">10</div>
+            </div>
+        </div>
+
+        <div class="acoes-portaria">
+            <button type="button" class="btn-190" onclick="chamarPolicia190()">🚨 Chamar 190</button>
+            <button type="button" class="btn-print-alerta" onclick="iniciarFluxoPrintAlerta()">📸 Print Alerta</button>
+        </div>
+
+        <button type="button" class="btn-lista-alertas" onclick="abrirPaginaAlertas()">📋 Alertas recentes</button>
+
+        <div class="status-bar">
+            <div id="statusDot" class="status-dot"></div>
+            <span id="statusTxt" style="color: #fbbf24;">Aguardando sinal da câmera...</span>
+        </div>
+
+        <button type="button" class="btn-redefinir" onclick="redefinirConfiguracao()">⚙️ Redefinir Configurações</button>
+    </div>
+
+    <!-- Tela interna de alertas recentes (sem sair do index.html) -->
+    <div id="telaAlertasRecentes">
+        <div class="alertas-topo-card">
+            <div>
+                <div class="alertas-topo-titulo">Alertas de Segurança Ativos</div>
+                <div class="alertas-topo-sub" id="subtituloAlertasInterno">Carregando alertas aprovados pela administração...</div>
+            </div>
+            <button type="button" class="btn-voltar-portaria" onclick="voltarParaTelaPortaria()">← Voltar</button>
+        </div>
+
+        <div class="faixa-mais-recentes-interna">
+            <span class="titulo-mais-recentes-interna">Mais recentes</span>
+            <span class="sub-ordem-interna">Ordem de chegada (mais novos no topo)</span>
+        </div>
+
+        <div id="listaAlertasInterna" class="lista-alertas-interna"></div>
+        <div id="estadoVazioAlertasInterno" class="vazio-alertas-interno" style="display:none;">
+            Nenhum alerta ativo publicado pela administração no momento.
+        </div>
+    </div>
+
+    <div id="telaEncerrada">Vídeo encerrado</div>
+
+    <div id="modalPrintAlerta" class="modal-alerta-overlay">
+        <div class="modal-alerta-box">
+            <div id="etapa1Box">
+                <div class="modal-alerta-titulo">Confirmação 1 de 2</div>
+                <div class="modal-alerta-texto">
+                    Esse recurso é para informar risco de segurança pessoal ou comum a todos não cabendo a utilização por motivos fúteis ou disabores. Confirma?
+                </div>
+                <div class="modal-botoes-sn">
+                    <button type="button" class="btn-sim" onclick="irParaEtapa2()">Sim</button>
+                    <button type="button" class="btn-nao" onclick="fecharModalPrintAlerta()">Não</button>
+                </div>
+            </div>
+
+            <div id="etapa2Box" style="display:none;">
+                <div class="modal-alerta-titulo">Confirmação 2 de 2</div>
+                <div class="modal-alerta-texto">
+                    Este alerta será enviado administração, será avaliado, e confirmados fatos será disponibilizado na lista de alerta no aplicativo portariacam. Confirma?
+                </div>
+                <div class="modal-botoes-sn">
+                    <button type="button" class="btn-sim" onclick="irParaEtapa3()">Sim</button>
+                    <button type="button" class="btn-nao" onclick="fecharModalPrintAlerta()">Não</button>
+                </div>
+            </div>
+
+            <div id="etapa3Box" style="display:none;">
+                <div class="modal-alerta-titulo">Ajude a entendermos o que aconteceu.</div>
+                <textarea
+                    id="txtRelatoAlerta"
+                    rows="5"
+                    maxlength="1000"
+                    placeholder="Descreva o ocorrido com até 1.000 caracteres..."
+                    oninput="atualizarContadorRelato()"
+                ></textarea>
+                <div id="contadorRelato" class="contador-chars">0 / 1000</div>
+                <div class="modal-botoes-sn">
+                    <button type="button" class="btn-sim" id="btnEnviarSolicitacao" onclick="enviarSolicitacaoAlerta()">Enviar</button>
+                    <button type="button" class="btn-nao" onclick="fecharModalPrintAlerta()">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalFotoInterna" class="modal-alerta-overlay" onclick="fecharModalFotoInternaSeFundo(event)">
+        <div class="modal-alerta-box">
+            <button type="button" class="btn-fechar-foto-interna" onclick="fecharModalFotoInterna()">✕</button>
+            <div class="foto-ampliada-interna" id="boxFotoAmpliadaInterna"></div>
+            <div id="infoFotoAmpliadaInterna" style="font-size:0.85rem;color:#e2e8f0;line-height:1.45;"></div>
+        </div>
+    </div>
+
+    <canvas id="canvasFlexRgb565" style="display:none;"></canvas>
+    <canvas id="canvasMiniaturaAlerta" width="160" height="120" style="display:none;"></canvas>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCyOvvGYTCe6EBb8BC20-oHW6ClWYJZFiM",
+            databaseURL: "https://portaria-cam-default-rtdb.firebaseio.com"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const database = firebase.database();
+
+        const TEMPO_POS_CHAMADA_SEGUNDOS = 120; // 2 minutos em chamada ativa
+        const TEMPO_ESPORADICA_SEGUNDOS = 60;  // 1 minuto na visualização esporádica
+        const ATRASO_CHAMADA_MS = 4000;        // 4 segundos para não concorrer com a chamada telefônica
+        const JANELA_HISTORICO_7_DIAS_MS = 7 * 24 * 60 * 60 * 1000;
+
+        let timerInterval = null;
+        let notificacaoRenovacaoInterval = null;
+        let chamadaDelayTimeout = null;
+        let chamadaAtivaEmCurso = false;
+        let tempoRestante = TEMPO_ESPORADICA_SEGUNDOS;
+        let ultimoFrameValido = "";
+        let ultimoFrameId = null;
+        let renderEmAndamento = false;
+        let escutaNotificacaoAprovacaoIniciada = false;
+        let escutaAlertasPublicadosIniciada = false;
+        let destinoBannerAtual = "portaria";
+        let alertasPublicadosInternos = [];
+
+        let somPortariaAtivo = localStorage.getItem("portariacam_som_ativo") !== "false";
+
+        const FRASE_NOTIFICACAO_PORTARIA = "clique na notificação e veja a portaria";
+        const DURACAO_BANNER_SEGUNDOS = 25;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                configurarEventosAudio();
+                atualizarBotaoAltoFalante();
+                verificarEstadoInicial();
+                iniciarEscutaAlertaAprovado();
+                iniciarEscutaAlertasPublicadosInternos();
+                prepararNotificacoesMaximas();
+                if ("speechSynthesis" in window && typeof window.speechSynthesis.getVoices === "function") {
+                    window.speechSynthesis.getVoices();
+                }
+            } catch (e) {
+                console.error("Erro na inicialização:", e);
+                document.getElementById("telaCadastro").style.display = "block";
+            }
+        });
+
+        function configurarEventosAudio() {
+            const audioEl = document.getElementById("audioPortariacam");
+            if (!audioEl) return;
+            audioEl.loop = false;
+            audioEl.addEventListener("ended", () => {
+                audioEl.currentTime = 0;
+            });
+            audioEl.addEventListener("error", () => {
+                console.error("Falha ao carregar portariacam.mp3.");
+            });
+        }
+
+        function atualizarBotaoAltoFalante() {
+            const btn = document.getElementById("btnAltoFalante");
+            if (!btn) return;
+
+            if (somPortariaAtivo) {
+                btn.classList.remove("silenciado");
+                btn.textContent = "🔊";
+                btn.setAttribute("aria-label", "Silenciar som (manter apenas notificação visual)");
+                btn.setAttribute("title", "Toque único ativo — clique para modo somente notificação visual");
+            } else {
+                btn.classList.add("silenciado");
+                btn.textContent = "🔇";
+                btn.setAttribute("aria-label", "Ativar toque único da portaria");
+                btn.setAttribute("title", "Modo somente notificação visual — clique para ativar toque único");
+            }
+        }
+
+        function pararToqueUnicoPortariacam() {
+            const audioEl = document.getElementById("audioPortariacam");
+            if (audioEl) {
+                audioEl.pause();
+                audioEl.currentTime = 0;
+            }
+            if ("speechSynthesis" in window) {
+                try { window.speechSynthesis.cancel(); } catch (e) {}
+            }
+            try {
+                if (window.AndroidBridge && typeof window.AndroidBridge.pararSomPortaria === "function") {
+                    window.AndroidBridge.pararSomPortaria();
+                }
+            } catch (e) {}
+        }
+
+        function dispararToqueUnicoPortariacam() {
+            if (!somPortariaAtivo) {
+                pararToqueUnicoPortariacam();
+                return;
+            }
+            const audioEl = document.getElementById("audioPortariacam");
+            if (!audioEl) return;
+
+            audioEl.loop = false;
+            audioEl.muted = false;
+            audioEl.volume = 1.0;
+            audioEl.currentTime = 0;
+
+            try {
+                if (window.AndroidBridge && typeof window.AndroidBridge.tocarSomPortaria === "function") {
+                    window.AndroidBridge.tocarSomPortaria("portariacam.mp3", false);
+                }
+            } catch (e) {}
+
+            const promessa = audioEl.play();
+            if (promessa && typeof promessa.catch === "function") {
+                promessa.catch(() => {});
+            }
+        }
+
+        function alternarAltoFalante() {
+            somPortariaAtivo = !somPortariaAtivo;
+            localStorage.setItem("portariacam_som_ativo", somPortariaAtivo ? "true" : "false");
+            atualizarBotaoAltoFalante();
+
+            if (!somPortariaAtivo) {
+                pararToqueUnicoPortariacam();
+            } else {
+                dispararToqueUnicoPortariacam();
+            }
+        }
+
+        function atualizarTituloUnidade(unidade) {
+            const el = document.getElementById("txtIdentificacaoUnidade");
+            if (!el) return;
+            const limpa = String(unidade || "Unidade").trim();
+            el.innerHTML = `<span class="icone-casinha" aria-hidden="true">🏠</span><span class="texto-unidade-live">${limpa} — Portaria ao vivo</span>`;
+        }
+
+        function falarAudioHumanoSintetizado(texto) {
+            if (!somPortariaAtivo) return;
+            const mensagem = (texto || FRASE_NOTIFICACAO_PORTARIA).trim();
+            if (!mensagem) return;
+
+            try {
+                if (window.AndroidBridge && typeof window.AndroidBridge.falarNotificacao === "function") {
+                    window.AndroidBridge.falarNotificacao(mensagem);
+                }
+            } catch (e) {}
+
+            try {
+                if ("speechSynthesis" in window) {
+                    window.speechSynthesis.cancel();
+                    const utterance = new SpeechSynthesisUtterance(mensagem);
+                    utterance.lang = "pt-BR";
+                    utterance.rate = 1.0;
+                    utterance.pitch = 1.0;
+                    utterance.volume = 1.0;
+
+                    const vozes = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+                    const vozPt = vozes.find((v) => v.lang && v.lang.toLowerCase().startsWith("pt"));
+                    if (vozPt) utterance.voice = vozPt;
+
+                    window.speechSynthesis.speak(utterance);
+                }
+            } catch (e) {
+                console.log("Áudio sintetizado indisponível no momento:", e);
+            }
+        }
+
+        function exibirBannerNaFrenteDeTudo(titulo, destino) {
+            destinoBannerAtual = destino || "portaria";
+            const banner = document.getElementById("bannerSobrepostoTela");
+            const tituloEl = document.getElementById("bannerTituloTxt");
+            const msgEl = document.getElementById("bannerMsgTxt");
+            if (!banner) return;
+
+            if (tituloEl) tituloEl.textContent = titulo || "PORTARIA AO VIVO";
+            if (msgEl) msgEl.textContent = FRASE_NOTIFICACAO_PORTARIA;
+            banner.classList.add("ativo");
+
+            if (somPortariaAtivo) {
+                dispararToqueUnicoPortariacam();
+                falarAudioHumanoSintetizado(FRASE_NOTIFICACAO_PORTARIA);
+            } else {
+                pararToqueUnicoPortariacam();
+            }
+        }
+
+        function fecharBannerSobreposto() {
+            const banner = document.getElementById("bannerSobrepostoTela");
+            if (banner) banner.classList.remove("ativo");
+        }
+
+        function aoClicarBannerSobreposto() {
+            fecharBannerSobreposto();
+            if (destinoBannerAtual === "alertas") {
+                abrirPaginaAlertas();
+            } else {
+                const tel = localStorage.getItem("telefonePortariaAlvo") || "Chamada";
+                abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
+                if (chamadaAtivaEmCurso) {
+                    registrarVisitaHistorico(tel, true);
+                }
+            }
+        }
+
+        function ehImagemValida(src) {
+            if (!src || typeof src !== "string") return false;
+            const limpa = src.trim();
+            if (!limpa || limpa === "http://localhost/" || limpa.startsWith("http://localhost")) return false;
+            return limpa.startsWith("data:image/") || limpa.startsWith("https://");
+        }
+
+        function escaparHtml(texto) {
+            return String(texto || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function obterTimestampOrdenacaoAlerta(item) {
+            const n = Number(item.aprovadoEm || item.timestamp || 0);
+            return Number.isFinite(n) ? n : 0;
+        }
+
+        function renderizarAlertasInternos() {
+            const container = document.getElementById("listaAlertasInterna");
+            const vazio = document.getElementById("estadoVazioAlertasInterno");
+            const sub = document.getElementById("subtituloAlertasInterno");
+            if (!container || !vazio || !sub) return;
+
+            sub.textContent = `${alertasPublicadosInternos.length} alerta(s) ativo(s) no condomínio`;
+
+            if (!alertasPublicadosInternos || alertasPublicadosInternos.length === 0) {
+                container.innerHTML = "";
+                vazio.style.display = "block";
+                return;
+            }
+
+            vazio.style.display = "none";
+            container.innerHTML = alertasPublicadosInternos.map((item, idx) => {
+                const temFoto = ehImagemValida(item.imagem);
+                const fotoHtml = temFoto
+                    ? `<img src="${item.imagem.trim()}" alt="Captura ${escaparHtml(item.unidade)}">`
+                    : `<div class="sem-foto-interno">Sem foto</div>`;
+
+                return `
+                    <div class="card-alerta-interno">
+                        <div class="foto-alerta-interno" onclick="abrirModalFotoInterna(${idx})" title="Toque para ampliar">
+                            ${fotoHtml}
+                        </div>
+                        <div class="corpo-alerta-interno">
+                            <div class="meta-alerta-interno">
+                                <span class="tag-unidade-interno">${escaparHtml(item.unidade || "Unidade")}</span>
+                                <span class="data-hora-interno">${escaparHtml(item.data || "-")} às ${escaparHtml(item.hora || "-")}</span>
+                            </div>
+                            <div class="relato-alerta-interno">${escaparHtml(item.relato || "Sem descrição.")}</div>
+                            <div class="dica-foto-interno" onclick="abrirModalFotoInterna(${idx})">Toque na foto para ampliar</div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function iniciarEscutaAlertasPublicadosInternos() {
+            if (escutaAlertasPublicadosIniciada) return;
+            escutaAlertasPublicadosIniciada = true;
+
+            database.ref("alertas_publicados").on("value", (snapshot) => {
+                const val = snapshot.val();
+                if (!val || typeof val !== "object") {
+                    alertasPublicadosInternos = [];
+                } else {
+                    alertasPublicadosInternos = Object.keys(val)
+                        .map((id) => ({ id, ...val[id] }))
+                        .filter((item) => item && item.ativo !== false)
+                        .sort((a, b) => obterTimestampOrdenacaoAlerta(b) - obterTimestampOrdenacaoAlerta(a));
+                }
+                renderizarAlertasInternos();
+            }, () => {
+                const sub = document.getElementById("subtituloAlertasInterno");
+                if (sub) sub.textContent = "Não foi possível carregar os alertas.";
+                renderizarAlertasInternos();
+            });
+        }
+
+        function abrirModalFotoInterna(idx) {
+            const item = alertasPublicadosInternos[idx];
+            if (!item) return;
+
+            const box = document.getElementById("boxFotoAmpliadaInterna");
+            const info = document.getElementById("infoFotoAmpliadaInterna");
+            if (!box || !info) return;
+
+            box.innerHTML = ehImagemValida(item.imagem)
+                ? `<img src="${item.imagem.trim()}" alt="Captura ${escaparHtml(item.unidade)}">`
+                : `<div class="sem-foto-interno" style="padding:20px;">Sem foto disponível para este alerta.</div>`;
+
+            info.innerHTML = `
+                <div><strong>Unidade:</strong> ${escaparHtml(item.unidade || "Unidade")}</div>
+                <div><strong>Data / Hora:</strong> ${escaparHtml(item.data || "-")} às ${escaparHtml(item.hora || "-")}</div>
+                <div style="margin-top:6px;"><strong>Relato:</strong> ${escaparHtml(item.relato || "Sem descrição.")}</div>
+            `;
+
+            document.getElementById("modalFotoInterna").classList.add("ativo");
+        }
+
+        function fecharModalFotoInterna() {
+            const modal = document.getElementById("modalFotoInterna");
+            if (modal) modal.classList.remove("ativo");
+        }
+
+        function fecharModalFotoInternaSeFundo(evento) {
+            if (evento.target && evento.target.id === "modalFotoInterna") {
+                fecharModalFotoInterna();
+            }
+        }
+
+        function abrirPaginaAlertas() {
+            const telaEncerrada = document.getElementById("telaEncerrada");
+            if (telaEncerrada) telaEncerrada.style.display = "none";
+            document.getElementById("telaCadastro").style.display = "none";
+            document.getElementById("telaPortaria").style.display = "none";
+            document.getElementById("telaAlertasRecentes").style.display = "flex";
+            iniciarEscutaAlertasPublicadosInternos();
+            renderizarAlertasInternos();
+        }
+
+        function voltarParaTelaPortaria() {
+            document.getElementById("telaAlertasRecentes").style.display = "none";
+            mostrarTelaPortaria();
+        }
+
+        function extrairAlvoStream(data) {
+            if (!data || typeof data !== "object") return null;
+            if (data.latest && typeof data.latest === "object") return data.latest;
+            return data;
+        }
+
+        function montarBase64DeBlocos(data) {
+            if (!data || !data.meta || !data.blocos) return null;
+            const meta = data.meta;
+            if (meta.formato !== "rgb565") return null;
+
+            const w = parseInt(meta.w, 10);
+            const h = parseInt(meta.h, 10);
+            const totalBlocos = parseInt(meta.blocos, 10);
+            if (!w || !h || !totalBlocos || w <= 0 || h <= 0 || totalBlocos <= 0) return null;
+
+            const listaBlocos = Array.isArray(data.blocos)
+                ? data.blocos
+                : Object.keys(data.blocos)
+                    .sort((a, b) => Number(a) - Number(b))
+                    .map((k) => data.blocos[k]);
+
+            if (listaBlocos.length < totalBlocos) return null;
+
+            let b64Concat = "";
+            for (let i = 0; i < totalBlocos; i++) {
+                const blk = listaBlocos[i];
+                if (!blk || typeof blk.d !== "string" || blk.d.length === 0) return null;
+                b64Concat += blk.d.trim();
+            }
+
+            return { w, h, b64: b64Concat };
+        }
+
+        function converterRgb565ParaDataUrl(alvo) {
+            let w = 0;
+            let h = 0;
+            let b64Str = "";
+
+            const deBlocos = montarBase64DeBlocos(alvo);
+            if (deBlocos) {
+                w = deBlocos.w;
+                h = deBlocos.h;
+                b64Str = deBlocos.b64;
+            } else if (alvo && alvo.formato === "rgb565" && typeof alvo.dados === "string") {
+                w = parseInt(alvo.w, 10);
+                h = parseInt(alvo.h, 10);
+                b64Str = alvo.dados.trim();
+            }
+
+            if (!w || !h || w <= 0 || h <= 0 || !b64Str) return "";
+
+            const binStr = atob(b64Str);
+            const totalBytes = binStr.length;
+            const bytes = new Uint8Array(totalBytes);
+            for (let i = 0; i < totalBytes; i++) {
+                bytes[i] = binStr.charCodeAt(i);
+            }
+
+            const totalPixels = Math.min(w * h, Math.floor(totalBytes / 2));
+            if (totalPixels <= 0) return "";
+
+            const canvas = document.getElementById("canvasFlexRgb565");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d", { willReadFrequently: false });
+            const imgData = ctx.createImageData(w, h);
+            const out = imgData.data;
+
+            for (let i = 0; i < totalPixels; i++) {
+                const b0 = bytes[i * 2];
+                const b1 = bytes[i * 2 + 1];
+                const p = (b0 << 8) | b1;
+
+                const r = ((p >> 11) & 0x1f) * 255 / 31;
+                const g = ((p >> 5) & 0x3f) * 255 / 63;
+                const bVal = (p & 0x1f) * 255 / 31;
+
+                const o = i * 4;
+                out[o] = r;
+                out[o + 1] = g;
+                out[o + 2] = bVal;
+                out[o + 3] = 255;
+            }
+
+            ctx.putImageData(imgData, 0, 0);
+            return canvas.toDataURL("image/jpeg", 0.75);
+        }
+
+        function resolverImagemDoNo(data) {
+            const alvo = extrairAlvoStream(data);
+            if (!alvo) return "";
+            if (alvo.imagem && ehImagemValida(alvo.imagem)) {
+                return alvo.imagem.trim();
+            }
+            if (alvo.formato === "jpeg" && typeof alvo.dados === "string" && alvo.dados.trim().length > 0) {
+                const limpaDados = alvo.dados.trim();
+                return limpaDados.startsWith("data:image/")
+                    ? limpaDados
+                    : "data:image/jpeg;base64," + limpaDados;
+            }
+            if ((alvo.meta && alvo.meta.formato === "rgb565") || alvo.formato === "rgb565") {
+                return converterRgb565ParaDataUrl(alvo);
+            }
+            return "";
+        }
+
+        function obterMiniaturaAtual() {
+            const frameImg = document.getElementById("frameImg");
+            if (frameImg && ehImagemValida(frameImg.src)) {
+                return frameImg.src.trim();
+            }
+            if (ehImagemValida(ultimoFrameValido)) {
+                return ultimoFrameValido.trim();
+            }
+            return "";
+        }
+
+        function compactarImagemAlerta(src) {
+            return new Promise((resolve) => {
+                if (!ehImagemValida(src)) {
+                    resolve("");
+                    return;
+                }
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const canvas = document.getElementById("canvasMiniaturaAlerta");
+                        canvas.width = 160;
+                        canvas.height = 120;
+                        const ctx = canvas.getContext("2d");
+                        ctx.drawImage(img, 0, 0, 160, 120);
+                        resolve(canvas.toDataURL("image/jpeg", 0.55));
+                    } catch (e) {
+                        resolve(src);
+                    }
+                };
+                img.onerror = () => resolve(src);
+                img.src = src;
+            });
+        }
+
+        function buscarMiniaturaNoStream() {
+            return new Promise((resolve) => {
+                const atual = obterMiniaturaAtual();
+                if (atual) {
+                    resolve(atual);
+                    return;
+                }
+
+                let resolvido = false;
+                const timeout = setTimeout(() => {
+                    if (!resolvido) {
+                        resolvido = true;
+                        resolve(obterMiniaturaAtual());
+                    }
+                }, 2000);
+
+                database.ref("camera/stream").once("value", (snapshot) => {
+                    if (resolvido) return;
+                    const resolvida = resolverImagemDoNo(snapshot.val());
+                    if (resolvida && ehImagemValida(resolvida)) {
+                        ultimoFrameValido = resolvida;
+                        resolvido = true;
+                        clearTimeout(timeout);
+                        resolve(ultimoFrameValido);
+                    }
+                }).catch(() => {
+                    if (!resolvido) {
+                        resolvido = true;
+                        clearTimeout(timeout);
+                        resolve(obterMiniaturaAtual());
+                    }
+                });
+            });
+        }
+
+        function chamarPolicia190() {
+            window.location.href = "tel:190";
+        }
+
+        function iniciarFluxoPrintAlerta() {
+            const unidadeSalva = localStorage.getItem("unidadeAlvo");
+            const cpfSalvo = localStorage.getItem("cpfMorador");
+            if (!unidadeSalva || !cpfSalvo) {
+                alert("Faça o cadastro da unidade e CPF antes de enviar um alerta.");
+                return;
+            }
+
+            document.getElementById("etapa1Box").style.display = "block";
+            document.getElementById("etapa2Box").style.display = "none";
+            document.getElementById("etapa3Box").style.display = "none";
+            document.getElementById("txtRelatoAlerta").value = "";
+            atualizarContadorRelato();
+            document.getElementById("modalPrintAlerta").classList.add("ativo");
+        }
+
+        function irParaEtapa2() {
+            document.getElementById("etapa1Box").style.display = "none";
+            document.getElementById("etapa2Box").style.display = "block";
+            document.getElementById("etapa3Box").style.display = "none";
+        }
+
+        function irParaEtapa3() {
+            document.getElementById("etapa1Box").style.display = "none";
+            document.getElementById("etapa2Box").style.display = "none";
+            document.getElementById("etapa3Box").style.display = "block";
+            document.getElementById("txtRelatoAlerta").focus();
+        }
+
+        function fecharModalPrintAlerta() {
+            document.getElementById("modalPrintAlerta").classList.remove("ativo");
+        }
+
+        function atualizarContadorRelato() {
+            const txt = document.getElementById("txtRelatoAlerta").value || "";
+            const total = Math.min(txt.length, 1000);
+            document.getElementById("contadorRelato").textContent = `${total} / 1000`;
+        }
+
+        async function enviarSolicitacaoAlerta() {
+            const relato = (document.getElementById("txtRelatoAlerta").value || "").trim().slice(0, 1000);
+            if (!relato) {
+                alert("Por favor, preencha o relato do que aconteceu.");
+                return;
+            }
+
+            const btnEnviar = document.getElementById("btnEnviarSolicitacao");
+            btnEnviar.disabled = true;
+            btnEnviar.textContent = "Enviando...";
+
+            try {
+                const unidade = localStorage.getItem("unidadeAlvo") || "Desconhecida";
+                const cpf = localStorage.getItem("cpfMorador") || "";
+                const telefone = localStorage.getItem("telefonePortariaAlvo") || "";
+                const agora = new Date();
+                const imagemBruta = await buscarMiniaturaNoStream();
+                const imagemCompacta = await compactarImagemAlerta(imagemBruta);
+
+                const solicitacao = {
+                    unidade,
+                    cpf,
+                    numeroTelefone: telefone,
+                    relato,
+                    status: "pendente",
+                    data: agora.toLocaleDateString("pt-BR"),
+                    hora: agora.toLocaleTimeString("pt-BR"),
+                    imagem: imagemCompacta,
+                    timestamp: Date.now()
+                };
+
+                await database.ref("solicitacoes_alerta").push(solicitacao);
+                fecharModalPrintAlerta();
+                alert("Solicitação enviada para avaliação da administração.");
+            } catch (e) {
+                console.error("Erro ao enviar solicitação de alerta:", e);
+                alert("Não foi possível enviar a solicitação. Tente novamente.");
+            } finally {
+                btnEnviar.disabled = false;
+                btnEnviar.textContent = "Enviar";
+            }
+        }
+
+        function iniciarEscutaAlertaAprovado() {
+            if (escutaNotificacaoAprovacaoIniciada) return;
+            escutaNotificacaoAprovacaoIniciada = true;
+
+            const inicioSessao = Date.now();
+            database.ref("alerta_notificacao").on("value", (snapshot) => {
+                const notif = snapshot.val();
+                if (!notif || !notif.timestamp || notif.timestamp <= inicioSessao) return;
+                exibirBannerNaFrenteDeTudo("ALERTA RECENTE APROVADO", "alertas");
+            });
+        }
+
+        async function prepararNotificacoesMaximas() {
+            try {
+                const localNotif = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+                if (localNotif) {
+                    if (typeof localNotif.createChannel === "function") {
+                        await localNotif.createChannel({
+                            id: "portaria_chamada_max",
+                            name: "Chamadas da Portaria (Máxima)",
+                            description: "Alerta de prioridade máxima para abrir o monitor da portaria",
+                            importance: 5,
+                            visibility: 1,
+                            vibration: true,
+                            lights: true
+                        });
+                    }
+                    if (typeof localNotif.requestPermissions === "function") {
+                        await localNotif.requestPermissions();
+                    }
+                    if (typeof localNotif.addListener === "function") {
+                        localNotif.addListener("localNotificationActionPerformed", () => {
+                            fecharBannerSobreposto();
+                            const tel = localStorage.getItem("telefonePortariaAlvo") || "Chamada";
+                            abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
+                            if (chamadaAtivaEmCurso) {
+                                registrarVisitaHistorico(tel, true);
+                            }
+                        });
+                    }
+                    return;
+                }
+            } catch (e) {
+                console.log("Notificação nativa indisponível:", e);
+            }
+
+            if ("Notification" in window && Notification.permission === "default") {
+                Notification.requestPermission().catch(() => {});
+            }
+        }
+
+        function mostrarTelaPortaria() {
+            const unidadeSalva = localStorage.getItem("unidadeAlvo");
+            const telSalvo = localStorage.getItem("telefonePortariaAlvo");
+            if (!unidadeSalva || !telSalvo) return;
+
+            const telaEncerrada = document.getElementById("telaEncerrada");
+            if (telaEncerrada) {
+                telaEncerrada.style.display = "none";
+                telaEncerrada.textContent = "Vídeo encerrado";
+            }
+
+            document.getElementById("telaCadastro").style.display = "none";
+            document.getElementById("telaAlertasRecentes").style.display = "none";
+            document.getElementById("telaPortaria").style.display = "flex";
+            atualizarTituloUnidade(unidadeSalva);
+            iniciarEscutaFirebase();
+        }
+
+        function abrirTelaLimpaComTimer(segundos) {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            mostrarTelaPortaria();
+            iniciarTimer(segundos);
+        }
+
+        async function dispararBannerMaximo(numeroChamada) {
+            const unidade = localStorage.getItem("unidadeAlvo") || "Unidade";
+            const titulo = "PORTARIA AO VIVO";
+            const corpo = `${unidade} • ${FRASE_NOTIFICACAO_PORTARIA}`;
+
+            exibirBannerNaFrenteDeTudo(`${titulo} — ${unidade}`, "portaria");
+
+            try {
+                const localNotif = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+                if (localNotif && typeof localNotif.schedule === "function") {
+                    await localNotif.schedule({
+                        notifications: [{
+                            id: 1001,
+                            title: titulo,
+                            body: corpo,
+                            channelId: "portaria_chamada_max",
+                            autoCancel: false,
+                            ongoing: true,
+                            sound: somPortariaAtivo ? "portariacam.mp3" : undefined,
+                            extra: { numero: numeroChamada, fala: FRASE_NOTIFICACAO_PORTARIA, silencioso: !somPortariaAtivo }
+                        }]
+                    });
+                    return;
+                }
+            } catch (e) {
+                console.log("Erro ao agendar banner máximo:", e);
+            }
+
+            if ("Notification" in window && Notification.permission === "granted") {
+                const notif = new Notification(titulo, {
+                    body: corpo,
+                    tag: "portaria-chamada-max",
+                    renotify: true,
+                    requireInteraction: true,
+                    silent: !somPortariaAtivo
+                });
+                notif.onclick = () => {
+                    window.focus();
+                    fecharBannerSobreposto();
+                    abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
+                    if (chamadaAtivaEmCurso) {
+                        registrarVisitaHistorico(numeroChamada, true);
+                    }
+                    notif.close();
+                };
+            }
+        }
+
+        function iniciarPersistenciaBanner(numeroChamada) {
+            if (notificacaoRenovacaoInterval) clearInterval(notificacaoRenovacaoInterval);
+            dispararBannerMaximo(numeroChamada);
+
+            let ciclos = 0;
+            const maxCiclos = 12;
+            notificacaoRenovacaoInterval = setInterval(() => {
+                ciclos++;
+                if (ciclos >= maxCiclos) {
+                    clearInterval(notificacaoRenovacaoInterval);
+                    return;
+                }
+                dispararBannerMaximo(numeroChamada);
+            }, DURACAO_BANNER_SEGUNDOS * 1000);
+        }
+
+        async function limparBannerMaximo() {
+            fecharBannerSobreposto();
+            if (notificacaoRenovacaoInterval) {
+                clearInterval(notificacaoRenovacaoInterval);
+                notificacaoRenovacaoInterval = null;
+            }
+            try {
+                const localNotif = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+                if (localNotif && typeof localNotif.cancel === "function") {
+                    await localNotif.cancel({ notifications: [{ id: 1001 }] });
+                }
+            } catch (e) {}
+        }
+
+        function verificarEstadoInicial() {
+            const unidadeSalva = localStorage.getItem("unidadeAlvo");
+            const telSalvo = localStorage.getItem("telefonePortariaAlvo");
+
+            if (unidadeSalva && telSalvo) {
+                abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
+                if (chamadaAtivaEmCurso) {
+                    registrarVisitaHistorico(telSalvo, true);
+                }
+            } else {
+                const telaEncerrada = document.getElementById("telaEncerrada");
+                if (telaEncerrada) telaEncerrada.style.display = "none";
+                document.getElementById("telaAlertasRecentes").style.display = "none";
+                document.getElementById("telaCadastro").style.display = "block";
+                document.getElementById("telaPortaria").style.display = "none";
+            }
+        }
+
+        function salvarCadastro() {
+            const unidade = document.getElementById("inputUnidade").value.trim();
+            const cpf = document.getElementById("inputCpf").value.trim();
+            const telefone = document.getElementById("inputTelefone").value.trim();
+
+            if (!unidade || !cpf || !telefone) {
+                alert("Por favor, preencha Unidade, CPF e telefone alvo.");
+                return;
+            }
+
+            localStorage.setItem("unidadeAlvo", unidade);
+            localStorage.setItem("cpfMorador", cpf);
+            localStorage.setItem("telefonePortariaAlvo", telefone);
+
+            try {
+                if (window.AndroidBridge && typeof window.AndroidBridge.salvarNumeroNativo === "function") {
+                    window.AndroidBridge.salvarNumeroNativo(telefone);
+                }
+            } catch (e) {
+                console.log("Bridge nativa não disponível.");
+            }
+
+            verificarEstadoInicial();
+        }
+
+        async function redefinirConfiguracao() {
+            if (confirm("Deseja realmente redefinir as configurações? Você precisará cadastrar novamente.")) {
+                if (chamadaDelayTimeout) {
+                    clearTimeout(chamadaDelayTimeout);
+                    chamadaDelayTimeout = null;
+                }
+                chamadaAtivaEmCurso = false;
+                if (timerInterval) clearInterval(timerInterval);
+                pararToqueUnicoPortariacam();
+                await limparBannerMaximo();
+                localStorage.removeItem("unidadeAlvo");
+                localStorage.removeItem("cpfMorador");
+                localStorage.removeItem("telefonePortariaAlvo");
+                window.location.reload();
+            }
+        }
+
+        function confirmarEFecharApp() {
+            if (confirm("Deseja realmente fechar o aplicativo?")) {
+                fecharAppCompleto();
+            }
+        }
+
+        async function fecharAppCompleto() {
+            if (chamadaDelayTimeout) {
+                clearTimeout(chamadaDelayTimeout);
+                chamadaDelayTimeout = null;
+            }
+            chamadaAtivaEmCurso = false;
+            if (timerInterval) clearInterval(timerInterval);
+            pararToqueUnicoPortariacam();
+            await limparBannerMaximo();
+
+            try {
+                if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+                    await window.Capacitor.Plugins.App.exitApp();
+                    return;
+                }
+                if (window.AndroidBridge && typeof window.AndroidBridge.fecharApp === "function") {
+                    window.AndroidBridge.fecharApp();
+                    return;
+                }
+            } catch (e) {
+                console.log("Erro ao fechar app:", e);
+            }
+
+            document.getElementById("telaPortaria").style.display = "none";
+            document.getElementById("telaAlertasRecentes").style.display = "none";
+            document.getElementById("telaEncerrada").style.display = "flex";
+            document.getElementById("telaEncerrada").textContent = "Aplicativo Encerrado";
+        }
+
+        function iniciarTimer(segundos) {
+            tempoRestante = segundos;
+            const spanBolinha = document.getElementById("contadorBolinha");
+            const alertaGigante = document.getElementById("alertaGigante");
+
+            alertaGigante.style.display = "none";
+            spanBolinha.textContent = tempoRestante + "s";
+
+            if (timerInterval) clearInterval(timerInterval);
+
+            timerInterval = setInterval(async () => {
+                tempoRestante--;
+                spanBolinha.textContent = tempoRestante + "s";
+
+                if (tempoRestante <= 10 && tempoRestante > 0) {
+                    alertaGigante.style.display = "block";
+                    alertaGigante.textContent = tempoRestante;
+                }
+
+                if (tempoRestante <= 0) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    chamadaAtivaEmCurso = false;
+                    pararToqueUnicoPortariacam();
+                    await limparBannerMaximo();
+                    alertaGigante.style.display = "none";
+                    document.getElementById("telaPortaria").style.display = "none";
+                    document.getElementById("telaAlertasRecentes").style.display = "none";
+                    const telaEncerrada = document.getElementById("telaEncerrada");
+                    telaEncerrada.textContent = "Vídeo encerrado";
+                    telaEncerrada.style.display = "flex";
+                }
+            }, 1000);
+        }
+
+        function iniciarEscutaFirebase() {
+            const frameImg = document.getElementById("frameImg");
+            const statusTxt = document.getElementById("statusTxt");
+            const statusDot = document.getElementById("statusDot");
+
+            database.ref("camera/stream").off();
+            database.ref("camera/stream").on("value", (snapshot) => {
+                if (renderEmAndamento) return;
+
+                const raw = snapshot.val();
+                const alvo = extrairAlvoStream(raw);
+                const frameId = alvo && (alvo.frame !== undefined ? `${alvo.frame}_${alvo.ts || ""}` : (alvo.ts || null));
+
+                if (frameId && frameId === ultimoFrameId && ehImagemValida(ultimoFrameValido)) {
+                    return;
+                }
+
+                renderEmAndamento = true;
+                requestAnimationFrame(() => {
+                    try {
+                        const resolvida = resolverImagemDoNo(raw);
+                        if (resolvida && ehImagemValida(resolvida)) {
+                            ultimoFrameId = frameId || Date.now();
+                            ultimoFrameValido = resolvida;
+                            frameImg.src = ultimoFrameValido;
+                            statusTxt.textContent = "Transmissão Ativa (Ao Vivo)";
+                            statusTxt.style.color = "#10b981";
+                            statusDot.className = "status-dot online";
+                        } else if (!ehImagemValida(ultimoFrameValido)) {
+                            statusTxt.textContent = "Aguardando sinal da câmera...";
+                            statusTxt.style.color = "#fbbf24";
+                            statusDot.className = "status-dot";
+                        }
+                    } finally {
+                        renderEmAndamento = false;
+                    }
+                });
+            }, (error) => {
+                renderEmAndamento = false;
+                statusTxt.textContent = "Erro ao conectar ao stream";
+                statusTxt.style.color = "#fb7185";
+                statusDot.className = "status-dot";
+            });
+        }
+
+        async function registrarVisitaHistorico(telefoneChegando, temChamadaAtiva) {
+            if (!temChamadaAtiva) {
+                return;
+            }
+
+            const agora = new Date();
+            const agoraMs = agora.getTime();
+            const unidadeAlvo = localStorage.getItem("unidadeAlvo") || "Desconhecida";
+            const cpfMorador = localStorage.getItem("cpfMorador") || "";
+            const miniaturaLimpa = await buscarMiniaturaNoStream();
+            const chaveCasa = unidadeAlvo.trim().replace(/[.#$[\]]/g, "_");
+
+            const registroChamada = {
+                unidade: unidadeAlvo,
+                cpf: cpfMorador,
+                numeroTelefone: telefoneChegando,
+                data: agora.toLocaleDateString("pt-BR"),
+                hora: agora.toLocaleTimeString("pt-BR"),
+                miniatura: miniaturaLimpa,
+                timestamp: agoraMs,
+                expiraEm: agoraMs + JANELA_HISTORICO_7_DIAS_MS
+            };
+
+            database.ref("historico_chamadas").push(registroChamada).catch((err) => {
+                console.error("Erro ao registrar histórico de chamada:", err);
+            });
+
+            const refCasa = database.ref(`ultimas_chamadas_7d/${chaveCasa}`);
+            refCasa.push(registroChamada).catch(() => {});
+            refCasa.once("value").then((snap) => {
+                const limite = agoraMs - JANELA_HISTORICO_7_DIAS_MS;
+                snap.forEach((child) => {
+                    const val = child.val();
+                    if (val && typeof val.timestamp === "number" && val.timestamp < limite) {
+                        child.ref.remove().catch(() => {});
+                    }
+                });
+            }).catch(() => {});
+        }
+
+        window.addEventListener("portariaChamando", (e) => {
+            const numDetectado = (e.detail && e.detail.numero)
+                ? e.detail.numero
+                : (localStorage.getItem("telefonePortariaAlvo") || "Chamada");
+
+            chamadaAtivaEmCurso = true;
+            abrirTelaLimpaComTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
+            registrarVisitaHistorico(numDetectado, true);
+
+            if (chamadaDelayTimeout) {
+                clearTimeout(chamadaDelayTimeout);
+            }
+            chamadaDelayTimeout = setTimeout(() => {
+                chamadaDelayTimeout = null;
+                iniciarPersistenciaBanner(numDetectado);
+            }, ATRASO_CHAMADA_MS);
+        });
+
+        function onChamadaDetectadaDoNativo(numeroReal) {
+            const evento = new CustomEvent("portariaChamando", { detail: { numero: numeroReal } });
+            window.dispatchEvent(evento);
+        }
+    </script>
+</body>
+</html>
