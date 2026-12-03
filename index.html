@@ -6,7 +6,7 @@
                disparar notificação/banner (quando som ativo), casinha (🏠) +
                "Portaria ao vivo", botão "Alertas recentes" no tema Dark Slate &
                Glass, alto-falante com toque único de portariacam.mp3 ou modo
-               somente visual quando silenciado, delay de 3s na chamada, 120s
+               somente visual quando silenciado, delay de 4s na chamada, 120s
                pós-chamada / 60s esporádica, histórico de 7 dias apenas em
                chamada e reset de tela encerrada em nova chamada/abertura.
   ============================================================================
@@ -544,10 +544,8 @@
 </head>
 <body>
 
-    <!-- Toque único (sem loop) do arquivo portariacam.mp3 na raiz do repositório -->
     <audio id="audioPortariacam" src="portariacam.mp3" preload="auto" playsinline></audio>
 
-    <!-- Banner visual fixo na frente de tudo na tela -->
     <div id="bannerSobrepostoTela" role="alert" aria-live="assertive">
         <div class="banner-texto-bloco" onclick="aoClicarBannerSobreposto()">
             <div class="banner-titulo" id="bannerTituloTxt">PORTARIA AO VIVO</div>
@@ -683,7 +681,7 @@
 
         const TEMPO_POS_CHAMADA_SEGUNDOS = 120; // 2 minutos em chamada ativa
         const TEMPO_ESPORADICA_SEGUNDOS = 60;  // 1 minuto na visualização esporádica
-        const ATRASO_CHAMADA_MS = 3000;        // ~3 segundos para evitar disputa com chamada telefônica
+        const ATRASO_CHAMADA_MS = 4000;        // 4 segundos para não concorrer com a chamada telefônica
         const JANELA_HISTORICO_7_DIAS_MS = 7 * 24 * 60 * 60 * 1000;
 
         let timerInterval = null;
@@ -697,7 +695,6 @@
         let escutaNotificacaoAprovacaoIniciada = false;
         let destinoBannerAtual = "portaria";
 
-        // Quando false, o botão de silenciar deixa o alerta em modo SOMENTE VISUAL
         let somPortariaAtivo = localStorage.getItem("portariacam_som_ativo") !== "false";
 
         const FRASE_NOTIFICACAO_PORTARIA = "clique na notificação e veja a portaria";
@@ -795,7 +792,6 @@
             atualizarBotaoAltoFalante();
 
             if (!somPortariaAtivo) {
-                // Modo somente visual: silencia som/fala imediatamente
                 pararToqueUnicoPortariacam();
             } else {
                 dispararToqueUnicoPortariacam();
@@ -869,9 +865,10 @@
             if (destinoBannerAtual === "alertas") {
                 window.location.href = "alertas.html";
             } else {
-                mostrarTelaPortaria();
+                const tel = localStorage.getItem("telefonePortariaAlvo") || "Chamada";
+                abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
                 if (chamadaAtivaEmCurso) {
-                    iniciarTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
+                    registrarVisitaHistorico(tel, true);
                 }
             }
         }
@@ -1183,9 +1180,10 @@
                     if (typeof localNotif.addListener === "function") {
                         localNotif.addListener("localNotificationActionPerformed", () => {
                             fecharBannerSobreposto();
-                            mostrarTelaPortaria();
+                            const tel = localStorage.getItem("telefonePortariaAlvo") || "Chamada";
+                            abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
                             if (chamadaAtivaEmCurso) {
-                                iniciarTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
+                                registrarVisitaHistorico(tel, true);
                             }
                         });
                     }
@@ -1215,6 +1213,15 @@
             document.getElementById("telaPortaria").style.display = "flex";
             atualizarTituloUnidade(unidadeSalva);
             iniciarEscutaFirebase();
+        }
+
+        function abrirTelaLimpaComTimer(segundos) {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            mostrarTelaPortaria();
+            iniciarTimer(segundos);
         }
 
         async function dispararBannerMaximo(numeroChamada) {
@@ -1256,9 +1263,9 @@
                 notif.onclick = () => {
                     window.focus();
                     fecharBannerSobreposto();
-                    mostrarTelaPortaria();
+                    abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
                     if (chamadaAtivaEmCurso) {
-                        iniciarTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
+                        registrarVisitaHistorico(numeroChamada, true);
                     }
                     notif.close();
                 };
@@ -1300,10 +1307,9 @@
             const telSalvo = localStorage.getItem("telefonePortariaAlvo");
 
             if (unidadeSalva && telSalvo) {
-                mostrarTelaPortaria();
-                // Visualização esporádica: 60s, sem registrar no admin
-                if (!chamadaAtivaEmCurso) {
-                    iniciarTimer(TEMPO_ESPORADICA_SEGUNDOS);
+                abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
+                if (chamadaAtivaEmCurso) {
+                    registrarVisitaHistorico(telSalvo, true);
                 }
             } else {
                 const telaEncerrada = document.getElementById("telaEncerrada");
@@ -1495,7 +1501,6 @@
                 console.error("Erro ao registrar histórico de chamada:", err);
             });
 
-            // Histórico acumulativo de 7 dias por casa/unidade diferente no admin
             const refCasa = database.ref(`ultimas_chamadas_7d/${chaveCasa}`);
             refCasa.push(registroChamada).catch(() => {});
             refCasa.once("value").then((snap) => {
@@ -1515,8 +1520,7 @@
                 : (localStorage.getItem("telefonePortariaAlvo") || "Chamada");
 
             chamadaAtivaEmCurso = true;
-            mostrarTelaPortaria();
-            iniciarTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
+            abrirTelaLimpaComTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
             registrarVisitaHistorico(numDetectado, true);
 
             if (chamadaDelayTimeout) {
