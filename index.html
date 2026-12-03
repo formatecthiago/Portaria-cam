@@ -10,7 +10,8 @@
                recentes", alto-falante com toque único de portariacam.mp3 ou
                modo somente visual quando silenciado, delay de 4s na chamada,
                120s pós-chamada / 60s esporádica, histórico de 7 dias apenas
-               em chamada e reset de tela encerrada em nova chamada/abertura.
+               em chamada/cadastro, registro imediato com foto/data/hora e
+               encerramento com transição para botão "Ver câmera ao vivo".
   ============================================================================
 -->
 <!DOCTYPE html>
@@ -618,16 +619,73 @@
             display: none;
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background-color: #090d16;
-            color: #fb7185;
-            font-size: 1.7rem;
-            font-weight: 700;
+            background: linear-gradient(180deg, #0b1120 0%, #111827 55%, #090d16 100%);
+            color: #f8fafc;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
             z-index: 999;
-            text-transform: uppercase;
             text-align: center;
-            padding: 20px;
+            padding: 24px;
+            gap: 18px;
+        }
+
+        .encerramento-box {
+            width: 100%;
+            max-width: 390px;
+            background: rgba(30, 41, 59, 0.86);
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            border-radius: 20px;
+            padding: 26px 20px;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .encerramento-msg {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #fb7185;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .encerramento-sub {
+            font-size: 0.88rem;
+            color: #94a3b8;
+            line-height: 1.4;
+        }
+
+        .btn-ver-camera-ao-vivo {
+            display: none;
+            width: 100%;
+            padding: 15px 16px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(16, 185, 129, 0.35);
+            animation: pulsarBotaoVivo 1.4s infinite alternate;
+        }
+
+        .btn-ver-camera-ao-vivo.visivel {
+            display: block;
+        }
+
+        .btn-ver-camera-ao-vivo:active {
+            transform: scale(0.98);
+        }
+
+        @keyframes pulsarBotaoVivo {
+            from { box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3); }
+            to { box-shadow: 0 14px 30px rgba(16, 185, 129, 0.6); }
         }
 
         .modal-alerta-overlay {
@@ -848,7 +906,18 @@
         </div>
     </div>
 
-    <div id="telaEncerrada">Vídeo encerrado</div>
+    <div id="telaEncerrada">
+        <div class="encerramento-box">
+            <div class="encerramento-msg" id="textoEncerramentoPrincipal">Vídeo encerrado</div>
+            <div class="encerramento-sub" id="textoEncerramentoSub">Tempo de visualização concluído.</div>
+            <button
+                type="button"
+                id="btnVerCameraAoVivo"
+                class="btn-ver-camera-ao-vivo"
+                onclick="retornarParaCameraAoVivo()"
+            >📹 Ver câmera ao vivo</button>
+        </div>
+    </div>
 
     <div id="modalPrintAlerta" class="modal-alerta-overlay">
         <div class="modal-alerta-box">
@@ -918,10 +987,12 @@
         const TEMPO_ESPORADICA_SEGUNDOS = 60;  // 1 minuto na visualização esporádica
         const ATRASO_CHAMADA_MS = 4000;        // 4 segundos para não concorrer com a chamada telefônica
         const JANELA_HISTORICO_7_DIAS_MS = 7 * 24 * 60 * 60 * 1000;
+        const ATRASO_BOTAO_ENCERRAMENTO_MS = 1500;
 
         let timerInterval = null;
         let notificacaoRenovacaoInterval = null;
         let chamadaDelayTimeout = null;
+        let botaoEncerramentoTimeout = null;
         let chamadaAtivaEmCurso = false;
         let tempoRestante = TEMPO_ESPORADICA_SEGUNDOS;
         let ultimoFrameValido = "";
@@ -931,6 +1002,8 @@
         let escutaAlertasPublicadosIniciada = false;
         let destinoBannerAtual = "portaria";
         let alertasPublicadosInternos = [];
+        let ultimaChaveHistoricoChamada = null;
+        let ultimoRegistroSemFotoRef = null;
 
         let somPortariaAtivo = localStorage.getItem("portariacam_som_ativo") !== "false";
 
@@ -953,6 +1026,55 @@
                 document.getElementById("telaCadastro").style.display = "block";
             }
         });
+
+        function limparTelaEncerrada() {
+            if (botaoEncerramentoTimeout) {
+                clearTimeout(botaoEncerramentoTimeout);
+                botaoEncerramentoTimeout = null;
+            }
+            const telaEncerrada = document.getElementById("telaEncerrada");
+            const btnVivo = document.getElementById("btnVerCameraAoVivo");
+            const msgEl = document.getElementById("textoEncerramentoPrincipal");
+            const subEl = document.getElementById("textoEncerramentoSub");
+            if (telaEncerrada) telaEncerrada.style.display = "none";
+            if (btnVivo) btnVivo.classList.remove("visivel");
+            if (msgEl) msgEl.textContent = "Vídeo encerrado";
+            if (subEl) subEl.textContent = "Tempo de visualização concluído.";
+        }
+
+        function mostrarEncerramentoComBotaoAoVivo(tituloMsg, subMsg) {
+            if (botaoEncerramentoTimeout) {
+                clearTimeout(botaoEncerramentoTimeout);
+                botaoEncerramentoTimeout = null;
+            }
+            const telaEncerrada = document.getElementById("telaEncerrada");
+            const btnVivo = document.getElementById("btnVerCameraAoVivo");
+            const msgEl = document.getElementById("textoEncerramentoPrincipal");
+            const subEl = document.getElementById("textoEncerramentoSub");
+
+            document.getElementById("telaPortaria").style.display = "none";
+            document.getElementById("telaAlertasRecentes").style.display = "none";
+
+            if (msgEl) msgEl.textContent = tituloMsg || "Vídeo encerrado";
+            if (subEl) subEl.textContent = subMsg || "Visualização encerrada. Toque abaixo para abrir a câmera ao vivo.";
+            if (btnVivo) btnVivo.classList.remove("visivel");
+            if (telaEncerrada) telaEncerrada.style.display = "flex";
+
+            botaoEncerramentoTimeout = setTimeout(() => {
+                botaoEncerramentoTimeout = null;
+                if (btnVivo) btnVivo.classList.add("visivel");
+            }, ATRASO_BOTAO_ENCERRAMENTO_MS);
+        }
+
+        function retornarParaCameraAoVivo() {
+            limparTelaEncerrada();
+            fecharBannerSobreposto();
+            const tel = localStorage.getItem("telefonePortariaAlvo") || "Chamada";
+            abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
+            if (chamadaAtivaEmCurso) {
+                registrarVisitaHistorico(tel, true);
+            }
+        }
 
         function configurarEventosAudio() {
             const audioEl = document.getElementById("audioPortariacam");
@@ -1105,9 +1227,7 @@
             } else {
                 const tel = localStorage.getItem("telefonePortariaAlvo") || "Chamada";
                 abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
-                if (chamadaAtivaEmCurso) {
-                    registrarVisitaHistorico(tel, true);
-                }
+                registrarVisitaHistorico(tel, true);
             }
         }
 
@@ -1225,8 +1345,7 @@
         }
 
         function abrirPaginaAlertas() {
-            const telaEncerrada = document.getElementById("telaEncerrada");
-            if (telaEncerrada) telaEncerrada.style.display = "none";
+            limparTelaEncerrada();
             document.getElementById("telaCadastro").style.display = "none";
             document.getElementById("telaPortaria").style.display = "none";
             document.getElementById("telaAlertasRecentes").style.display = "flex";
@@ -1537,9 +1656,7 @@
                             fecharBannerSobreposto();
                             const tel = localStorage.getItem("telefonePortariaAlvo") || "Chamada";
                             abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
-                            if (chamadaAtivaEmCurso) {
-                                registrarVisitaHistorico(tel, true);
-                            }
+                            registrarVisitaHistorico(tel, true);
                         });
                     }
                     return;
@@ -1558,12 +1675,7 @@
             const telSalvo = localStorage.getItem("telefonePortariaAlvo");
             if (!unidadeSalva || !telSalvo) return;
 
-            const telaEncerrada = document.getElementById("telaEncerrada");
-            if (telaEncerrada) {
-                telaEncerrada.style.display = "none";
-                telaEncerrada.textContent = "Vídeo encerrado";
-            }
-
+            limparTelaEncerrada();
             document.getElementById("telaCadastro").style.display = "none";
             document.getElementById("telaAlertasRecentes").style.display = "none";
             document.getElementById("telaPortaria").style.display = "flex";
@@ -1620,9 +1732,7 @@
                     window.focus();
                     fecharBannerSobreposto();
                     abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
-                    if (chamadaAtivaEmCurso) {
-                        registrarVisitaHistorico(numeroChamada, true);
-                    }
+                    registrarVisitaHistorico(numeroChamada, true);
                     notif.close();
                 };
             }
@@ -1664,19 +1774,15 @@
 
             if (unidadeSalva && telSalvo) {
                 abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
-                if (chamadaAtivaEmCurso) {
-                    registrarVisitaHistorico(telSalvo, true);
-                }
             } else {
-                const telaEncerrada = document.getElementById("telaEncerrada");
-                if (telaEncerrada) telaEncerrada.style.display = "none";
+                limparTelaEncerrada();
                 document.getElementById("telaAlertasRecentes").style.display = "none";
                 document.getElementById("telaCadastro").style.display = "block";
                 document.getElementById("telaPortaria").style.display = "none";
             }
         }
 
-        function salvarCadastro() {
+        async function salvarCadastro() {
             const unidade = document.getElementById("inputUnidade").value.trim();
             const cpf = document.getElementById("inputCpf").value.trim();
             const telefone = document.getElementById("inputTelefone").value.trim();
@@ -1698,6 +1804,7 @@
                 console.log("Bridge nativa não disponível.");
             }
 
+            await registrarVisitaHistorico(telefone, true, { forcarNovoRegistro: true });
             verificarEstadoInicial();
         }
 
@@ -1749,8 +1856,9 @@
 
             document.getElementById("telaPortaria").style.display = "none";
             document.getElementById("telaAlertasRecentes").style.display = "none";
-            document.getElementById("telaEncerrada").style.display = "flex";
-            document.getElementById("telaEncerrada").textContent = "Aplicativo Encerrado";
+            mostrarEncerramentoComBotaoAoVivo("Aplicativo Encerrado", "Toque abaixo para abrir a câmera ao vivo.");
+            const btnVivo = document.getElementById("btnVerCameraAoVivo");
+            if (btnVivo) btnVivo.classList.add("visivel");
         }
 
         function iniciarTimer(segundos) {
@@ -1779,11 +1887,7 @@
                     pararToqueUnicoPortariacam();
                     await limparBannerMaximo();
                     alertaGigante.style.display = "none";
-                    document.getElementById("telaPortaria").style.display = "none";
-                    document.getElementById("telaAlertasRecentes").style.display = "none";
-                    const telaEncerrada = document.getElementById("telaEncerrada");
-                    telaEncerrada.textContent = "Vídeo encerrado";
-                    telaEncerrada.style.display = "flex";
+                    mostrarEncerramentoComBotaoAoVivo("Vídeo encerrado", "Tempo de visualização concluído.");
                 }
             }, 1000);
         }
@@ -1816,6 +1920,16 @@
                             statusTxt.textContent = "Transmissão Ativa (Ao Vivo)";
                             statusTxt.style.color = "#10b981";
                             statusDot.className = "status-dot online";
+
+                            if (ultimoRegistroSemFotoRef) {
+                                const refPendente = ultimoRegistroSemFotoRef;
+                                ultimoRegistroSemFotoRef = null;
+                                compactarImagemAlerta(ultimoFrameValido).then((mini) => {
+                                    if (ehImagemValida(mini)) {
+                                        refPendente.update({ miniatura: mini }).catch(() => {});
+                                    }
+                                });
+                            }
                         } else if (!ehImagemValida(ultimoFrameValido)) {
                             statusTxt.textContent = "Aguardando sinal da câmera...";
                             statusTxt.style.color = "#fbbf24";
@@ -1833,7 +1947,7 @@
             });
         }
 
-        async function registrarVisitaHistorico(telefoneChegando, temChamadaAtiva) {
+        async function registrarVisitaHistorico(telefoneChegando, temChamadaAtiva, opcoes = {}) {
             if (!temChamadaAtiva) {
                 return;
             }
@@ -1842,21 +1956,34 @@
             const agoraMs = agora.getTime();
             const unidadeAlvo = localStorage.getItem("unidadeAlvo") || "Desconhecida";
             const cpfMorador = localStorage.getItem("cpfMorador") || "";
-            const miniaturaLimpa = await buscarMiniaturaNoStream();
+            const telFinal = telefoneChegando || localStorage.getItem("telefonePortariaAlvo") || "Chamada";
+
+            const chaveEvento = `${unidadeAlvo}__${telFinal}`;
+            if (!opcoes.forcarNovoRegistro && ultimaChaveHistoricoChamada && (agoraMs - ultimaChaveHistoricoChamada.ts) < 2500 && ultimaChaveHistoricoChamada.chave === chaveEvento) {
+                return;
+            }
+            ultimaChaveHistoricoChamada = { chave: chaveEvento, ts: agoraMs };
+
+            const imagemBruta = await buscarMiniaturaNoStream();
+            const miniaturaLimpa = ehImagemValida(imagemBruta) ? await compactarImagemAlerta(imagemBruta) : "";
             const chaveCasa = unidadeAlvo.trim().replace(/[.#$[\]]/g, "_");
 
             const registroChamada = {
                 unidade: unidadeAlvo,
                 cpf: cpfMorador,
-                numeroTelefone: telefoneChegando,
+                numeroTelefone: telFinal,
                 data: agora.toLocaleDateString("pt-BR"),
                 hora: agora.toLocaleTimeString("pt-BR"),
-                miniatura: miniaturaLimpa,
+                miniatura: ehImagemValida(miniaturaLimpa) ? miniaturaLimpa : "",
                 timestamp: agoraMs,
                 expiraEm: agoraMs + JANELA_HISTORICO_7_DIAS_MS
             };
 
-            database.ref("historico_chamadas").push(registroChamada).catch((err) => {
+            const novoRefHistorico = database.ref("historico_chamadas").push();
+            if (!ehImagemValida(registroChamada.miniatura)) {
+                ultimoRegistroSemFotoRef = novoRefHistorico;
+            }
+            novoRefHistorico.set(registroChamada).catch((err) => {
                 console.error("Erro ao registrar histórico de chamada:", err);
             });
 
