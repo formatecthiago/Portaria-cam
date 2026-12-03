@@ -1,9 +1,9 @@
 <!--
   ============================================================================
   ARQUIVO: alertas.html (Lista de Alertas Aprovados - Portaria-cam)
-  INTERVENÇÃO: Exibe os alertas de visitantes indesejados aprovados pelo
-               administrador em alertas_publicados, permitindo ao morador
-               autor revogar apenas o seu próprio alerta.
+  INTERVENÇÃO: Exibe os alertas aprovados pela administração em
+               alertas_publicados com título "Mais recentes" no topo,
+               foto de captura ampliável e sem função de revogar pelo morador.
   ============================================================================
 -->
 <!DOCTYPE html>
@@ -12,7 +12,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#121212">
-    <title>Alertas de Segurança — Portaria-cam</title>
+    <title>Mais recentes — Alertas da Portaria</title>
 
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -24,9 +24,22 @@
             min-height: 100vh;
         }
 
+        .aviso-erro-tela {
+            display: none;
+            max-width: 720px;
+            margin: 0 auto 12px auto;
+            background: #2b1115;
+            border: 1px solid #ff4757;
+            color: #ffb8c0;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            word-break: break-word;
+        }
+
         .topo {
             max-width: 720px;
-            margin: 0 auto 16px auto;
+            margin: 0 auto 14px auto;
             background: #1e1e1e;
             border: 1px solid #ff4757;
             border-radius: 12px;
@@ -39,7 +52,7 @@
         }
 
         .topo-titulo h1 {
-            font-size: 1.05rem;
+            font-size: 1.08rem;
             color: #ff4757;
             text-transform: uppercase;
             letter-spacing: 0.6px;
@@ -62,6 +75,28 @@
             cursor: pointer;
             text-decoration: none;
             text-transform: uppercase;
+        }
+
+        .faixa-mais-recentes {
+            max-width: 720px;
+            margin: 0 auto 12px auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 4px;
+        }
+
+        .titulo-mais-recentes {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #00ffcc;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .sub-ordem {
+            font-size: 0.74rem;
+            color: #9aa0a6;
         }
 
         .lista-alertas {
@@ -146,41 +181,18 @@
             line-height: 1.45;
             white-space: pre-wrap;
             word-break: break-word;
-            margin-bottom: 10px;
-        }
-
-        .acoes-card {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            flex-wrap: wrap;
+            margin-bottom: 8px;
         }
 
         .dica-foto {
             font-size: 0.74rem;
             color: #00ffcc;
-        }
-
-        .btn-revogar {
-            background: #2f3542;
-            color: #ffa502;
-            border: 1px solid #ffa502;
-            border-radius: 6px;
-            padding: 6px 12px;
-            font-size: 0.78rem;
-            font-weight: bold;
             cursor: pointer;
-            text-transform: uppercase;
-        }
-
-        .btn-revogar:active {
-            transform: scale(0.97);
         }
 
         .vazio {
             max-width: 720px;
-            margin: 24px auto;
+            margin: 18px auto;
             text-align: center;
             color: #9aa0a6;
             background: #1e1e1e;
@@ -189,7 +201,6 @@
             border: 1px dashed #3a3a3a;
         }
 
-        /* Modal ampliar imagem */
         .modal-foto {
             display: none;
             position: fixed;
@@ -261,12 +272,19 @@
 </head>
 <body>
 
+    <div id="avisoErroTela" class="aviso-erro-tela"></div>
+
     <div class="topo">
         <div class="topo-titulo">
             <h1>Alertas de Segurança Ativos</h1>
             <p id="subtituloAlertas">Carregando alertas aprovados pela administração...</p>
         </div>
         <a href="index.html" class="btn-voltar">← Voltar</a>
+    </div>
+
+    <div class="faixa-mais-recentes">
+        <span class="titulo-mais-recentes">Mais recentes</span>
+        <span class="sub-ordem">Ordem de chegada (mais novos no topo)</span>
     </div>
 
     <div id="listaAlertas" class="lista-alertas"></div>
@@ -281,15 +299,42 @@
     </div>
 
     <script>
+        function exibirErroPagina(msg) {
+            const box = document.getElementById("avisoErroTela");
+            if (box) {
+                box.style.display = "block";
+                box.textContent = "Aviso: " + msg;
+            }
+            const sub = document.getElementById("subtituloAlertas");
+            if (sub) sub.textContent = "Não foi possível carregar os alertas.";
+            const vazio = document.getElementById("estadoVazio");
+            if (vazio && !document.getElementById("listaAlertas").innerHTML.trim()) {
+                vazio.style.display = "block";
+            }
+        }
+
+        window.onerror = function(message, source, lineno) {
+            exibirErroPagina((message || "Erro na página") + (lineno ? " (linha " + lineno + ")" : ""));
+        };
+
         const firebaseConfig = {
             apiKey: "AIzaSyCyOvvGYTCe6EBb8BC20-oHW6ClWYJZFiM",
             databaseURL: "https://portaria-cam-default-rtdb.firebaseio.com"
         };
 
-        if (!firebase.apps.length) {
-            firebase.initializeApp(firebaseConfig);
+        let database = null;
+        try {
+            if (typeof firebase !== "undefined") {
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(firebaseConfig);
+                }
+                database = firebase.database();
+            } else {
+                exibirErroPagina("Biblioteca Firebase indisponível.");
+            }
+        } catch (e) {
+            exibirErroPagina("Falha ao inicializar Firebase: " + e.message);
         }
-        const database = firebase.database();
 
         let alertasAtivos = [];
 
@@ -308,18 +353,9 @@
                 .replace(/"/g, "&quot;");
         }
 
-        function pertenceAoMoradorAtual(alerta) {
-            const unidadeLocal = (localStorage.getItem("unidadeAlvo") || "").trim().toLowerCase();
-            const cpfLocal = (localStorage.getItem("cpfMorador") || "").trim();
-
-            const unidadeAlerta = (alerta.unidade || "").trim().toLowerCase();
-            const cpfAlerta = (alerta.cpf || "").trim();
-
-            if (!unidadeLocal) return false;
-            if (cpfLocal && cpfAlerta) {
-                return unidadeLocal === unidadeAlerta && cpfLocal === cpfAlerta;
-            }
-            return unidadeLocal === unidadeAlerta;
+        function obterTimestampOrdenacao(item) {
+            const n = Number(item.aprovadoEm || item.timestamp || 0);
+            return Number.isFinite(n) ? n : 0;
         }
 
         function renderizarAlertas() {
@@ -329,7 +365,7 @@
 
             sub.textContent = `${alertasAtivos.length} alerta(s) ativo(s) no condomínio`;
 
-            if (alertasAtivos.length === 0) {
+            if (!alertasAtivos || alertasAtivos.length === 0) {
                 container.innerHTML = "";
                 vazio.style.display = "block";
                 return;
@@ -340,13 +376,8 @@
             container.innerHTML = alertasAtivos.map((item, idx) => {
                 const temFoto = ehImagemValida(item.imagem);
                 const fotoHtml = temFoto
-                    ? `<img src="${item.imagem.trim()}" alt="Alerta ${escaparHtml(item.unidade)}">`
+                    ? `<img src="${item.imagem.trim()}" alt="Captura ${escaparHtml(item.unidade)}">`
                     : `<div class="sem-foto">Sem foto</div>`;
-
-                const podeRevogar = pertenceAoMoradorAtual(item);
-                const botaoRevogarHtml = podeRevogar
-                    ? `<button type="button" class="btn-revogar" onclick="revogarMeuAlerta('${item.id}')">Revogar alerta</button>`
-                    : `<span></span>`;
 
                 return `
                     <div class="card-alerta">
@@ -359,34 +390,64 @@
                                 <span class="data-hora">${escaparHtml(item.data || "-")} às ${escaparHtml(item.hora || "-")}</span>
                             </div>
                             <div class="relato-texto">${escaparHtml(item.relato || "Sem descrição.")}</div>
-                            <div class="acoes-card">
-                                <span class="dica-foto" onclick="abrirModalFoto(${idx})" style="cursor:pointer;">Toque na foto para ampliar</span>
-                                ${botaoRevogarHtml}
-                            </div>
+                            <div class="dica-foto" onclick="abrirModalFoto(${idx})">Toque na foto para ampliar</div>
                         </div>
                     </div>
                 `;
             }).join("");
         }
 
-        async function revogarMeuAlerta(alertaId) {
-            const item = alertasAtivos.find((a) => a.id === alertaId);
-            if (!item || !pertenceAoMoradorAtual(item)) {
-                alert("Apenas a unidade que solicitou este alerta pode revogá-lo.");
-                return;
+        function abrirModalFoto(idx) {
+            const item = alertasAtivos[idx];
+            if (!item) return;
+
+            const imgBox = document.getElementById("modalImgContainer");
+            const infoBox = document.getElementById("modalInfoContainer");
+
+            if (ehImagemValida(item.imagem)) {
+                imgBox.innerHTML = `<img src="${item.imagem.trim()}" alt="Captura ${escaparHtml(item.unidade)}">`;
+            } else {
+                imgBox.innerHTML = `<div class="sem-foto" style="padding:24px;">Sem foto disponível para este alerta.</div>`;
             }
 
-            if (!confirm("Deseja realmente revogar este alerta enviado pela sua unidade?")) {
-                return;
-            }
+            infoBox.innerHTML = `
+                <div><strong>Unidade:</strong> ${escaparHtml(item.unidade || "Unidade")}</div>
+                <div><strong>Data / Hora:</strong> ${escaparHtml(item.data || "-")} às ${escaparHtml(item.hora || "-")}</div>
+                <div style="margin-top:6px;"><strong>Relato:</strong> ${escaparHtml(item.relato || "Sem descrição.")}</div>
+            `;
 
-            try {
-                await database.ref(`alertas_publicados/${alertaId}`).remove();
-                if (item.solicitacaoId) {
-                    await database.ref(`solicitacoes_alerta/${item.solicitacaoId}`).update({
-                        status: "revogado_morador",
-                        revogadoEm: Date.now()
-                    });
+            document.getElementById("modalFoto").classList.add("aberto");
+        }
+
+        function fecharModalFoto() {
+            document.getElementById("modalFoto").classList.remove("aberto");
+        }
+
+        function fecharModalSeFundo(evento) {
+            if (evento.target && evento.target.id === "modalFoto") {
+                fecharModalFoto();
+            }
+        }
+
+        if (database) {
+            database.ref("alertas_publicados").on("value", (snapshot) => {
+                const val = snapshot.val();
+                if (!val || typeof val !== "object") {
+                    alertasAtivos = [];
+                } else {
+                    alertasAtivos = Object.keys(val)
+                        .map((id) => ({ id, ...val[id] }))
+                        .filter((item) => item && item.ativo !== false)
+                        .sort((a, b) => obterTimestampOrdenacao(b) - obterTimestampOrdenacao(a));
                 }
-            } catch (e) {
-                console.error("
+                renderizarAlertas();
+            }, (err) => {
+                console.error("Erro ao ler alertas_publicados:", err);
+                exibirErroPagina("Erro ao carregar alertas do Firebase.");
+            });
+        } else {
+            renderizarAlertas();
+        }
+    </script>
+</body>
+</html>
