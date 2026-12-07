@@ -1,20 +1,6 @@
 <!--
   ============================================================================
   ARQUIVO: index.html (Portaria-cam - HTML receptor / aplicativo)
-  INTERVENÇÃO: Tela interna #telaAlertasRecentes no mesmo padrão de
-               #telaCadastro e #telaPortaria (sem abrir alertas.html),
-               exibindo "Mais recentes" no topo, foto ampliável sem revogar,
-               banner fixo na frente de tudo (#bannerSobrepostoTela), fala
-               sintetizada "clique na notificação e veja a portaria" (quando
-               som ativo), casinha (🏠) + "Portaria ao vivo", botão "Alertas
-               recentes", alto-falante com toque único de portariacam.mp3 ou
-               modo somente visual quando silenciado, delay de 4s na chamada,
-               120s pós-chamada / 60s esporádica, histórico de 7 dias apenas
-               em chamada/cadastro, registro imediato com foto/data/hora,
-               seleção progressiva de frame frontal/rosto durante o tempo
-               aberto, rótulo no rodapé da foto da chamada ("Rosto identificado"
-               / "Rosto não identificado") e encerramento com transição para
-               botão "Ver câmera ao vivo".
   ============================================================================
 -->
 <!DOCTYPE html>
@@ -149,7 +135,7 @@
         input, textarea {
             width: 100%;
             padding: 12px 13px;
-            margin-bottom: 15px;
+            margin-bottom: 14px;
             background: rgba(15, 23, 42, 0.85);
             border: 1px solid rgba(148, 163, 184, 0.25);
             color: #f8fafc;
@@ -161,6 +147,88 @@
         input:focus, textarea:focus {
             border-color: #38bdf8;
             outline: none;
+        }
+
+        /* Bloco de selfie no cadastro */
+        .selfie-cadastro-box {
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .selfie-preview-frame {
+            width: 100%;
+            max-width: 240px;
+            height: 220px;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #020617;
+            border: 2px solid rgba(148, 163, 184, 0.35);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .selfie-preview-frame.rosto-ok {
+            border-color: #10b981;
+            box-shadow: 0 0 16px rgba(16, 185, 129, 0.35);
+        }
+
+        .selfie-preview-frame video,
+        .selfie-preview-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .selfie-status-txt {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #fbbf24;
+            text-align: center;
+        }
+
+        .selfie-status-txt.ok {
+            color: #34d399;
+        }
+
+        .selfie-acoes {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-selfie-acao {
+            background: rgba(56, 189, 248, 0.16);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+
+        .btn-selfie-acao.capturar {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border-color: rgba(16, 185, 129, 0.55);
+        }
+
+        .btn-selfie-acao:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
         }
 
         .btn-principal {
@@ -189,7 +257,7 @@
             gap: 12px;
         }
 
-        /* Tela interna de alertas recentes (mesma estrutura de tela interna) */
+        /* Tela interna de alertas recentes */
         #telaAlertasRecentes {
             display: none;
             width: 100%;
@@ -808,6 +876,7 @@
 
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/face_detection.js" crossorigin="anonymous"></script>
 </head>
 <body>
 
@@ -835,6 +904,23 @@
 
         <label for="inputTelefone">Número de Telefone Alvo:</label>
         <input type="tel" id="inputTelefone" placeholder="Ex: 084988040811">
+
+        <label>Selfie do Morador (Máx. 5 por casa):</label>
+        <div class="selfie-cadastro-box">
+            <div id="selfiePreviewFrame" class="selfie-preview-frame">
+                <video id="videoSelfieCadastro" autoplay playsinline muted style="display:none; transform: scaleX(-1);"></video>
+                <img id="imgSelfieCadastro" src="" alt="Selfie do morador" style="display:none;">
+                <span id="placeholderSelfieCadastro" style="font-size:0.78rem;color:#94a3b8;padding:12px;text-align:center;">
+                    Toque em "Abrir Câmera" para tirar a selfie frontal.
+                </span>
+            </div>
+            <div id="statusSelfieCadastro" class="selfie-status-txt">Aguardando selfie do morador</div>
+            <div class="selfie-acoes">
+                <button type="button" class="btn-selfie-acao" id="btnAbrirCameraSelfie" onclick="abrirCameraSelfieCadastro()">Abrir Câmera</button>
+                <button type="button" class="btn-selfie-acao capturar" id="btnCapturarSelfie" onclick="capturarSelfieCadastro()" disabled>Capturar Selfie</button>
+                <button type="button" class="btn-selfie-acao" id="btnRefazerSelfie" onclick="abrirCameraSelfieCadastro()" style="display:none;">Refazer</button>
+            </div>
+        </div>
 
         <button class="btn-principal" onclick="salvarCadastro()">Salvar e Entrar</button>
     </div>
@@ -888,7 +974,7 @@
         <button type="button" class="btn-redefinir" onclick="redefinirConfiguracao()">⚙️ Redefinir Configurações</button>
     </div>
 
-    <!-- Tela interna de alertas recentes (sem sair do index.html) -->
+    <!-- Tela interna de alertas recentes -->
     <div id="telaAlertasRecentes">
         <div class="alertas-topo-card">
             <div>
@@ -975,6 +1061,7 @@
     <canvas id="canvasFlexRgb565" style="display:none;"></canvas>
     <canvas id="canvasMiniaturaAlerta" width="160" height="120" style="display:none;"></canvas>
     <canvas id="canvasAnaliseRosto" width="160" height="120" style="display:none;"></canvas>
+    <canvas id="canvasSelfieCaptura" width="240" height="220" style="display:none;"></canvas>
 
     <script>
         const firebaseConfig = {
@@ -987,12 +1074,13 @@
         }
         const database = firebase.database();
 
-        const TEMPO_POS_CHAMADA_SEGUNDOS = 120; // 2 minutos em chamada ativa
-        const TEMPO_ESPORADICA_SEGUNDOS = 60;  // 1 minuto na visualização esporádica
-        const ATRASO_CHAMADA_MS = 4000;        // 4 segundos para não concorrer com a chamada telefônica
+        const TEMPO_POS_CHAMADA_SEGUNDOS = 120;
+        const TEMPO_ESPORADICA_SEGUNDOS = 60;
+        const ATRASO_CHAMADA_MS = 4000;
         const JANELA_HISTORICO_7_DIAS_MS = 7 * 24 * 60 * 60 * 1000;
         const ATRASO_BOTAO_ENCERRAMENTO_MS = 1500;
-        const JANELA_CAPTURA_ROSTO_MS = 60000;  // Até 60s observando frames para escolher captura mais frontal/rosto
+        const JANELA_CAPTURA_ROSTO_MS = 60000;
+        const LIMITE_MORADORES_POR_CASA = 5;
 
         let timerInterval = null;
         let notificacaoRenovacaoInterval = null;
@@ -1010,6 +1098,14 @@
         let ultimaChaveHistoricoChamada = null;
         let capturaChamadaAtiva = null;
         let detectorRostoNativo = null;
+
+        // Selfie no cadastro
+        let streamSelfieCadastro = null;
+        let loopSelfieCadastroInterval = null;
+        let selfieCadastroDataUrl = "";
+        let rostoSelfieAlinhado = false;
+        let mediaPipeSelfieDetector = null;
+        let mediaPipeSelfiePronto = false;
 
         let somPortariaAtivo = localStorage.getItem("portariacam_som_ativo") !== "false";
 
@@ -1031,6 +1127,7 @@
                 iniciarEscutaAlertaAprovado();
                 iniciarEscutaAlertasPublicadosInternos();
                 prepararNotificacoesMaximas();
+                prepararDetectorSelfieMediaPipe();
                 if ("speechSynthesis" in window && typeof window.speechSynthesis.getVoices === "function") {
                     window.speechSynthesis.getVoices();
                 }
@@ -1039,6 +1136,166 @@
                 document.getElementById("telaCadastro").style.display = "block";
             }
         });
+
+        async function prepararDetectorSelfieMediaPipe() {
+            try {
+                if (typeof window.FaceDetection === "function") {
+                    mediaPipeSelfieDetector = new window.FaceDetection({
+                        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/${file}`
+                    });
+                    mediaPipeSelfieDetector.setOptions({ model: "short", minDetectionConfidence: 0.75 });
+                    mediaPipeSelfieDetector.onResults(processarResultadoSelfie);
+                    if (typeof mediaPipeSelfieDetector.initialize === "function") {
+                        await mediaPipeSelfieDetector.initialize();
+                    }
+                    mediaPipeSelfiePronto = true;
+                }
+            } catch (e) {
+                mediaPipeSelfiePronto = false;
+            }
+        }
+
+        function processarResultadoSelfie(results) {
+            const frameBox = document.getElementById("selfiePreviewFrame");
+            const statusTxt = document.getElementById("statusSelfieCadastro");
+            const btnCap = document.getElementById("btnCapturarSelfie");
+            if (!frameBox || !statusTxt || !btnCap) return;
+
+            if (results && results.detections && results.detections.length > 0) {
+                const det = results.detections[0];
+                const box = det.boundingBox || {};
+                const landmarks = det.landmarks || [];
+                const centralizado = (box.xCenter > 0.32 && box.xCenter < 0.68) && (box.yCenter > 0.22 && box.yCenter < 0.78);
+
+                if (centralizado && landmarks.length >= 3) {
+                    const olhoE = landmarks[0];
+                    const olhoD = landmarks[1];
+                    const nariz = landmarks[2];
+                    const distE = Math.abs(nariz.x - olhoE.x);
+                    const distD = Math.abs(nariz.x - olhoD.x);
+                    const propNariz = distE / ((distE + distD) || 1);
+
+                    if (propNariz >= 0.40 && propNariz <= 0.60) {
+                        rostoSelfieAlinhado = true;
+                        frameBox.classList.add("rosto-ok");
+                        statusTxt.textContent = "Rosto alinhado de frente — pronto para capturar";
+                        statusTxt.className = "selfie-status-txt ok";
+                        btnCap.disabled = false;
+                        return;
+                    }
+                }
+            }
+
+            rostoSelfieAlinhado = false;
+            frameBox.classList.remove("rosto-ok");
+            statusTxt.textContent = "Centralize o rosto de frente para capturar";
+            statusTxt.className = "selfie-status-txt";
+            btnCap.disabled = true;
+        }
+
+        function pararCameraSelfieCadastro() {
+            if (loopSelfieCadastroInterval) {
+                clearInterval(loopSelfieCadastroInterval);
+                loopSelfieCadastroInterval = null;
+            }
+            if (streamSelfieCadastro) {
+                try {
+                    streamSelfieCadastro.getTracks().forEach((t) => t.stop());
+                } catch (e) {}
+                streamSelfieCadastro = null;
+            }
+        }
+
+        async function abrirCameraSelfieCadastro() {
+            const videoEl = document.getElementById("videoSelfieCadastro");
+            const imgEl = document.getElementById("imgSelfieCadastro");
+            const phEl = document.getElementById("placeholderSelfieCadastro");
+            const btnCap = document.getElementById("btnCapturarSelfie");
+            const btnRefazer = document.getElementById("btnRefazerSelfie");
+            const statusTxt = document.getElementById("statusSelfieCadastro");
+
+            pararCameraSelfieCadastro();
+            selfieCadastroDataUrl = "";
+            rostoSelfieAlinhado = false;
+
+            if (imgEl) imgEl.style.display = "none";
+            if (phEl) phEl.style.display = "none";
+            if (btnRefazer) btnRefazer.style.display = "none";
+            if (btnCap) {
+                btnCap.style.display = "inline-block";
+                btnCap.disabled = true;
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: "user", width: { ideal: 480 }, height: { ideal: 440 } },
+                    audio: false
+                });
+                streamSelfieCadastro = stream;
+                videoEl.srcObject = stream;
+                videoEl.style.display = "block";
+                await videoEl.play();
+
+                if (!mediaPipeSelfiePronto || !mediaPipeSelfieDetector) {
+                    rostoSelfieAlinhado = true;
+                    btnCap.disabled = false;
+                    statusTxt.textContent = "Câmera aberta — toque em Capturar Selfie";
+                    statusTxt.className = "selfie-status-txt ok";
+                } else {
+                    statusTxt.textContent = "Centralize o rosto de frente para capturar";
+                    statusTxt.className = "selfie-status-txt";
+                    loopSelfieCadastroInterval = setInterval(async () => {
+                        if (videoEl.readyState >= 2 && mediaPipeSelfieDetector) {
+                            try {
+                                await mediaPipeSelfieDetector.send({ image: videoEl });
+                            } catch (e) {}
+                        }
+                    }, 220);
+                }
+            } catch (e) {
+                if (phEl) {
+                    phEl.style.display = "block";
+                    phEl.textContent = "Não foi possível acessar a câmera frontal.";
+                }
+                statusTxt.textContent = "Erro ao abrir câmera da selfie";
+                statusTxt.className = "selfie-status-txt";
+            }
+        }
+
+        function capturarSelfieCadastro() {
+            const videoEl = document.getElementById("videoSelfieCadastro");
+            const imgEl = document.getElementById("imgSelfieCadastro");
+            const btnCap = document.getElementById("btnCapturarSelfie");
+            const btnRefazer = document.getElementById("btnRefazerSelfie");
+            const statusTxt = document.getElementById("statusSelfieCadastro");
+            const frameBox = document.getElementById("selfiePreviewFrame");
+
+            if (!videoEl || videoEl.videoWidth === 0) return;
+
+            const canvas = document.getElementById("canvasSelfieCaptura");
+            canvas.width = 240;
+            canvas.height = 220;
+            const ctx = canvas.getContext("2d");
+            ctx.save();
+            ctx.translate(canvas.width, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+            ctx.restore();
+
+            selfieCadastroDataUrl = canvas.toDataURL("image/jpeg", 0.65);
+            pararCameraSelfieCadastro();
+
+            videoEl.style.display = "none";
+            imgEl.src = selfieCadastroDataUrl;
+            imgEl.style.display = "block";
+            if (frameBox) frameBox.classList.add("rosto-ok");
+            if (btnCap) btnCap.style.display = "none";
+            if (btnRefazer) btnRefazer.style.display = "inline-block";
+            if (statusTxt) {
+                statusTxt.textContent = "Selfie capturada com sucesso";
+                statusTxt.className = "selfie-status-txt ok";
+            }
+        }
 
         function limparTelaEncerrada() {
             if (botaoEncerramentoTimeout) {
@@ -1489,45 +1746,6 @@
             return "";
         }
 
-        /* Gera miniatura da chamada e escreve no rodapé da própria imagem apenas o estado do rosto */
-        function compactarMiniaturaChamadaComRotulo(src, rostoIdentificado) {
-            return new Promise((resolve) => {
-                if (!ehImagemValida(src)) {
-                    resolve("");
-                    return;
-                }
-                const img = new Image();
-                img.onload = () => {
-                    try {
-                        const w = 160;
-                        const h = 120;
-                        const canvas = document.getElementById("canvasMiniaturaAlerta");
-                        canvas.width = w;
-                        canvas.height = h;
-                        const ctx = canvas.getContext("2d");
-                        ctx.drawImage(img, 0, 0, w, h);
-
-                        const rotulo = rostoIdentificado ? "Rosto identificado" : "Rosto não identificado";
-                        const faixaAltura = 16;
-                        ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
-                        ctx.fillRect(0, h - faixaAltura, w, faixaAltura);
-
-                        ctx.font = "bold 9px sans-serif";
-                        ctx.textAlign = "center";
-                        ctx.textBaseline = "middle";
-                        ctx.fillStyle = rostoIdentificado ? "#39ff14" : "#fbbf24";
-                        ctx.fillText(rotulo, w / 2, h - faixaAltura / 2 + 0.5);
-
-                        resolve(canvas.toDataURL("image/jpeg", 0.58));
-                    } catch (e) {
-                        resolve(src);
-                    }
-                };
-                img.onerror = () => resolve(src);
-                img.src = src;
-            });
-        }
-
         function compactarImagemAlerta(src) {
             return new Promise((resolve) => {
                 if (!ehImagemValida(src)) {
@@ -1552,7 +1770,45 @@
             });
         }
 
-        /* Avalia se um frame contém rosto/face visível com definição adequada */
+        /* Gera miniatura da chamada desenhando no rodapé da própria imagem "Rosto identificado" ou "Rosto não identificado" */
+        function montarMiniaturaChamadaComRodape(src, temRosto) {
+            return new Promise((resolve) => {
+                if (!ehImagemValida(src)) {
+                    resolve("");
+                    return;
+                }
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const w = 160;
+                        const h = 120;
+                        const canvas = document.getElementById("canvasMiniaturaAlerta");
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext("2d");
+                        ctx.drawImage(img, 0, 0, w, h);
+
+                        const faixaAlt = 18;
+                        ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
+                        ctx.fillRect(0, h - faixaAlt, w, faixaAlt);
+
+                        ctx.font = "bold 9.5px sans-serif";
+                        ctx.textAlign = "center";
+                        ctx.textBaseline = "middle";
+                        ctx.fillStyle = temRosto ? "#34d399" : "#fbbf24";
+                        ctx.fillText(temRosto ? "Rosto identificado" : "Rosto não identificado", w / 2, h - faixaAlt / 2 + 0.5);
+
+                        resolve(canvas.toDataURL("image/jpeg", 0.58));
+                    } catch (e) {
+                        resolve(src);
+                    }
+                };
+                img.onerror = () => resolve(src);
+                img.src = src;
+            });
+        }
+
+        /* Analisa a imagem por completo (sem máscara oval) para identificar rosto visível e bem definido */
         async function avaliarCandidatoRosto(src) {
             if (!ehImagemValida(src)) {
                 return { temRosto: false, pontuacao: 0 };
@@ -1588,52 +1844,71 @@
                             } catch (e) {}
                         }
 
-                        // Checagem leve de apoio no centro/superior onde costuma ficar o rosto frontal vs topo/costas
-                        const dados = ctx.getImageData(0, 0, w, h).data;
-                        let somaLuminancia = 0;
-                        let somaContrasteCentro = 0;
-                        let pixelsCentro = 0;
-                        let tomPeleCentro = 0;
-
-                        const xIni = Math.floor(w * 0.25);
-                        const xFim = Math.floor(w * 0.75);
-                        const yIni = Math.floor(h * 0.18);
-                        const yFim = Math.floor(h * 0.78);
-
-                        for (let y = yIni; y < yFim; y++) {
-                            for (let x = xIni; x < xFim; x++) {
-                                const idx = (y * w + x) * 4;
-                                const r = dados[idx];
-                                const g = dados[idx + 1];
-                                const b = dados[idx + 2];
-                                const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-                                somaLuminancia += lum;
-                                pixelsCentro++;
-
-                                if (r > 70 && g > 40 && b > 20 && r > g && r > b && Math.abs(r - g) > 10 && (r - b) > 15) {
-                                    tomPeleCentro++;
+                        if (mediaPipeSelfieDetector && mediaPipeSelfiePronto) {
+                            try {
+                                const mpRes = await new Promise((resMp) => {
+                                    let done = false;
+                                    const t = setTimeout(() => { if (!done) { done = true; resMp(null); } }, 350);
+                                    const prevHandler = mediaPipeSelfieDetector.onResults;
+                                    mediaPipeSelfieDetector.onResults((r) => {
+                                        if (!done) {
+                                            done = true;
+                                            clearTimeout(t);
+                                            mediaPipeSelfieDetector.onResults(processarResultadoSelfie);
+                                            resMp(r);
+                                        }
+                                    });
+                                    mediaPipeSelfieDetector.send({ image: canvas }).catch(() => {
+                                        if (!done) {
+                                            done = true;
+                                            clearTimeout(t);
+                                            mediaPipeSelfieDetector.onResults(processarResultadoSelfie);
+                                            resMp(null);
+                                        }
+                                    });
+                                });
+                                if (mpRes && mpRes.detections && mpRes.detections.length > 0) {
+                                    const det = mpRes.detections[0];
+                                    const lm = det.landmarks || [];
+                                    if (lm.length >= 3) {
+                                        const distE = Math.abs(lm[2].x - lm[0].x);
+                                        const distD = Math.abs(lm[2].x - lm[1].x);
+                                        const prop = distE / ((distE + distD) || 1);
+                                        if (prop >= 0.36 && prop <= 0.64) {
+                                            resolve({ temRosto: true, pontuacao: 120 });
+                                            return;
+                                        }
+                                    }
                                 }
-                                if (x > xIni) {
+                            } catch (e) {}
+                        }
+
+                        // Análise do quadro completo para definição e iluminação mínima
+                        const dados = ctx.getImageData(0, 0, w, h).data;
+                        let somaLum = 0;
+                        let somaContraste = 0;
+                        let totalPx = w * h;
+                        let amostrasContraste = 0;
+
+                        for (let y = 0; y < h; y++) {
+                            for (let x = 0; x < w; x++) {
+                                const idx = (y * w + x) * 4;
+                                const lum = 0.299 * dados[idx] + 0.587 * dados[idx + 1] + 0.114 * dados[idx + 2];
+                                somaLum += lum;
+                                if (x > 0) {
                                     const prevIdx = (y * w + (x - 1)) * 4;
                                     const prevLum = 0.299 * dados[prevIdx] + 0.587 * dados[prevIdx + 1] + 0.114 * dados[prevIdx + 2];
-                                    somaContrasteCentro += Math.abs(lum - prevLum);
+                                    somaContraste += Math.abs(lum - prevLum);
+                                    amostrasContraste++;
                                 }
                             }
                         }
 
-                        if (pixelsCentro <= 0) {
-                            resolve({ temRosto: false, pontuacao: 0 });
-                            return;
-                        }
+                        const lumMedia = somaLum / totalPx;
+                        const contrasteMedio = amostrasContraste > 0 ? (somaContraste / amostrasContraste) : 0;
+                        const pontuacao = (lumMedia >= 45 && lumMedia <= 230 ? 40 : 10) + Math.min(40, contrasteMedio * 2);
 
-                        const lumMedia = somaLuminancia / pixelsCentro;
-                        const contrasteMedio = somaContrasteCentro / pixelsCentro;
-                        const propPele = tomPeleCentro / pixelsCentro;
-
-                        const temRostoProvavel = lumMedia >= 35 && lumMedia <= 235 && contrasteMedio >= 9 && propPele >= 0.18;
-                        const pontuacao = (temRostoProvavel ? 70 : 0) + Math.min(30, contrasteMedio * 1.5) + Math.min(20, propPele * 60);
-
-                        resolve({ temRosto: temRostoProvavel, pontuacao });
+                        resolve({ temRosto: false, pontuacao });
                     } catch (e) {
                         resolve({ temRosto: false, pontuacao: 1 });
                     }
@@ -1643,12 +1918,12 @@
             });
         }
 
-        function atualizarMiniaturaDaChamada(novaMiniaturaCompacta, pontuacao, travarDefinitivo) {
-            if (!capturaChamadaAtiva || !ehImagemValida(novaMiniaturaCompacta)) return;
+        function atualizarMiniaturaDaChamada(novaMiniaturaComRodape, pontuacao, travarDefinitivo) {
+            if (!capturaChamadaAtiva || !ehImagemValida(novaMiniaturaComRodape)) return;
             if (capturaChamadaAtiva.finalizada && travarDefinitivo) return;
 
             capturaChamadaAtiva.melhorPontuacao = pontuacao;
-            capturaChamadaAtiva.miniaturaAtual = novaMiniaturaCompacta;
+            capturaChamadaAtiva.miniaturaAtual = novaMiniaturaComRodape;
             if (travarDefinitivo) {
                 capturaChamadaAtiva.finalizada = true;
                 if (capturaChamadaAtiva.timeoutJanela) {
@@ -1658,10 +1933,10 @@
             }
 
             if (capturaChamadaAtiva.refHistorico) {
-                capturaChamadaAtiva.refHistorico.update({ miniatura: novaMiniaturaCompacta }).catch(() => {});
+                capturaChamadaAtiva.refHistorico.update({ miniatura: novaMiniaturaComRodape }).catch(() => {});
             }
             if (capturaChamadaAtiva.refCasa) {
-                capturaChamadaAtiva.refCasa.update({ miniatura: novaMiniaturaCompacta }).catch(() => {});
+                capturaChamadaAtiva.refCasa.update({ miniatura: novaMiniaturaComRodape }).catch(() => {});
             }
         }
 
@@ -1674,19 +1949,16 @@
                 return;
             }
 
-            const frameBase = await compactarImagemAlerta(frameDataUrl);
-            if (!ehImagemValida(frameBase)) return;
-
-            const avaliacao = await avaliarCandidatoRosto(frameBase);
+            const avaliacao = await avaliarCandidatoRosto(frameDataUrl);
             if (!capturaChamadaAtiva || capturaChamadaAtiva.finalizada) return;
 
-            const miniRotulada = await compactarMiniaturaChamadaComRotulo(frameBase, Boolean(avaliacao.temRosto));
-            if (!ehImagemValida(miniRotulada)) return;
+            const miniComRodape = await montarMiniaturaChamadaComRodape(frameDataUrl, avaliacao.temRosto);
+            if (!ehImagemValida(miniComRodape)) return;
 
             if (avaliacao.temRosto) {
-                atualizarMiniaturaDaChamada(miniRotulada, avaliacao.pontuacao, true);
+                atualizarMiniaturaDaChamada(miniComRodape, avaliacao.pontuacao, true);
             } else if (!ehImagemValida(capturaChamadaAtiva.miniaturaAtual) || avaliacao.pontuacao > capturaChamadaAtiva.melhorPontuacao) {
-                atualizarMiniaturaDaChamada(miniRotulada, avaliacao.pontuacao, false);
+                atualizarMiniaturaDaChamada(miniComRodape, avaliacao.pontuacao, false);
             }
         }
 
@@ -1865,6 +2137,7 @@
             const telSalvo = localStorage.getItem("telefonePortariaAlvo");
             if (!unidadeSalva || !telSalvo) return;
 
+            pararCameraSelfieCadastro();
             limparTelaEncerrada();
             document.getElementById("telaCadastro").style.display = "none";
             document.getElementById("telaAlertasRecentes").style.display = "none";
@@ -1982,6 +2255,32 @@
                 return;
             }
 
+            if (!ehImagemValida(selfieCadastroDataUrl)) {
+                alert("Tire a selfie do morador antes de salvar o cadastro.");
+                return;
+            }
+
+            const chaveCasa = unidade.trim().replace(/[.#$[\]]/g, "_");
+            const refCasaMoradores = database.ref(`moradores_cadastrados/${chaveCasa}`);
+            const snapMoradores = await refCasaMoradores.once("value");
+            const totalExistentes = snapMoradores.numChildren();
+
+            if (totalExistentes >= LIMITE_MORADORES_POR_CASA) {
+                alert(`Esta casa/unidade já atingiu o limite máximo de ${LIMITE_MORADORES_POR_CASA} cadastros.`);
+                return;
+            }
+
+            const agora = new Date();
+            await refCasaMoradores.push({
+                unidade,
+                cpf,
+                numeroTelefone: telefone,
+                selfie: selfieCadastroDataUrl,
+                dataCadastro: agora.toLocaleDateString("pt-BR"),
+                horaCadastro: agora.toLocaleTimeString("pt-BR"),
+                timestamp: agora.getTime()
+            });
+
             localStorage.setItem("unidadeAlvo", unidade);
             localStorage.setItem("cpfMorador", cpf);
             localStorage.setItem("telefonePortariaAlvo", telefone);
@@ -2029,6 +2328,7 @@
             chamadaAtivaEmCurso = false;
             if (timerInterval) clearInterval(timerInterval);
             pararToqueUnicoPortariacam();
+            pararCameraSelfieCadastro();
             await limparBannerMaximo();
 
             try {
@@ -2147,19 +2447,12 @@
             ultimaChaveHistoricoChamada = { chave: chaveEvento, ts: agoraMs };
 
             const imagemBruta = await buscarMiniaturaNoStream();
-            let avaliacaoInicial = { temRosto: false, pontuacao: 0 };
-            let miniaturaLimpa = "";
-
-            if (ehImagemValida(imagemBruta)) {
-                const frameBase = await compactarImagemAlerta(imagemBruta);
-                if (opcoes.apenasRegistroInicial) {
-                    miniaturaLimpa = frameBase;
-                } else {
-                    avaliacaoInicial = await avaliarCandidatoRosto(frameBase);
-                    miniaturaLimpa = await compactarMiniaturaChamadaComRotulo(frameBase, Boolean(avaliacaoInicial.temRosto));
-                }
-            }
-
+            const avaliacaoInicial = ehImagemValida(imagemBruta)
+                ? await avaliarCandidatoRosto(imagemBruta)
+                : { temRosto: false, pontuacao: 0 };
+            const miniaturaLimpa = ehImagemValida(imagemBruta)
+                ? await montarMiniaturaChamadaComRodape(imagemBruta, avaliacaoInicial.temRosto)
+                : "";
             const chaveCasa = unidadeAlvo.trim().replace(/[.#$[\]]/g, "_");
 
             const registroChamada = {
