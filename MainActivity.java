@@ -22,16 +22,72 @@ public class MainActivity extends BridgeActivity {
 
     private static final int PERMISSION_REQUEST_CODE = 123;
     private static final int OVERLAY_PERMISSION_REQ_CODE = 1234;
+    private String numeroChamadaPendente = null;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        
+
+        capturarNumeroDoIntent(getIntent());
+
         // 1. Inicia solicitando APENAS as permissões comuns em lote na primeira abertura
         verificarESolicitarPermissoesComuns();
-        
+
         // 2. Inicia o serviço de escuta em segundo plano
         iniciarServicoChamada();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        capturarNumeroDoIntent(intent);
+        enviarNumeroChamadaParaWebView();
+    }
+
+    private void capturarNumeroDoIntent(Intent intent) {
+        if (intent != null && intent.hasExtra("numeroDetectado")) {
+            String numero = intent.getStringExtra("numeroDetectado");
+            if (numero != null && !numero.trim().isEmpty()) {
+                numeroChamadaPendente = numero.trim();
+            }
+            intent.removeExtra("numeroDetectado");
+        }
+    }
+
+    private void enviarNumeroChamadaParaWebView() {
+        if (numeroChamadaPendente == null || numeroChamadaPendente.isEmpty()) {
+            return;
+        }
+        if (this.bridge == null || this.bridge.getWebView() == null) {
+            return;
+        }
+
+        final String numeroParaEnviar = numeroChamadaPendente;
+        final WebView webView = this.bridge.getWebView();
+
+        webView.post(new Runnable() {
+            @Override
+            public void run() {
+                String escapado = numeroParaEnviar
+                        .replace("\\", "\\\\")
+                        .replace("'", "\\'")
+                        .replace("\"", "\\\"")
+                        .replace("\n", "")
+                        .replace("\r", "");
+
+                String js = "javascript:(function(){" +
+                        "if (typeof window.onChamadaDetectadaDoNativo === 'function') {" +
+                        "  window.onChamadaDetectadaDoNativo('" + escapado + "');" +
+                        "} else {" +
+                        "  window.dispatchEvent(new CustomEvent('portariaChamando', { detail: { numero: '" + escapado + "' } }));" +
+                        "}" +
+                        "})()";
+
+                webView.evaluateJavascript(js, null);
+                numeroChamadaPendente = null;
+            }
+        });
     }
 
     private void verificarESolicitarPermissoesComuns() {
@@ -108,6 +164,12 @@ public class MainActivity extends BridgeActivity {
             WebView webView = this.bridge.getWebView();
             webView.addJavascriptInterface(new WebAppInterface(this), "AndroidBridge");
         }
+        new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                enviarNumeroChamadaParaWebView();
+            }
+        }, 800);
     }
 
     public static class WebAppInterface {
