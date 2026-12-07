@@ -12,7 +12,9 @@
                120s pós-chamada / 60s esporádica, histórico de 7 dias apenas
                em chamada/cadastro, registro imediato com foto/data/hora,
                seleção progressiva de frame frontal/rosto durante o tempo
-               aberto e encerramento com transição para botão "Ver câmera ao vivo".
+               aberto, rótulo no rodapé da foto da chamada ("Rosto identificado"
+               / "Rosto não identificado") e encerramento com transição para
+               botão "Ver câmera ao vivo".
   ============================================================================
 -->
 <!DOCTYPE html>
@@ -1487,6 +1489,45 @@
             return "";
         }
 
+        /* Gera miniatura da chamada e escreve no rodapé da própria imagem apenas o estado do rosto */
+        function compactarMiniaturaChamadaComRotulo(src, rostoIdentificado) {
+            return new Promise((resolve) => {
+                if (!ehImagemValida(src)) {
+                    resolve("");
+                    return;
+                }
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const w = 160;
+                        const h = 120;
+                        const canvas = document.getElementById("canvasMiniaturaAlerta");
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext("2d");
+                        ctx.drawImage(img, 0, 0, w, h);
+
+                        const rotulo = rostoIdentificado ? "Rosto identificado" : "Rosto não identificado";
+                        const faixaAltura = 16;
+                        ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
+                        ctx.fillRect(0, h - faixaAltura, w, faixaAltura);
+
+                        ctx.font = "bold 9px sans-serif";
+                        ctx.textAlign = "center";
+                        ctx.textBaseline = "middle";
+                        ctx.fillStyle = rostoIdentificado ? "#39ff14" : "#fbbf24";
+                        ctx.fillText(rotulo, w / 2, h - faixaAltura / 2 + 0.5);
+
+                        resolve(canvas.toDataURL("image/jpeg", 0.58));
+                    } catch (e) {
+                        resolve(src);
+                    }
+                };
+                img.onerror = () => resolve(src);
+                img.src = src;
+            });
+        }
+
         function compactarImagemAlerta(src) {
             return new Promise((resolve) => {
                 if (!ehImagemValida(src)) {
@@ -1511,7 +1552,7 @@
             });
         }
 
-        /* Avalia se um frame contém rosto/face frontal com boa clareza e sem parecer costas */
+        /* Avalia se um frame contém rosto/face visível com definição adequada */
         async function avaliarCandidatoRosto(src) {
             if (!ehImagemValida(src)) {
                 return { temRosto: false, pontuacao: 0 };
@@ -1633,16 +1674,19 @@
                 return;
             }
 
-            const mini = await compactarImagemAlerta(frameDataUrl);
-            if (!ehImagemValida(mini)) return;
+            const frameBase = await compactarImagemAlerta(frameDataUrl);
+            if (!ehImagemValida(frameBase)) return;
 
-            const avaliacao = await avaliarCandidatoRosto(mini);
+            const avaliacao = await avaliarCandidatoRosto(frameBase);
             if (!capturaChamadaAtiva || capturaChamadaAtiva.finalizada) return;
 
+            const miniRotulada = await compactarMiniaturaChamadaComRotulo(frameBase, Boolean(avaliacao.temRosto));
+            if (!ehImagemValida(miniRotulada)) return;
+
             if (avaliacao.temRosto) {
-                atualizarMiniaturaDaChamada(mini, avaliacao.pontuacao, true);
+                atualizarMiniaturaDaChamada(miniRotulada, avaliacao.pontuacao, true);
             } else if (!ehImagemValida(capturaChamadaAtiva.miniaturaAtual) || avaliacao.pontuacao > capturaChamadaAtiva.melhorPontuacao) {
-                atualizarMiniaturaDaChamada(mini, avaliacao.pontuacao, false);
+                atualizarMiniaturaDaChamada(miniRotulada, avaliacao.pontuacao, false);
             }
         }
 
@@ -2103,7 +2147,19 @@
             ultimaChaveHistoricoChamada = { chave: chaveEvento, ts: agoraMs };
 
             const imagemBruta = await buscarMiniaturaNoStream();
-            const miniaturaLimpa = ehImagemValida(imagemBruta) ? await compactarImagemAlerta(imagemBruta) : "";
+            let avaliacaoInicial = { temRosto: false, pontuacao: 0 };
+            let miniaturaLimpa = "";
+
+            if (ehImagemValida(imagemBruta)) {
+                const frameBase = await compactarImagemAlerta(imagemBruta);
+                if (opcoes.apenasRegistroInicial) {
+                    miniaturaLimpa = frameBase;
+                } else {
+                    avaliacaoInicial = await avaliarCandidatoRosto(frameBase);
+                    miniaturaLimpa = await compactarMiniaturaChamadaComRotulo(frameBase, Boolean(avaliacaoInicial.temRosto));
+                }
+            }
+
             const chaveCasa = unidadeAlvo.trim().replace(/[.#$[\]]/g, "_");
 
             const registroChamada = {
@@ -2129,9 +2185,6 @@
                 if (capturaChamadaAtiva && capturaChamadaAtiva.timeoutJanela) {
                     clearTimeout(capturaChamadaAtiva.timeoutJanela);
                 }
-                const avaliacaoInicial = ehImagemValida(registroChamada.miniatura)
-                    ? await avaliarCandidatoRosto(registroChamada.miniatura)
-                    : { temRosto: false, pontuacao: 0 };
 
                 capturaChamadaAtiva = {
                     refHistorico: novoRefHistorico,
