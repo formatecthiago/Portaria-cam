@@ -1,460 +1,278 @@
+<!--
+  ============================================================================
+  ARQUIVO: admin.html (Painel Administrativo - Portaria-cam)
+  ============================================================================
+-->
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#121212">
-    <title>Admin — Portaria-cam</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administração - Portaria-cam</title>
 
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            background-color: #121212;
-            color: #e0e0e0;
+            background: linear-gradient(180deg, #0b1120 0%, #111827 55%, #090d16 100%);
+            color: #e2e8f0;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             padding: 16px;
             min-height: 100vh;
         }
 
-        .container-geral {
-            max-width: 920px;
+        .container {
+            width: 100%;
+            max-width: 760px;
             margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
         }
 
-        .aviso-erro-tela {
-            display: none;
-            background: #2b1115;
-            border: 1px solid #ff4757;
-            color: #ffb8c0;
-            padding: 10px 12px;
-            border-radius: 8px;
-            margin-bottom: 14px;
-            font-size: 0.82rem;
-            word-break: break-word;
-        }
-
-        .topo {
+        .topo-admin {
+            background: rgba(30, 41, 59, 0.82);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 16px;
+            padding: 16px;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
-            background: #1e1e1e;
-            padding: 14px 16px;
-            border-radius: 12px;
-            border: 1px solid #333;
-            margin-bottom: 18px;
+            gap: 10px;
         }
 
-        .titulo-area h1 {
+        .topo-admin h1 {
             font-size: 1.15rem;
-            color: #00ffcc;
+            color: #f8fafc;
             text-transform: uppercase;
-            letter-spacing: 0.8px;
+            letter-spacing: 0.6px;
         }
 
-        .titulo-area p {
+        .topo-admin p {
             font-size: 0.8rem;
-            color: #9aa0a6;
-            margin-top: 3px;
+            color: #94a3b8;
+            margin-top: 2px;
         }
 
-        .busca-box {
+        .secao-card {
+            background: rgba(30, 41, 59, 0.78);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            border-radius: 16px;
+            padding: 16px;
             display: flex;
-            align-items: center;
-            gap: 8px;
-            flex: 1 1 260px;
-            background: #121212;
-            border: 1px solid #444;
-            border-radius: 8px;
-            padding: 0 10px;
-        }
-
-        .busca-box:focus-within {
-            border-color: #00ffcc;
-        }
-
-        .lupa-icone {
-            font-size: 0.95rem;
-            color: #00ffcc;
-            user-select: none;
-        }
-
-        .filtro-input {
-            width: 100%;
-            background: transparent;
-            border: none;
-            color: #fff;
-            padding: 9px 4px;
-            font-size: 0.9rem;
-        }
-
-        .filtro-input:focus {
-            outline: none;
+            flex-direction: column;
+            gap: 12px;
         }
 
         .secao-titulo {
-            font-size: 0.95rem;
-            font-weight: 700;
-            color: #00ffcc;
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: #38bdf8;
             text-transform: uppercase;
-            letter-spacing: 0.6px;
-            margin: 20px 0 10px 0;
+            letter-spacing: 0.5px;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 8px;
         }
 
-        .resultado-busca-casa {
+        .badge-contagem {
+            background: rgba(56, 189, 248, 0.16);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            border-radius: 999px;
+            padding: 2px 10px;
+            font-size: 0.76rem;
+            font-weight: 800;
+        }
+
+        .campo-pesquisa {
+            width: 100%;
+            padding: 12px 14px;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            border-radius: 12px;
+            color: #f8fafc;
+            font-size: 0.95rem;
+        }
+
+        .campo-pesquisa:focus {
+            border-color: #38bdf8;
+            outline: none;
+        }
+
+        .lista-itens {
             display: flex;
             flex-direction: column;
             gap: 10px;
-            margin-bottom: 16px;
         }
 
-        .card-casa-pesquisa {
-            background: #1e1e1e;
-            border: 1px solid #00ffcc;
+        .item-linha {
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.22);
             border-radius: 12px;
-            padding: 12px;
+            padding: 10px 12px;
             display: flex;
-            gap: 12px;
             align-items: center;
+            gap: 12px;
             cursor: pointer;
-            box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+            transition: border-color 0.2s ease;
         }
 
-        .thumb-box {
-            position: relative;
-            width: 78px;
-            height: 78px;
-            flex-shrink: 0;
+        .item-linha:hover {
+            border-color: #38bdf8;
+        }
+
+        .thumb-evento {
+            width: 76px;
+            height: 58px;
             border-radius: 8px;
             overflow: hidden;
-            background: #000;
-            border: 1px solid #444;
+            background: #020617;
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
-        .thumb-box img {
+        .thumb-evento img {
             width: 100%;
             height: 100%;
             object-fit: cover;
             display: block;
         }
 
-        .badge-contador {
-            position: absolute;
-            top: 4px;
-            right: 4px;
-            background: rgba(0, 0, 0, 0.85);
-            color: #00ffcc;
-            border: 1px solid #00ffcc;
-            border-radius: 999px;
-            padding: 1px 6px;
-            font-size: 0.72rem;
-            font-weight: 700;
-        }
-
-        .dados-unidade {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .nome-unidade {
-            font-size: 1rem;
-            font-weight: 700;
-            color: #00ffcc;
-            margin-bottom: 3px;
-        }
-
-        .linha-info {
-            font-size: 0.8rem;
-            color: #ccc;
-            margin-bottom: 2px;
-        }
-
-        .linha-info span {
-            color: #8b949e;
-        }
-
-        .dica-ampliar {
-            margin-top: 5px;
-            font-size: 0.74rem;
-            color: #00ff00;
-        }
-
-        .lista-eventos-10 {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .item-evento {
-            background: #1b1b1b;
-            border: 1px solid #2e2e2e;
-            border-radius: 10px;
-            padding: 10px 12px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            cursor: pointer;
-        }
-
-        .item-evento:hover {
-            border-color: #00ffcc;
-        }
-
-        .mini-evento {
-            width: 54px;
-            height: 54px;
-            border-radius: 6px;
-            overflow: hidden;
-            background: #000;
-            border: 1px solid #444;
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .mini-evento img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .sem-foto {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        .sem-thumb {
             font-size: 0.68rem;
-            color: #888;
+            color: #64748b;
             text-align: center;
             padding: 4px;
         }
 
-        .info-evento {
+        .item-info {
             flex: 1;
             min-width: 0;
-            font-size: 0.82rem;
         }
 
-        .info-evento strong {
-            color: #00ffcc;
+        .item-titulo {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #f8fafc;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
-        .lista-solicitacoes, .lista-publicados {
+        .item-sub {
+            font-size: 0.78rem;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+
+        .alerta-box {
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-left: 4px solid #f59e0b;
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .alerta-box.ativo {
+            border-left-color: #f43f5e;
+        }
+
+        .alerta-topo {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .alerta-acoes {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-acao {
+            border: none;
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+
+        .btn-aprovar { background: #10b981; color: #052e16; }
+        .btn-recusar { background: #ef4444; color: #ffffff; }
+        .btn-desativar { background: #475569; color: #f8fafc; }
+
+        .vazio-txt {
+            font-size: 0.84rem;
+            color: #94a3b8;
+            text-align: center;
+            padding: 14px;
+            border: 1px dashed rgba(148, 163, 184, 0.25);
+            border-radius: 10px;
+        }
+
+        /* Modal para submenu dos últimos 7 eventos da residência ou ampliação de imagem */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.88);
+            backdrop-filter: blur(6px);
+            z-index: 1500;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+        }
+
+        .modal-overlay.ativo {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 440px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: #141a21;
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            border-radius: 16px;
+            padding: 16px;
+            position: relative;
             display: flex;
             flex-direction: column;
             gap: 12px;
         }
 
-        .card-solicitacao {
-            background: #1e1e1e;
-            border: 1px solid #383838;
-            border-left: 4px solid #ffa502;
-            border-radius: 12px;
-            padding: 14px;
-            display: flex;
-            gap: 14px;
-            align-items: flex-start;
-            transition: opacity 0.25s ease;
-        }
-
-        .card-solicitacao.standby-translucido {
-            opacity: 0.42;
-            border-left-color: #747d8c;
-        }
-
-        .card-publicado {
-            background: #1e1e1e;
-            border: 1px solid #383838;
-            border-left: 4px solid #ff4757;
-            border-radius: 12px;
-            padding: 12px 14px;
-            display: flex;
-            gap: 12px;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-        }
-
-        .foto-solicitacao {
-            width: 88px;
-            height: 88px;
-            border-radius: 8px;
-            overflow: hidden;
-            background: #000;
-            border: 1px solid #444;
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .foto-solicitacao img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .corpo-solicitacao {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .cabecalho-sol {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            align-items: center;
-            margin-bottom: 6px;
-        }
-
-        .badge-status {
-            font-size: 0.72rem;
-            font-weight: bold;
-            padding: 2px 8px;
-            border-radius: 999px;
-            text-transform: uppercase;
-        }
-
-        .badge-pendente {
-            background: rgba(255, 165, 2, 0.18);
-            color: #ffa502;
-            border: 1px solid #ffa502;
-        }
-
-        .badge-standby {
-            background: rgba(116, 125, 140, 0.25);
-            color: #dfe4ea;
-            border: 1px solid #747d8c;
-        }
-
-        .badge-aprovado {
-            background: rgba(0, 255, 127, 0.16);
-            color: #00ff7f;
-            border: 1px solid #00ff7f;
-        }
-
-        .relato-box {
-            background: #141414;
-            border: 1px solid #2c2c2c;
-            border-radius: 8px;
-            padding: 8px 10px;
-            font-size: 0.85rem;
-            color: #f1f1f1;
-            line-height: 1.45;
-            white-space: pre-wrap;
-            word-break: break-word;
-            margin: 8px 0 10px 0;
-        }
-
-        .botoes-decisao {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .btn-aprovar-v {
-            background: #00ff00;
-            color: #121212;
-            border: none;
-            border-radius: 8px;
-            padding: 8px 14px;
-            font-size: 0.85rem;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .btn-standby-x {
-            background: #2f3542;
-            color: #ff6b81;
-            border: 1px solid #ff4757;
-            border-radius: 8px;
-            padding: 8px 14px;
-            font-size: 0.85rem;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .btn-excluir-admin {
-            background: #ff4757;
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            padding: 7px 12px;
-            font-size: 0.8rem;
-            font-weight: bold;
-            cursor: pointer;
-            text-transform: uppercase;
-        }
-
-        .vazio {
-            text-align: center;
-            color: #9aa0a6;
-            background: #1e1e1e;
-            padding: 18px;
-            border-radius: 12px;
-            border: 1px dashed #3a3a3a;
-            font-size: 0.88rem;
-        }
-
-        .modal-ampliar {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.92);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-        }
-
-        .modal-ampliar.aberto {
-            display: flex;
-        }
-
-        .modal-conteudo {
-            width: 100%;
-            max-width: 560px;
-            max-height: 90vh;
-            overflow-y: auto;
-            background: #1b1b1b;
-            border: 1px solid #444;
-            border-radius: 12px;
-            padding: 14px;
-            position: relative;
-        }
-
         .btn-fechar-modal {
-            position: sticky;
-            top: 0;
-            float: right;
+            align-self: flex-end;
             width: 34px;
             height: 34px;
             border-radius: 50%;
             border: none;
-            background: #ff4757;
-            color: #fff;
-            font-size: 1.1rem;
-            font-weight: bold;
+            background: #ef4444;
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 800;
             cursor: pointer;
-            z-index: 10;
         }
 
         .img-ampliada-box {
             width: 100%;
-            max-height: 45vh;
-            background: #000;
-            border-radius: 8px;
+            background: #020617;
+            border-radius: 12px;
             overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin-bottom: 12px;
         }
 
         .img-ampliada-box img {
@@ -465,50 +283,23 @@
             display: block;
         }
 
-        .modal-detalhes {
-            font-size: 0.85rem;
-            color: #ddd;
-            line-height: 1.45;
-            margin-bottom: 12px;
+        .detalhes-residencia {
+            font-size: 0.88rem;
+            line-height: 1.5;
+            color: #e2e8f0;
         }
 
-        .modal-detalhes strong {
-            color: #00ffcc;
+        .detalhes-residencia strong {
+            color: #34d399;
         }
 
-        .submenu-7-titulo {
-            font-size: 0.85rem;
-            font-weight: bold;
-            color: #00ffcc;
-            margin-bottom: 8px;
+        .subtitulo-7-eventos {
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: #38bdf8;
             text-transform: uppercase;
-        }
-
-        .lista-7-registros {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .linha-7-item {
-            background: #141414;
-            border: 1px solid #2b2b2b;
-            border-radius: 8px;
-            padding: 8px 10px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 0.8rem;
-            cursor: pointer;
-        }
-
-        .linha-7-item img {
-            width: 42px;
-            height: 42px;
-            border-radius: 5px;
-            object-fit: cover;
-            background: #000;
-            flex-shrink: 0;
+            letter-spacing: 0.4px;
+            margin-top: 4px;
         }
     </style>
 
@@ -516,102 +307,77 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 </head>
 <body>
-    <div class="container-geral">
-        <div id="avisoErroTela" class="aviso-erro-tela"></div>
-
-        <div class="topo">
-            <div class="titulo-area">
-                <h1>Admin — Portaria-cam</h1>
-                <p id="resumoTopo">Conectando ao histórico...</p>
-            </div>
-            <div class="busca-box">
-                <span class="lupa-icone">🔍</span>
-                <input
-                    type="text"
-                    id="filtroBusca"
-                    class="filtro-input"
-                    placeholder="Buscar número da casa / unidade..."
-                    oninput="renderizarPesquisaCasa()"
-                >
+    <div class="container">
+        <div class="topo-admin">
+            <div>
+                <h1>Administração Portaria-cam</h1>
+                <p>Alertas de segurança, últimos 10 eventos e consulta por unidade</p>
             </div>
         </div>
 
-        <div id="secaoPesquisaCasa" style="display:none;">
+        <!-- PESQUISA DE MORADOR / RESIDÊNCIA (só aparece após pesquisar) -->
+        <div class="secao-card">
             <div class="secao-titulo">
-                <span>Resultado da Pesquisa por Casa</span>
+                <span>Pesquisar Morador / Unidade</span>
             </div>
-            <div id="resultadoPesquisaCasa" class="resultado-busca-casa"></div>
+            <input
+                type="text"
+                id="inputPesquisaMorador"
+                class="campo-pesquisa"
+                placeholder="Digite o número da casa/unidade, telefone ou CPF..."
+                oninput="filtrarMoradoresPesquisa()"
+            >
+            <div id="resultadoPesquisaMorador" class="lista-itens" style="display:none;"></div>
         </div>
 
-        <div class="secao-titulo">
-            <span>Solicitações de Alerta para Avaliação</span>
-            <span id="contadorSolicitacoes" style="font-size:0.8rem;color:#ffa502;">0</span>
+        <!-- LISTA DE ALERTAS (PENDENTES E ATIVOS) -->
+        <div class="secao-card">
+            <div class="secao-titulo">
+                <span>Lista de Alertas</span>
+                <span class="badge-contagem" id="badgeTotalAlertas">0</span>
+            </div>
+            <div id="listaAlertasPendentes" class="lista-itens"></div>
+            <div id="listaAlertasAtivos" class="lista-itens"></div>
+            <div id="vazioAlertasAdmin" class="vazio-txt">Nenhum alerta pendente ou ativo no momento.</div>
         </div>
-        <div id="listaSolicitacoes" class="lista-solicitacoes"></div>
-        <div id="vazioSolicitacoes" class="vazio">Nenhuma solicitação de alerta recebida.</div>
 
-        <div class="secao-titulo">
-            <span>Alertas Publicados aos Moradores</span>
-            <span id="contadorPublicados" style="font-size:0.8rem;color:#00ff7f;">0</span>
+        <!-- LISTA GERAL DOS ÚLTIMOS 10 EVENTOS -->
+        <div class="secao-card">
+            <div class="secao-titulo">
+                <span>Últimos 10 Eventos</span>
+                <span class="badge-contagem" id="badgeUltimos10">0 / 10</span>
+            </div>
+            <div id="listaUltimos10Eventos" class="lista-itens"></div>
+            <div id="vazioUltimos10" class="vazio-txt">Nenhum evento registrado até o momento.</div>
         </div>
-        <div id="listaPublicados" class="lista-publicados"></div>
-        <div id="vazioPublicados" class="vazio">Nenhum alerta publicado no momento.</div>
-
-        <div class="secao-titulo">
-            <span>Últimos 10 Eventos da Portaria</span>
-        </div>
-        <div id="listaUltimos10Eventos" class="lista-eventos-10"></div>
-        <div id="vazioUltimos10Eventos" class="vazio">Nenhum evento registrado no momento.</div>
     </div>
 
-    <div id="modalAmpliar" class="modal-ampliar" onclick="fecharModalSeFundo(event)">
-        <div class="modal-conteudo">
-            <button type="button" class="btn-fechar-modal" onclick="fecharModal()">✕</button>
-            <div class="img-ampliada-box" id="boxImgAmpliada"></div>
-            <div class="modal-detalhes" id="detalhesModal"></div>
-            <div class="submenu-7-titulo">Últimos 7 Registros da Residência</div>
-            <div class="lista-7-registros" id="lista7RegistrosUnidade"></div>
+    <!-- SUBMENU MODAL: ÚLTIMOS 7 EVENTOS DO MORADOR SELECIONADO OU AMPLIAÇÃO -->
+    <div id="modalSubmenuResidencia" class="modal-overlay" onclick="fecharModalSeFundo(event)">
+        <div class="modal-card">
+            <button type="button" class="btn-fechar-modal" onclick="fecharModalSubmenu()">✕</button>
+            <div id="modalImgPrincipal" class="img-ampliada-box"></div>
+            <div id="modalDadosResidencia" class="detalhes-residencia"></div>
+            <div id="modalTituloSublista" class="subtitulo-7-eventos">Últimos 7 registros da residência</div>
+            <div id="modalLista7Eventos" class="lista-itens"></div>
         </div>
     </div>
 
     <script>
-        function mostrarErroNaTela(msg) {
-            const box = document.getElementById("avisoErroTela");
-            if (box) {
-                box.style.display = "block";
-                box.textContent = "Aviso: " + msg;
-            }
-        }
-
-        window.onerror = function(message, source, lineno) {
-            mostrarErroNaTela((message || "Erro de script") + (lineno ? " (linha " + lineno + ")" : ""));
-        };
-
         const firebaseConfig = {
             apiKey: "AIzaSyCyOvvGYTCe6EBb8BC20-oHW6ClWYJZFiM",
             databaseURL: "https://portaria-cam-default-rtdb.firebaseio.com"
         };
 
-        let database = null;
-        try {
-            if (typeof firebase !== "undefined") {
-                if (!firebase.apps.length) {
-                    firebase.initializeApp(firebaseConfig);
-                }
-                database = firebase.database();
-            } else {
-                mostrarErroNaTela("Sem conexão com a biblioteca do Firebase. Verifique a internet.");
-            }
-        } catch (e) {
-            mostrarErroNaTela("Falha ao iniciar o Firebase: " + e.message);
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
         }
+        const database = firebase.database();
 
-        const SETE_DIAS_MS = 7 * 24 * 60 * 60 * 1000;
-
-        let registrosBrutos = [];
-        let mapaUnidades = {};
-        let solicitacoesLista = [];
-        let publicadosLista = [];
+        let todosEventosHistorico = [];
+        let todosMoradoresCadastrados = [];
+        let solicitacoesPendentes = [];
+        let alertasPublicados = [];
 
         function ehImagemValida(src) {
             if (!src || typeof src !== "string") return false;
@@ -628,391 +394,337 @@
                 .replace(/"/g, "&quot;");
         }
 
-        function limparRegistrosAntigos7Dias(lista) {
-            const limite = Date.now() - SETE_DIAS_MS;
-            const validos = [];
+        window.addEventListener("DOMContentLoaded", () => {
+            escutarAlertas();
+            escutarHistoricoEventos();
+            escutarMoradoresCadastrados();
+        });
 
-            lista.forEach((item) => {
-                const ts = Number(item.timestamp || 0);
-                if (ts > 0 && ts < limite) {
-                    if (item.id && database) {
-                        database.ref("historico_chamadas/" + item.id).remove().catch(() => {});
-                    }
+        function escutarAlertas() {
+            database.ref("solicitacoes_alerta").on("value", (snap) => {
+                const val = snap.val();
+                if (!val || typeof val !== "object") {
+                    solicitacoesPendentes = [];
                 } else {
-                    validos.push(item);
+                    solicitacoesPendentes = Object.keys(val)
+                        .map((id) => ({ id, ...val[id] }))
+                        .filter((item) => item && item.status === "pendente")
+                        .sort((a, b) => Number(b.timestamp || 0) - Number(a.timestamp || 0));
                 }
+                renderizarAlertasAdmin();
             });
 
-            return validos;
-        }
-
-        function construirMapaUnidades(lista) {
-            const mapa = {};
-            const ordenados = [...lista].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-
-            ordenados.forEach((item) => {
-                const chave = (item.unidade || item.casa || "Sem Unidade").toString().trim();
-                if (!mapa[chave]) {
-                    mapa[chave] = {
-                        unidade: chave,
-                        ultimoRegistro: item,
-                        miniaturaValida: ehImagemValida(item.miniatura) ? item.miniatura.trim() : "",
-                        totalRegistros: 1,
-                        todos: [item]
-                    };
+            database.ref("alertas_publicados").on("value", (snap) => {
+                const val = snap.val();
+                if (!val || typeof val !== "object") {
+                    alertasPublicados = [];
                 } else {
-                    mapa[chave].totalRegistros += 1;
-                    mapa[chave].todos.push(item);
-                    if (!mapa[chave].miniaturaValida && ehImagemValida(item.miniatura)) {
-                        mapa[chave].miniaturaValida = item.miniatura.trim();
-                    }
+                    alertasPublicados = Object.keys(val)
+                        .map((id) => ({ id, ...val[id] }))
+                        .filter((item) => item && item.ativo !== false)
+                        .sort((a, b) => Number(b.aprovadoEm || b.timestamp || 0) - Number(a.aprovadoEm || a.timestamp || 0));
                 }
+                renderizarAlertasAdmin();
             });
-
-            return mapa;
         }
 
-        function renderizarPesquisaCasa() {
-            const termo = (document.getElementById("filtroBusca").value || "").trim().toLowerCase();
-            const secao = document.getElementById("secaoPesquisaCasa");
-            const container = document.getElementById("resultadoPesquisaCasa");
+        function renderizarAlertasAdmin() {
+            const pendEl = document.getElementById("listaAlertasPendentes");
+            const ativEl = document.getElementById("listaAlertasAtivos");
+            const vazioEl = document.getElementById("vazioAlertasAdmin");
+            const badgeEl = document.getElementById("badgeTotalAlertas");
 
-            if (!termo) {
-                secao.style.display = "none";
-                container.innerHTML = "";
+            const total = solicitacoesPendentes.length + alertasPublicados.length;
+            badgeEl.textContent = String(total);
+
+            if (total === 0) {
+                pendEl.innerHTML = "";
+                ativEl.innerHTML = "";
+                vazioEl.style.display = "block";
                 return;
             }
 
-            const encontradas = Object.values(mapaUnidades).filter((g) => {
-                const ult = g.ultimoRegistro || {};
-                const texto = `${g.unidade} ${ult.cpf || ""} ${ult.numeroTelefone || ""}`.toLowerCase();
-                return texto.includes(termo);
-            });
+            vazioEl.style.display = "none";
 
-            secao.style.display = "block";
-
-            if (encontradas.length === 0) {
-                container.innerHTML = `<div class="vazio">Nenhuma casa encontrada para "${escaparHtml(termo)}".</div>`;
-                return;
-            }
-
-            container.innerHTML = encontradas.map((grupo) => {
-                const ult = grupo.ultimoRegistro || {};
-                const fotoHtml = grupo.miniaturaValida
-                    ? `<img src="${grupo.miniaturaValida}" alt="Foto ${escaparHtml(grupo.unidade)}">`
-                    : `<div class="sem-foto">Sem foto</div>`;
-
+            pendEl.innerHTML = solicitacoesPendentes.map((item) => {
+                const foto = ehImagemValida(item.imagem)
+                    ? `<img src="${item.imagem.trim()}" alt="Alerta">`
+                    : `<div class="sem-thumb">Sem foto</div>`;
                 return `
-                    <div class="card-casa-pesquisa" onclick="abrirSubmenuCasa('${encodeURIComponent(grupo.unidade)}')">
-                        <div class="thumb-box">
-                            ${fotoHtml}
-                            <span class="badge-contador">${grupo.totalRegistros}</span>
+                    <div class="alerta-box">
+                        <div class="alerta-topo">
+                            <div class="thumb-evento">${foto}</div>
+                            <div class="item-info">
+                                <div class="item-titulo">PENDENTE • ${escaparHtml(item.unidade || "Unidade")}</div>
+                                <div class="item-sub">${escaparHtml(item.data || "-")} às ${escaparHtml(item.hora || "-")} • Tel: ${escaparHtml(item.numeroTelefone || "-")}</div>
+                                <div class="item-sub" style="color:#e2e8f0;margin-top:4px;white-space:normal;">${escaparHtml(item.relato || "")}</div>
+                            </div>
                         </div>
-                        <div class="dados-unidade">
-                            <div class="nome-unidade">${escaparHtml(grupo.unidade)}</div>
-                            <div class="linha-info"><span>Último evento:</span> ${escaparHtml(ult.data || "-")} às ${escaparHtml(ult.hora || "-")}</div>
-                            <div class="linha-info"><span>Tel:</span> ${escaparHtml(ult.numeroTelefone || "-")} • <span>CPF:</span> ${escaparHtml(ult.cpf || "-")}</div>
-                            <div class="dica-ampliar">Toque para abrir os últimos 7 registros da casa</div>
+                        <div class="alerta-acoes">
+                            <button type="button" class="btn-acao btn-aprovar" onclick="aprovarSolicitacao('${item.id}')">Aprovar e publicar</button>
+                            <button type="button" class="btn-acao btn-recusar" onclick="recusarSolicitacao('${item.id}')">Recusar</button>
                         </div>
                     </div>
                 `;
             }).join("");
+
+            ativEl.innerHTML = alertasPublicados.map((item) => {
+                const foto = ehImagemValida(item.imagem)
+                    ? `<img src="${item.imagem.trim()}" alt="Alerta">`
+                    : `<div class="sem-thumb">Sem foto</div>`;
+                return `
+                    <div class="alerta-box ativo">
+                        <div class="alerta-topo">
+                            <div class="thumb-evento">${foto}</div>
+                            <div class="item-info">
+                                <div class="item-titulo">ATIVO • ${escaparHtml(item.unidade || "Unidade")}</div>
+                                <div class="item-sub">${escaparHtml(item.data || "-")} às ${escaparHtml(item.hora || "-")}</div>
+                                <div class="item-sub" style="color:#e2e8f0;margin-top:4px;white-space:normal;">${escaparHtml(item.relato || "")}</div>
+                            </div>
+                        </div>
+                        <div class="alerta-acoes">
+                            <button type="button" class="btn-acao btn-desativar" onclick="desativarAlertaPublicado('${item.id}')">Encerrar alerta</button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        async function aprovarSolicitacao(id) {
+            const item = solicitacoesPendentes.find((s) => s.id === id);
+            if (!item) return;
+
+            const agora = Date.now();
+            await database.ref("alertas_publicados").push({
+                unidade: item.unidade || "Unidade",
+                cpf: item.cpf || "",
+                numeroTelefone: item.numeroTelefone || "",
+                relato: item.relato || "",
+                imagem: item.imagem || "",
+                data: item.data || "",
+                hora: item.hora || "",
+                ativo: true,
+                aprovadoEm: agora,
+                timestamp: item.timestamp || agora
+            });
+
+            await database.ref(`solicitacoes_alerta/${id}`).update({ status: "aprovado" });
+            await database.ref("alerta_notificacao").set({ timestamp: agora, unidade: item.unidade || "" });
+        }
+
+        async function recusarSolicitacao(id) {
+            await database.ref(`solicitacoes_alerta/${id}`).update({ status: "recusado" });
+        }
+
+        async function desativarAlertaPublicado(id) {
+            await database.ref(`alertas_publicados/${id}`).update({ ativo: false });
+        }
+
+        function escutarHistoricoEventos() {
+            database.ref("historico_chamadas").on("value", (snap) => {
+                const val = snap.val();
+                if (!val || typeof val !== "object") {
+                    todosEventosHistorico = [];
+                } else {
+                    todosEventosHistorico = Object.keys(val)
+                        .map((id) => ({ id, ...val[id] }))
+                        .filter((item) => item && typeof item === "object")
+                        .sort((a, b) => Number(b.timestamp || 0) - Number(a.timestamp || 0));
+                }
+                renderizarUltimos10Eventos();
+            });
         }
 
         function renderizarUltimos10Eventos() {
-            const container = document.getElementById("listaUltimos10Eventos");
-            const vazio = document.getElementById("vazioUltimos10Eventos");
-            const resumo = document.getElementById("resumoTopo");
+            const listaEl = document.getElementById("listaUltimos10Eventos");
+            const vazioEl = document.getElementById("vazioUltimos10");
+            const badgeEl = document.getElementById("badgeUltimos10");
 
-            const ordenados = [...registrosBrutos]
-                .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
-                .slice(0, 10);
+            const ultimos10 = todosEventosHistorico.slice(0, 10);
+            badgeEl.textContent = `${ultimos10.length} / 10`;
 
-            resumo.textContent = `${Object.keys(mapaUnidades).length} unidade(s) • ${registrosBrutos.length} registro(s) ativos`;
-
-            if (ordenados.length === 0) {
-                container.innerHTML = "";
-                vazio.style.display = "block";
+            if (ultimos10.length === 0) {
+                listaEl.innerHTML = "";
+                vazioEl.style.display = "block";
                 return;
             }
 
-            vazio.style.display = "none";
-            container.innerHTML = ordenados.map((item) => {
-                const unid = (item.unidade || item.casa || "Sem Unidade").toString().trim();
-                const foto = ehImagemValida(item.miniatura)
-                    ? `<img src="${item.miniatura.trim()}" alt="Foto ${escaparHtml(unid)}">`
-                    : `<span class="sem-foto">Sem foto</span>`;
-
+            vazioEl.style.display = "none";
+            listaEl.innerHTML = ultimos10.map((ev, idx) => {
+                const foto = ehImagemValida(ev.miniatura)
+                    ? `<img src="${ev.miniatura.trim()}" alt="${escaparHtml(ev.unidade)}">`
+                    : `<div class="sem-thumb">Sem foto</div>`;
                 return `
-                    <div class="item-evento" onclick="abrirSubmenuCasa('${encodeURIComponent(unid)}')">
-                        <div class="mini-evento">${foto}</div>
-                        <div class="info-evento">
-                            <div><strong>${escaparHtml(unid)}</strong> • ${escaparHtml(item.data || "-")} às ${escaparHtml(item.hora || "-")}</div>
-                            <div style="color:#aaa;font-size:0.76rem;">Tel: ${escaparHtml(item.numeroTelefone || "-")} • CPF: ${escaparHtml(item.cpf || "-")}</div>
+                    <div class="item-linha" onclick="abrirEventoIndividual(${idx})">
+                        <div class="thumb-evento">${foto}</div>
+                        <div class="item-info">
+                            <div class="item-titulo">${escaparHtml(ev.unidade || "Unidade")}</div>
+                            <div class="item-sub">${escaparHtml(ev.data || "-")} às ${escaparHtml(ev.hora || "-")} • Tel: ${escaparHtml(ev.numeroTelefone || "-")}</div>
                         </div>
                     </div>
                 `;
             }).join("");
         }
 
-        function selecionarFotoNoSubmenu(src) {
-            const boxImg = document.getElementById("boxImgAmpliada");
-            boxImg.innerHTML = ehImagemValida(src)
-                ? `<img src="${src}" alt="Imagem do registro">`
-                : `<div class="sem-foto" style="padding: 24px;">Sem imagem disponível neste registro.</div>`;
+        function escutarMoradoresCadastrados() {
+            database.ref("moradores_cadastrados").on("value", (snap) => {
+                const val = snap.val();
+                const lista = [];
+                if (val && typeof val === "object") {
+                    Object.keys(val).forEach((chaveCasa) => {
+                        const grupo = val[chaveCasa];
+                        if (grupo && typeof grupo === "object") {
+                            Object.keys(grupo).forEach((idMorador) => {
+                                const m = grupo[idMorador];
+                                if (m && typeof m === "object") {
+                                    lista.push({ id: idMorador, chaveCasa, ...m });
+                                }
+                            });
+                        }
+                    });
+                }
+                todosMoradoresCadastrados = lista.sort((a, b) => Number(b.timestamp || 0) - Number(a.timestamp || 0));
+                filtrarMoradoresPesquisa();
+            });
         }
 
-        function abrirSubmenuCasa(unidadeCodificada) {
-            const nomeUnidade = decodeURIComponent(unidadeCodificada);
-            const grupo = mapaUnidades[nomeUnidade];
-            if (!grupo) return;
+        function filtrarMoradoresPesquisa() {
+            const termo = (document.getElementById("inputPesquisaMorador").value || "").trim().toLowerCase();
+            const resEl = document.getElementById("resultadoPesquisaMorador");
+            if (!resEl) return;
 
-            const ult = grupo.ultimoRegistro || {};
-            const ultimos7 = grupo.todos.slice(0, 7);
-
-            selecionarFotoNoSubmenu(grupo.miniaturaValida || "");
-
-            const detalhes = document.getElementById("detalhesModal");
-            detalhes.innerHTML = `
-                <div><strong>Residência / Unidade:</strong> ${escaparHtml(grupo.unidade)}</div>
-                <div><strong>Telefone:</strong> ${escaparHtml(ult.numeroTelefone || "-")}</div>
-                <div><strong>CPF:</strong> ${escaparHtml(ult.cpf || "-")}</div>
-                <div><strong>Último registro:</strong> ${escaparHtml(ult.data || "-")} às ${escaparHtml(ult.hora || "-")}</div>
-            `;
-
-            const lista7 = document.getElementById("lista7RegistrosUnidade");
-            if (ultimos7.length === 0) {
-                lista7.innerHTML = `<div class="vazio">Nenhum registro encontrado para esta residência.</div>`;
-            } else {
-                lista7.innerHTML = ultimos7.map((reg) => {
-                    const temFoto = ehImagemValida(reg.miniatura);
-                    const fotoLimpa = temFoto ? reg.miniatura.trim() : "";
-                    const mini = temFoto
-                        ? `<img src="${fotoLimpa}" alt="Registro">`
-                        : `<div class="sem-foto" style="width:42px;height:42px;">Sem foto</div>`;
-
-                    return `
-                        <div class="linha-7-item" onclick="selecionarFotoNoSubmenu('${fotoLimpa.replace(/'/g, "\\'")}')">
-                            ${mini}
-                            <div>
-                                <div><strong>${escaparHtml(reg.data || "-")}</strong> às <strong>${escaparHtml(reg.hora || "-")}</strong></div>
-                                <div style="color:#aaa;font-size:0.75rem;">Tel: ${escaparHtml(reg.numeroTelefone || "-")} • CPF: ${escaparHtml(reg.cpf || "-")}</div>
-                            </div>
-                        </div>
-                    `;
-                }).join("");
+            if (!termo) {
+                resEl.style.display = "none";
+                resEl.innerHTML = "";
+                return;
             }
 
-            document.getElementById("modalAmpliar").classList.add("aberto");
+            const encontrados = todosMoradoresCadastrados.filter((m) => {
+                const un = String(m.unidade || "").toLowerCase();
+                const tel = String(m.numeroTelefone || "").toLowerCase();
+                const cpf = String(m.cpf || "").toLowerCase();
+                return un.includes(termo) || tel.includes(termo) || cpf.includes(termo);
+            });
+
+            resEl.style.display = "flex";
+            if (encontrados.length === 0) {
+                resEl.innerHTML = `<div class="vazio-txt">Nenhum morador cadastrado encontrado para "${escaparHtml(termo)}".</div>`;
+                return;
+            }
+
+            resEl.innerHTML = encontrados.map((m, idx) => {
+                const foto = ehImagemValida(m.selfie)
+                    ? `<img src="${m.selfie.trim()}" alt="Selfie ${escaparHtml(m.unidade)}">`
+                    : `<div class="sem-thumb">Sem selfie</div>`;
+                return `
+                    <div class="item-linha" onclick="abrirSubmenuMorador(${idx})">
+                        <div class="thumb-evento">${foto}</div>
+                        <div class="item-info">
+                            <div class="item-titulo">${escaparHtml(m.unidade || "Unidade")}</div>
+                            <div class="item-sub">Tel: ${escaparHtml(m.numeroTelefone || "-")} • CPF: ${escaparHtml(m.cpf || "-")}</div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            window._moradoresFiltradosCache = encontrados;
         }
 
-        function fecharModal() {
-            document.getElementById("modalAmpliar").classList.remove("aberto");
+        function abrirSubmenuMorador(idx) {
+            const lista = window._moradoresFiltradosCache || [];
+            const morador = lista[idx];
+            if (!morador) return;
+
+            const chaveCasa = (morador.chaveCasa || String(morador.unidade || "").trim().replace(/[.#$[\]]/g, "_"));
+
+            database.ref(`ultimas_chamadas_7d/${chaveCasa}`).once("value", (snap) => {
+                const val = snap.val();
+                let eventosCasa = [];
+                if (val && typeof val === "object") {
+                    eventosCasa = Object.keys(val)
+                        .map((id) => ({ id, ...val[id] }))
+                        .sort((a, b) => Number(b.timestamp || 0) - Number(a.timestamp || 0))
+                        .slice(0, 7);
+                }
+
+                const maisRecente = eventosCasa[0] || null;
+                const imgPrincipal = (maisRecente && ehImagemValida(maisRecente.miniatura))
+                    ? maisRecente.miniatura.trim()
+                    : (ehImagemValida(morador.selfie) ? morador.selfie.trim() : "");
+
+                document.getElementById("modalImgPrincipal").innerHTML = imgPrincipal
+                    ? `<img src="${imgPrincipal}" alt="${escaparHtml(morador.unidade)}">`
+                    : `<div class="sem-thumb" style="padding:24px;">Sem imagem</div>`;
+
+                document.getElementById("modalDadosResidencia").innerHTML = `
+                    <div><strong>Residência / Unidade:</strong> ${escaparHtml(morador.unidade || "-")}</div>
+                    <div><strong>Telefone:</strong> ${escaparHtml(morador.numeroTelefone || "-")}</div>
+                    <div><strong>CPF:</strong> ${escaparHtml(morador.cpf || "-")}</div>
+                    <div><strong>Último registro:</strong> ${maisRecente ? `${escaparHtml(maisRecente.data)} às ${escaparHtml(maisRecente.hora)}` : "Sem chamadas nos últimos 7 dias"}</div>
+                `;
+
+                document.getElementById("modalTituloSublista").style.display = "block";
+                const lista7El = document.getElementById("modalLista7Eventos");
+                if (eventosCasa.length === 0) {
+                    lista7El.innerHTML = `<div class="vazio-txt">Nenhum registro nos últimos 7 dias para esta residência.</div>`;
+                } else {
+                    lista7El.innerHTML = eventosCasa.map((ev, eIdx) => {
+                        const thumb = ehImagemValida(ev.miniatura)
+                            ? `<img src="${ev.miniatura.trim()}" alt="Evento">`
+                            : `<div class="sem-thumb">Sem foto</div>`;
+                        return `
+                            <div class="item-linha" onclick="trocarImagemModalSubmenu(${eIdx})">
+                                <div class="thumb-evento">${thumb}</div>
+                                <div class="item-info">
+                                    <div class="item-titulo">${escaparHtml(ev.data || "-")} às ${escaparHtml(ev.hora || "-")}</div>
+                                    <div class="item-sub">Tel: ${escaparHtml(ev.numeroTelefone || "-")} • CPF: ${escaparHtml(ev.cpf || "-")}</div>
+                                </div>
+                            </div>
+                        `;
+                    }).join("");
+                }
+
+                window._eventosSubmenuAtual = eventosCasa;
+                document.getElementById("modalSubmenuResidencia").classList.add("ativo");
+            });
+        }
+
+        function trocarImagemModalSubmenu(eIdx) {
+            const ev = (window._eventosSubmenuAtual || [])[eIdx];
+            if (!ev) return;
+            document.getElementById("modalImgPrincipal").innerHTML = ehImagemValida(ev.miniatura)
+                ? `<img src="${ev.miniatura.trim()}" alt="Evento">`
+                : `<div class="sem-thumb" style="padding:24px;">Sem imagem</div>`;
+        }
+
+        function abrirEventoIndividual(idx) {
+            const ev = todosEventosHistorico.slice(0, 10)[idx];
+            if (!ev) return;
+
+            document.getElementById("modalImgPrincipal").innerHTML = ehImagemValida(ev.miniatura)
+                ? `<img src="${ev.miniatura.trim()}" alt="${escaparHtml(ev.unidade)}">`
+                : `<div class="sem-thumb" style="padding:24px;">Sem imagem</div>`;
+
+            document.getElementById("modalDadosResidencia").innerHTML = `
+                <div><strong>Residência / Unidade:</strong> ${escaparHtml(ev.unidade || "-")}</div>
+                <div><strong>Telefone:</strong> ${escaparHtml(ev.numeroTelefone || "-")}</div>
+                <div><strong>CPF:</strong> ${escaparHtml(ev.cpf || "-")}</div>
+                <div><strong>Data / Hora:</strong> ${escaparHtml(ev.data || "-")} às ${escaparHtml(ev.hora || "-")}</div>
+            `;
+
+            document.getElementById("modalTituloSublista").style.display = "none";
+            document.getElementById("modalLista7Eventos").innerHTML = "";
+            document.getElementById("modalSubmenuResidencia").classList.add("ativo");
+        }
+
+        function fecharModalSubmenu() {
+            document.getElementById("modalSubmenuResidencia").classList.remove("ativo");
         }
 
         function fecharModalSeFundo(evento) {
-            if (evento.target && evento.target.id === "modalAmpliar") {
-                fecharModal();
+            if (evento.target && evento.target.id === "modalSubmenuResidencia") {
+                fecharModalSubmenu();
             }
-        }
-
-        function renderizarSolicitacoes() {
-            const container = document.getElementById("listaSolicitacoes");
-            const vazio = document.getElementById("vazioSolicitacoes");
-            const contador = document.getElementById("contadorSolicitacoes");
-
-            const visiveis = solicitacoesLista.filter((s) => s.status !== "aprovado");
-            contador.textContent = String(visiveis.length);
-
-            if (visiveis.length === 0) {
-                container.innerHTML = "";
-                vazio.style.display = "block";
-                return;
-            }
-
-            vazio.style.display = "none";
-            container.innerHTML = visiveis.map((sol) => {
-                const isStandby = sol.status === "standby";
-                const classeCard = isStandby ? "card-solicitacao standby-translucido" : "card-solicitacao";
-                const badgeClass = isStandby ? "badge-status badge-standby" : "badge-status badge-pendente";
-                const badgeLabel = isStandby ? "Em Standby / Inativo" : "Aguardando Avaliação";
-
-                const fotoHtml = ehImagemValida(sol.imagem)
-                    ? `<img src="${sol.imagem.trim()}" alt="Foto ${escaparHtml(sol.unidade)}">`
-                    : `<div class="sem-foto">Sem foto</div>`;
-
-                return `
-                    <div class="${classeCard}">
-                        <div class="foto-solicitacao">${fotoHtml}</div>
-                        <div class="corpo-solicitacao">
-                            <div class="cabecalho-sol">
-                                <strong style="color:#00ffcc;">${escaparHtml(sol.unidade || "Unidade")}</strong>
-                                <span class="${badgeClass}">${badgeLabel}</span>
-                                <span style="font-size:0.78rem;color:#9aa0a6;">${escaparHtml(sol.data || "-")} às ${escaparHtml(sol.hora || "-")}</span>
-                            </div>
-                            <div class="linha-info"><span>CPF:</span> ${escaparHtml(sol.cpf || "-")} • <span>Tel:</span> ${escaparHtml(sol.numeroTelefone || "-")}</div>
-                            <div class="relato-box">${escaparHtml(sol.relato || "Sem relato.")}</div>
-                            <div class="botoes-decisao">
-                                <button type="button" class="btn-aprovar-v" onclick="aprovarSolicitacao('${sol.id}')">✓ Aprovar e Enviar para Todos</button>
-                                <button type="button" class="btn-standby-x" onclick="colocarEmStandby('${sol.id}')">✕ Standby / Inativo</button>
-                                <button type="button" class="btn-excluir-admin" onclick="excluirSolicitacao('${sol.id}')">Excluir</button>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join("");
-        }
-
-        async function aprovarSolicitacao(solId) {
-            if (!database) return;
-            const sol = solicitacoesLista.find((item) => item.id === solId);
-            if (!sol) return;
-
-            try {
-                const agora = Date.now();
-                const alertaPublico = {
-                    solicitacaoId: sol.id,
-                    unidade: sol.unidade || "Unidade",
-                    cpf: sol.cpf || "",
-                    numeroTelefone: sol.numeroTelefone || "",
-                    relato: sol.relato || "",
-                    imagem: ehImagemValida(sol.imagem) ? sol.imagem.trim() : "",
-                    data: sol.data || new Date(agora).toLocaleDateString("pt-BR"),
-                    hora: sol.hora || new Date(agora).toLocaleTimeString("pt-BR"),
-                    timestamp: sol.timestamp || agora,
-                    aprovadoEm: agora,
-                    ativo: true
-                };
-
-                await database.ref("alertas_publicados").push(alertaPublico);
-                await database.ref("solicitacoes_alerta/" + solId).update({
-                    status: "aprovado",
-                    aprovadoEm: agora
-                });
-                await database.ref("alerta_notificacao").set({
-                    unidade: alertaPublico.unidade,
-                    timestamp: agora
-                });
-            } catch (e) {
-                console.error("Erro ao aprovar solicitação:", e);
-                alert("Erro ao publicar alerta.");
-            }
-        }
-
-        async function colocarEmStandby(solId) {
-            if (!database) return;
-            try {
-                await database.ref("solicitacoes_alerta/" + solId).update({
-                    status: "standby",
-                    standbyEm: Date.now()
-                });
-            } catch (e) {
-                console.error("Erro ao colocar em standby:", e);
-            }
-        }
-
-        async function excluirSolicitacao(solId) {
-            if (!database) return;
-            if (!confirm("Excluir permanentemente esta solicitação de alerta?")) return;
-            try {
-                await database.ref("solicitacoes_alerta/" + solId).remove();
-            } catch (e) {
-                console.error("Erro ao excluir solicitação:", e);
-            }
-        }
-
-        function renderizarPublicados() {
-            const container = document.getElementById("listaPublicados");
-            const vazio = document.getElementById("vazioPublicados");
-            const contador = document.getElementById("contadorPublicados");
-
-            contador.textContent = String(publicadosLista.length);
-
-            if (publicadosLista.length === 0) {
-                container.innerHTML = "";
-                vazio.style.display = "block";
-                return;
-            }
-
-            vazio.style.display = "none";
-            container.innerHTML = publicadosLista.map((item) => {
-                return `
-                    <div class="card-publicado">
-                        <div style="display:flex;gap:10px;align-items:center;flex:1;min-width:220px;">
-                            <div class="mini-evento">
-                                ${ehImagemValida(item.imagem) ? `<img src="${item.imagem.trim()}" alt="Alerta">` : `<span class="sem-foto">Sem foto</span>`}
-                            </div>
-                            <div class="info-evento">
-                                <div><strong>${escaparHtml(item.unidade || "Unidade")}</strong> <span class="badge-status badge-aprovado">Ativo</span></div>
-                                <div style="color:#aaa;font-size:0.76rem;">${escaparHtml(item.data || "-")} às ${escaparHtml(item.hora || "-")}</div>
-                                <div style="color:#ddd;margin-top:3px;">${escaparHtml(item.relato || "")}</div>
-                            </div>
-                        </div>
-                        <button type="button" class="btn-excluir-admin" onclick="excluirAlertaPublicado('${item.id}')">Remover Alerta</button>
-                    </div>
-                `;
-            }).join("");
-        }
-
-        async function excluirAlertaPublicado(alertaId) {
-            if (!database) return;
-            if (!confirm("Remover este alerta publicado da lista dos moradores?")) return;
-            try {
-                await database.ref("alertas_publicados/" + alertaId).remove();
-            } catch (e) {
-                console.error("Erro ao remover alerta publicado:", e);
-            }
-        }
-
-        function renderizarTudo() {
-            mapaUnidades = construirMapaUnidades(registrosBrutos);
-            renderizarUltimos10Eventos();
-            renderizarPesquisaCasa();
-            renderizarSolicitacoes();
-            renderizarPublicados();
-        }
-
-        if (database) {
-            database.ref("historico_chamadas").on("value", (snapshot) => {
-                const val = snapshot.val();
-                if (!val) {
-                    registrosBrutos = [];
-                } else {
-                    const brutos = Object.keys(val).map((id) => ({
-                        id,
-                        ...val[id]
-                    }));
-                    registrosBrutos = limparRegistrosAntigos7Dias(brutos);
-                }
-                renderizarTudo();
-            }, (err) => {
-                document.getElementById("resumoTopo").textContent = "Erro ao carregar histórico do Firebase.";
-                console.error(err);
-            });
-
-            database.ref("solicitacoes_alerta").on("value", (snapshot) => {
-                const val = snapshot.val();
-                if (!val) {
-                    solicitacoesLista = [];
-                } else {
-                    solicitacoesLista = Object.keys(val)
-                        .map((id) => ({ id, ...val[id] }))
-                        .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-                }
-                renderizarSolicitacoes();
-            });
-
-            database.ref("alertas_publicados").on("value", (snapshot) => {
-                const val = snapshot.val();
-                if (!val) {
-                    publicadosLista = [];
-                } else {
-                    publicadosLista = Object.keys(val)
-                        .map((id) => ({ id, ...val[id] }))
-                        .sort((a, b) => (b.aprovadoEm || b.timestamp || 0) - (a.aprovadoEm || a.timestamp || 0));
-                }
-                renderizarPublicados();
-            });
         }
     </script>
 </body>
