@@ -86,7 +86,7 @@
             font-weight: 800;
         }
 
-        .linha-form-casa {
+        .linha-casa {
             display: flex;
             gap: 10px;
             flex-wrap: wrap;
@@ -95,6 +95,7 @@
         .campo-pesquisa {
             flex: 1;
             min-width: 210px;
+            width: 100%;
             padding: 12px 14px;
             background: rgba(15, 23, 42, 0.88);
             border: 1px solid rgba(148, 163, 184, 0.3);
@@ -108,17 +109,17 @@
             outline: none;
         }
 
-        .card-gestao-casa {
-            background: rgba(15, 23, 42, 0.78);
+        .card-casa {
+            background: rgba(15, 23, 42, 0.8);
             border: 1px solid rgba(56, 189, 248, 0.32);
-            border-radius: 14px;
-            padding: 14px;
+            border-radius: 12px;
+            padding: 12px;
             display: flex;
             flex-direction: column;
             gap: 10px;
         }
 
-        .token-box {
+        .token-linha {
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -130,9 +131,9 @@
             padding: 10px 12px;
         }
 
-        .token-codigo {
+        .token-valor {
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 1rem;
+            font-size: 0.98rem;
             font-weight: 800;
             color: #34d399;
             letter-spacing: 1px;
@@ -249,7 +250,7 @@
         .btn-recusar { background: #ef4444; color: #ffffff; }
         .btn-desativar { background: #475569; color: #f8fafc; }
         .btn-editar { background: #f59e0b; color: #1c1917; }
-        .btn-limpar-casa { background: #dc2626; color: #ffffff; }
+        .btn-limpar { background: #dc2626; color: #ffffff; }
 
         .vazio-txt {
             font-size: 0.84rem;
@@ -260,7 +261,6 @@
             border-radius: 10px;
         }
 
-        /* Modal para submenu dos últimos 7 eventos da residência ou ampliação de imagem */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -371,31 +371,31 @@
         <div class="topo-admin">
             <div>
                 <h1>Administração Portaria-cam</h1>
-                <p>Tokens por residência, limpeza isolada por casa, alertas e eventos</p>
+                <p>Gestão por casa, alertas e últimos 10 eventos</p>
             </div>
         </div>
 
-        <!-- GESTÃO DE RESIDÊNCIA / TOKEN / LIMPEZA EXCLUSIVA DA CASA -->
+        <!-- GESTÃO EXCLUSIVA POR CASA / UNIDADE -->
         <div class="secao-card">
             <div class="secao-titulo">
-                <span>Residência, Token e Limpeza Exclusiva</span>
-                <span class="badge-contagem" id="badgeLimiteCasa">Máx. 5 / casa</span>
+                <span>Gestão Exclusiva por Casa / Unidade</span>
+                <span class="badge-contagem">Máx. 5 / casa</span>
             </div>
-            <div class="linha-form-casa">
+            <div class="linha-casa">
                 <input
                     type="text"
-                    id="inputUnidadeGestao"
+                    id="inputCasaGestao"
                     class="campo-pesquisa"
-                    placeholder="Ex: Unidade 100 ou Casa 12"
+                    placeholder="Ex: Unidade 100"
                 >
-                <button type="button" class="btn-acao btn-primario" onclick="carregarOuGerarTokenCasa()">
-                    Gerar / Ver Token
+                <button type="button" class="btn-acao btn-primario" onclick="abrirGestaoCasa(false)">
+                    Abrir / Token
                 </button>
             </div>
-            <div id="painelCasaSelecionada" class="card-gestao-casa" style="display:none;"></div>
+            <div id="painelGestaoCasa" class="card-casa" style="display:none;"></div>
         </div>
 
-        <!-- PESQUISA DE MORADOR / RESIDÊNCIA (só aparece após pesquisar) -->
+        <!-- PESQUISA DE MORADOR / RESIDÊNCIA -->
         <div class="secao-card">
             <div class="secao-titulo">
                 <span>Pesquisar Morador / Unidade</span>
@@ -448,17 +448,17 @@
     <div id="modalEditarMorador" class="modal-overlay" onclick="fecharModalEditarSeFundo(event)">
         <div class="modal-card">
             <button type="button" class="btn-fechar-modal" onclick="fecharModalEditarMorador()">✕</button>
-            <div class="subtitulo-7-eventos">Editar Dados do Morador</div>
+            <div class="subtitulo-7-eventos">Editar Morador</div>
             <label for="editUnidade">Unidade / Casa</label>
             <input type="text" id="editUnidade">
             <label for="editCpf">CPF</label>
             <input type="text" id="editCpf">
-            <label for="editTelefoneContato">Telefone de Contato (Morador)</label>
+            <label for="editTelefoneContato">Número de Contato (Morador)</label>
             <input type="tel" id="editTelefoneContato">
-            <label for="editTelefonePortaria">Telefone da Portaria (Alvo)</label>
-            <input type="tel" id="editTelefonePortaria">
+            <label for="editTelefone">Número de Telefone (Portaria)</label>
+            <input type="tel" id="editTelefone">
             <div class="alerta-acoes">
-                <button type="button" class="btn-acao btn-aprovar" onclick="salvarEdicaoMorador()">Salvar alterações</button>
+                <button type="button" class="btn-acao btn-aprovar" onclick="salvarEdicaoMorador()">Salvar</button>
                 <button type="button" class="btn-acao btn-desativar" onclick="fecharModalEditarMorador()">Cancelar</button>
             </div>
         </div>
@@ -481,17 +481,17 @@
         let todosMoradoresCadastrados = [];
         let solicitacoesPendentes = [];
         let alertasPublicados = [];
-        let casaSelecionadaAtual = null;
-        let moradorEmEdicao = null;
+        let casaAtivaPainel = null;
+        let moradorEditando = null;
 
-        function normalizarChaveCasa(unidade) {
-            return String(unidade || "").trim().toLowerCase().replace(/[.#$[\]/\s]+/g, "_");
+        function chaveCasaOriginal(unidade) {
+            return String(unidade || "").trim().replace(/[.#$[\]]/g, "_");
         }
 
-        function gerarCodigoToken(chaveCasa) {
-            const prefixo = (chaveCasa || "CASA").replace(/[^a-zA-Z0-9]/g, "").slice(0, 5).toUpperCase() || "CASA";
-            const rand = Math.random().toString(36).substring(2, 7).toUpperCase();
-            return `${prefixo}-${rand}`;
+        function gerarTokenCasa(chave) {
+            const base = (chave || "CASA").replace(/[^a-zA-Z0-9]/g, "").slice(0, 6).toUpperCase() || "CASA";
+            const sufixo = Math.random().toString(36).substring(2, 7).toUpperCase();
+            return `${base}-${sufixo}`;
         }
 
         function ehImagemValida(src) {
@@ -515,105 +515,85 @@
             escutarMoradoresCadastrados();
         });
 
-        async function carregarOuGerarTokenCasa(forcarNovo = false) {
-            const inputEl = document.getElementById("inputUnidadeGestao");
-            const nomeUnidade = (inputEl ? inputEl.value : "").trim();
-            if (!nomeUnidade) {
+        async function abrirGestaoCasa(gerarNovo) {
+            const inputEl = document.getElementById("inputCasaGestao");
+            const unidade = (inputEl ? inputEl.value : "").trim();
+            if (!unidade) {
                 alert("Digite o número da casa ou unidade.");
                 return;
             }
 
-            const chaveCasa = normalizarChaveCasa(nomeUnidade);
-            const refToken = database.ref(`tokens_casas/${chaveCasa}`);
+            const chave = chaveCasaOriginal(unidade);
+            const refToken = database.ref(`tokens_casas/${chave}`);
             const snap = await refToken.once("value");
-            let dadosToken = snap.val();
+            let dados = snap.val();
 
-            if (!dadosToken || !dadosToken.token || forcarNovo) {
-                const novoToken = gerarCodigoToken(chaveCasa);
-                dadosToken = {
-                    unidade: nomeUnidade,
-                    chaveCasa,
-                    token: novoToken,
-                    ativo: true,
+            if (!dados || !dados.token || gerarNovo) {
+                dados = {
+                    unidade,
+                    token: gerarTokenCasa(chave),
                     atualizadoEm: Date.now()
                 };
-                await refToken.set(dadosToken);
+                await refToken.set(dados);
             }
 
-            casaSelecionadaAtual = { unidade: nomeUnidade, chaveCasa, ...dadosToken };
-            renderizarPainelCasaSelecionada();
+            casaAtivaPainel = { unidade, chave, token: dados.token };
+            renderizarPainelCasa();
         }
 
-        function renderizarPainelCasaSelecionada() {
-            const box = document.getElementById("painelCasaSelecionada");
-            if (!box || !casaSelecionadaAtual) return;
+        function renderizarPainelCasa() {
+            const box = document.getElementById("painelGestaoCasa");
+            if (!box || !casaAtivaPainel) return;
 
-            const { unidade, chaveCasa, token } = casaSelecionadaAtual;
-            const moradoresDaCasa = todosMoradoresCadastrados.filter((m) => {
-                const mc = m.chaveCasa || normalizarChaveCasa(m.unidade);
-                return mc === chaveCasa;
+            const { unidade, chave, token } = casaAtivaPainel;
+            const cadastradosCasa = todosMoradoresCadastrados.filter((m) => {
+                const mc = m.chaveCasa || chaveCasaOriginal(m.unidade);
+                return mc === chave;
             });
 
             box.style.display = "flex";
             box.innerHTML = `
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                    <div class="item-titulo">${escaparHtml(unidade)} <span style="color:#94a3b8;font-size:0.78rem;">(${chaveCasa})</span></div>
-                    <span class="badge-contagem">${moradoresDaCasa.length} / ${LIMITE_MORADORES_POR_CASA} cadastrados</span>
+                    <div class="item-titulo">${escaparHtml(unidade)}</div>
+                    <span class="badge-contagem">${cadastradosCasa.length} / ${LIMITE_MORADORES_POR_CASA} moradores</span>
                 </div>
-                <div class="token-box">
+                <div class="token-linha">
                     <div>
-                        <div class="item-sub">Token ativo da residência</div>
-                        <div class="token-codigo">${escaparHtml(token)}</div>
+                        <div class="item-sub">Token da residência</div>
+                        <div class="token-valor">${escaparHtml(token)}</div>
                     </div>
-                    <button type="button" class="btn-acao btn-primario" onclick="carregarOuGerarTokenCasa(true)">
-                        Novo Token
-                    </button>
+                    <button type="button" class="btn-acao btn-primario" onclick="abrirGestaoCasa(true)">Gerar novo token</button>
                 </div>
                 <div class="alerta-acoes">
-                    <button type="button" class="btn-acao btn-limpar-casa" onclick="limparBancoResidencia('${escaparHtml(chaveCasa)}', '${escaparHtml(unidade)}')">
-                        Limpar banco desta casa
+                    <button type="button" class="btn-acao btn-limpar" onclick="limparCasaExclusiva('${escaparHtml(chave)}', '${escaparHtml(unidade)}')">
+                        Limpar dados desta casa
                     </button>
                 </div>
             `;
         }
 
-        /* LIMPEZA ESTRITAMENTE EXCLUSIVA DA RESIDÊNCIA SELECIONADA:
-           Remove cadastros/selfies da casa (moradores_cadastrados/<chaveCasa>),
-           registros/miniaturas da casa (ultimas_chamadas_7d/<chaveCasa>) e
-           gera um novo token em tokens_casas/<chaveCasa> para revogar sessões antigas daquela casa.
-           NÃO varre nem apaga registros de outras casas. */
-        async function limparBancoResidencia(chaveCasa, nomeUnidade) {
-            if (!chaveCasa) return;
-            const confirmar = confirm(
-                `Tem certeza que deseja limpar TODOS os dados e imagens exclusivos de "${nomeUnidade}"?\n\nOutras casas e registros gerais não serão apagados.`
-            );
-            if (!confirmar) return;
+        /* Limpa exclusivamente os dados e imagens pertencentes à casa selecionada */
+        async function limparCasaExclusiva(chave, unidade) {
+            if (!chave) return;
+            const ok = confirm(`Deseja limpar apenas os cadastros, selfies e chamadas de "${unidade}"?\nOutras casas e alertas não serão apagados.`);
+            if (!ok) return;
 
-            const novoToken = gerarCodigoToken(chaveCasa);
-            const agora = Date.now();
-
+            const novoToken = gerarTokenCasa(chave);
             await Promise.all([
-                database.ref(`moradores_cadastrados/${chaveCasa}`).remove(),
-                database.ref(`ultimas_chamadas_7d/${chaveCasa}`).remove(),
-                database.ref(`tokens_casas/${chaveCasa}`).set({
-                    unidade: nomeUnidade,
-                    chaveCasa,
+                database.ref(`moradores_cadastrados/${chave}`).remove(),
+                database.ref(`ultimas_chamadas_7d/${chave}`).remove(),
+                database.ref(`tokens_casas/${chave}`).set({
+                    unidade,
                     token: novoToken,
-                    ativo: true,
-                    limpoEm: agora,
-                    atualizadoEm: agora
+                    atualizadoEm: Date.now()
                 })
             ]);
 
-            casaSelecionadaAtual = {
-                unidade: nomeUnidade,
-                chaveCasa,
-                token: novoToken,
-                ativo: true,
-                atualizadoEm: agora
-            };
-            renderizarPainelCasaSelecionada();
-            alert(`Dados e imagens de "${nomeUnidade}" apagados com sucesso. Novo token: ${novoToken}`);
+            if (casaAtivaPainel && casaAtivaPainel.chave === chave) {
+                casaAtivaPainel.token = novoToken;
+                renderizarPainelCasa();
+            }
+            alert(`Dados da casa "${unidade}" limpos. Novo token: ${novoToken}`);
         }
 
         function escutarAlertas() {
@@ -695,7 +675,7 @@
                             <div class="item-info">
                                 <div class="item-titulo">ATIVO • ${escaparHtml(item.unidade || "Unidade")}</div>
                                 <div class="item-sub">${escaparHtml(item.data || "-")} às ${escaparHtml(item.hora || "-")}</div>
-                                <div class="item-sub" style="color:#e2e8f0;margin-top:4px;white-space:normal;">${escaparHtml(item.relato || "")}</div>
+                                <div class="item-sub" style="color:#e2e8f0;margin-top:4px;white:normal;">${escaparHtml(item.relato || "")}</div>
                             </div>
                         </div>
                         <div class="alerta-acoes">
@@ -801,8 +781,8 @@
                 }
                 todosMoradoresCadastrados = lista.sort((a, b) => Number(b.timestamp || 0) - Number(a.timestamp || 0));
                 filtrarMoradoresPesquisa();
-                if (casaSelecionadaAtual) {
-                    renderizarPainelCasaSelecionada();
+                if (casaAtivaPainel) {
+                    renderizarPainelCasa();
                 }
             });
         }
@@ -841,7 +821,7 @@
                         <div class="thumb-evento">${foto}</div>
                         <div class="item-info">
                             <div class="item-titulo">${escaparHtml(m.unidade || "Unidade")}</div>
-                            <div class="item-sub">Contato: ${escaparHtml(m.telefoneContato || m.numeroTelefone || "-")} • Portaria: ${escaparHtml(m.numeroTelefone || "-")} • CPF: ${escaparHtml(m.cpf || "-")}</div>
+                            <div class="item-sub">Tel: ${escaparHtml(m.numeroTelefone || "-")} • CPF: ${escaparHtml(m.cpf || "-")}</div>
                         </div>
                     </div>
                 `;
@@ -855,7 +835,7 @@
             const morador = lista[idx];
             if (!morador) return;
 
-            const chaveCasa = morador.chaveCasa || normalizarChaveCasa(morador.unidade);
+            const chaveCasa = morador.chaveCasa || chaveCasaOriginal(morador.unidade);
 
             database.ref(`ultimas_chamadas_7d/${chaveCasa}`).once("value", (snap) => {
                 const val = snap.val();
@@ -886,7 +866,7 @@
 
                 document.getElementById("modalAcoesMorador").innerHTML = `
                     <button type="button" class="btn-acao btn-editar" onclick="abrirModalEditarMorador(${idx})">Editar</button>
-                    <button type="button" class="btn-acao btn-limpar-casa" onclick="limparBancoResidencia('${escaparHtml(chaveCasa)}', '${escaparHtml(morador.unidade || chaveCasa)}')">Limpar banco desta casa</button>
+                    <button type="button" class="btn-acao btn-limpar" onclick="limparCasaExclusiva('${escaparHtml(chaveCasa)}', '${escaparHtml(morador.unidade || chaveCasa)}')">Limpar esta casa</button>
                 `;
 
                 document.getElementById("modalTituloSublista").style.display = "block";
@@ -920,60 +900,16 @@
             const morador = lista[idx];
             if (!morador) return;
 
-            moradorEmEdicao = morador;
+            moradorEditando = morador;
             document.getElementById("editUnidade").value = morador.unidade || "";
             document.getElementById("editCpf").value = morador.cpf || "";
             document.getElementById("editTelefoneContato").value = morador.telefoneContato || morador.numeroTelefone || "";
-            document.getElementById("editTelefonePortaria").value = morador.numeroTelefone || "";
+            document.getElementById("editTelefone").value = morador.numeroTelefone || "";
             document.getElementById("modalEditarMorador").classList.add("ativo");
         }
 
-        async function salvarEdicaoMorador() {
-            if (!moradorEmEdicao) return;
-
-            const novaUnidade = document.getElementById("editUnidade").value.trim();
-            const novoCpf = document.getElementById("editCpf").value.trim();
-            const novoTelContato = document.getElementById("editTelefoneContato").value.trim();
-            const novoTelPortaria = document.getElementById("editTelefonePortaria").value.trim();
-
-            if (!novaUnidade || !novoCpf || !novoTelPortaria) {
-                alert("Preencha Unidade, CPF e Telefone da Portaria.");
-                return;
-            }
-
-            const chaveAntiga = moradorEmEdicao.chaveCasa || normalizarChaveCasa(moradorEmEdicao.unidade);
-            const chaveNova = normalizarChaveCasa(novaUnidade);
-
-            const dadosAtualizados = {
-                ...moradorEmEdicao,
-                unidade: novaUnidade,
-                cpf: novoCpf,
-                telefoneContato: novoTelContato || novoTelPortaria,
-                numeroTelefone: novoTelPortaria,
-                atualizadoEm: Date.now()
-            };
-            delete dadosAtualizados.id;
-            delete dadosAtualizados.chaveCasa;
-
-            if (chaveAntiga === chaveNova) {
-                await database.ref(`moradores_cadastrados/${chaveAntiga}/${moradorEmEdicao.id}`).update(dadosAtualizados);
-            } else {
-                const snapDestino = await database.ref(`moradores_cadastrados/${chaveNova}`).once("value");
-                if (snapDestino.numChildren() >= LIMITE_MORADORES_POR_CASA) {
-                    alert(`A unidade "${novaUnidade}" já atingiu o limite de ${LIMITE_MORADORES_POR_CASA} moradores.`);
-                    return;
-                }
-                await database.ref(`moradores_cadastrados/${chaveNova}`).push(dadosAtualizados);
-                await database.ref(`moradores_cadastrados/${chaveAntiga}/${moradorEmEdicao.id}`).remove();
-            }
-
-            fecharModalEditarMorador();
-            fecharModalSubmenu();
-            alert("Dados do morador atualizados com sucesso.");
-        }
-
         function fecharModalEditarMorador() {
-            moradorEmEdicao = null;
+            moradorEditando = null;
             document.getElementById("modalEditarMorador").classList.remove("ativo");
         }
 
@@ -981,6 +917,50 @@
             if (evento.target && evento.target.id === "modalEditarMorador") {
                 fecharModalEditarMorador();
             }
+        }
+
+        async function salvarEdicaoMorador() {
+            if (!moradorEditando) return;
+
+            const unidade = document.getElementById("editUnidade").value.trim();
+            const cpf = document.getElementById("editCpf").value.trim();
+            const telefoneContato = document.getElementById("editTelefoneContato").value.trim();
+            const numeroTelefone = document.getElementById("editTelefone").value.trim();
+
+            if (!unidade || !cpf || !numeroTelefone) {
+                alert("Preencha Unidade, CPF e Número de Telefone.");
+                return;
+            }
+
+            const chaveAntiga = moradorEditando.chaveCasa || chaveCasaOriginal(moradorEditando.unidade);
+            const chaveNova = chaveCasaOriginal(unidade);
+
+            const payload = {
+                ...moradorEditando,
+                unidade,
+                cpf,
+                telefoneContato: telefoneContato || numeroTelefone,
+                numeroTelefone,
+                atualizadoEm: Date.now()
+            };
+            delete payload.id;
+            delete payload.chaveCasa;
+
+            if (chaveAntiga === chaveNova) {
+                await database.ref(`moradores_cadastrados/${chaveAntiga}/${moradorEditando.id}`).update(payload);
+            } else {
+                const snapDestino = await database.ref(`moradores_cadastrados/${chaveNova}`).once("value");
+                if (snapDestino.numChildren() >= LIMITE_MORADORES_POR_CASA) {
+                    alert(`A unidade "${unidade}" já possui o limite de ${LIMITE_MORADORES_POR_CASA} moradores.`);
+                    return;
+                }
+                await database.ref(`moradores_cadastrados/${chaveNova}`).push(payload);
+                await database.ref(`moradores_cadastrados/${chaveAntiga}/${moradorEditando.id}`).remove();
+            }
+
+            fecharModalEditarMorador();
+            fecharModalSubmenu();
+            alert("Dados do morador atualizados.");
         }
 
         function trocarImagemModalSubmenu(eIdx) {
