@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vila Trampolim — Demonstração Interativa</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --primary: #ff5722;
+      --primary-dark: #e64a19;
+      --secondary: #0f172a;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --success: #16a34a;
+      --warning-bg: #fef3c7;
+      --warning-text: #92400e;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 60px; }
+
+    header {
+      background: var(--secondary); color: #fff; padding: 14px 16px;
+      text-align: center; position: sticky; top: 0; z-index: 20;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    }
+    header h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.4px; }
+    header span { font-size: 0.78rem; color: #94a3b8; }
+
+    .demo-banner {
+      background: #fff7ed; border-bottom: 1px solid #fed7aa; color: #9a3412;
+      font-size: 0.75rem; text-align: center; padding: 6px 10px; font-weight: 600;
+    }
+
+    .container { max-width: 540px; margin: 14px auto; padding: 0 14px; }
+
+    .card {
+      background: var(--card); border-radius: 16px; padding: 18px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06); margin-bottom: 14px;
+    }
+
+    .step-badge {
+      display: inline-block; background: #ffedd5; color: var(--primary-dark);
+      font-weight: 700; font-size: 0.72rem; padding: 4px 10px; border-radius: 20px; margin-bottom: 8px;
+    }
+
+    h2 { margin: 0 0 12px 0; font-size: 1.15rem; }
+    label { display: block; font-size: 0.84rem; font-weight: 600; margin: 11px 0 5px; color: var(--secondary); }
+
+    input, select {
+      width: 100%; padding: 11px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.98rem; background: #fff;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); }
+
+    .chip-group { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 5px; }
+    .chip {
+      padding: 7px 11px; border: 1px solid var(--border); border-radius: 20px;
+      font-size: 0.82rem; cursor: pointer; background: #fff; user-select: none; transition: 0.15s;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 600; }
+
+    .photo-box {
+      border: 2px dashed var(--border); border-radius: 12px; padding: 12px;
+      text-align: center; margin-top: 6px; background: #f8fafc;
+    }
+    .avatar-preview {
+      width: 96px; height: 96px; object-fit: cover; border-radius: 50%;
+      border: 3px solid var(--primary); margin: 0 auto 10px; display: block; background: #e2e8f0;
+    }
+
+    .privacy-notice {
+      background: var(--warning-bg); color: var(--warning-text);
+      font-size: 0.76rem; padding: 9px 10px; border-radius: 8px; margin-top: 8px; line-height: 1.35; text-align: left;
+    }
+
+    .checkbox-row {
+      display: flex; align-items: flex-start; gap: 9px; margin-top: 11px;
+      font-size: 0.82rem; line-height: 1.35;
+    }
+    .checkbox-row input { width: 19px; height: 19px; margin-top: 2px; flex-shrink: 0; }
+
+    .btn {
+      width: 100%; padding: 13px; border: none; border-radius: 12px;
+      font-size: 0.98rem; font-weight: 700; cursor: pointer; margin-top: 14px; transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: #fff; color: var(--primary); border: 2px solid var(--primary); }
+    .btn-cam { background: var(--secondary); color: #fff; padding: 9px 12px; font-size: 0.86rem; margin-top: 4px; }
+    .btn-sim { background: #e2e8f0; color: var(--secondary); padding: 8px 10px; font-size: 0.8rem; margin-top: 6px; }
+
+    .screen { display: none; animation: fadeIn 0.22s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Etiqueta / Pulseira Simulada */
+    .wristband-preview {
+      border: 2px dashed var(--secondary); border-radius: 12px; padding: 14px;
+      background: #fffbeb; margin: 14px 0; text-align: left;
+    }
+    .wristband-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .qr-box {
+      background: #fff; padding: 6px; border-radius: 8px; border: 1px solid #cbd5e1;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .status-pill {
+      display: inline-block; padding: 5px 10px; border-radius: 20px;
+      font-size: 0.78rem; font-weight: 700; margin-top: 8px;
+    }
+    .status-printing { background: #fef3c7; color: #92400e; }
+    .status-done { background: #dcfce7; color: #166534; }
+
+    /* Home Screen */
+    .home-grid {
+      display: grid; grid-template-columns: 1fr 122px; gap: 12px; align-items: stretch;
+    }
+    @media (max-width: 420px) {
+      .home-grid { grid-template-columns: 1fr 108px; }
+    }
+    .stream-box {
+      background: #090d16; border-radius: 12px; min-height: 195px; position: relative;
+      overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #fff; padding: 10px;
+    }
+    .live-badge {
+      position: absolute; top: 8px; left: 8px; background: #dc2626; color: #fff;
+      font-size: 0.68rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+    }
+    .cam-scan-line {
+      width: 100%; height: 2px; background: rgba(255, 87, 34, 0.45);
+      position: absolute; top: 50%; animation: pulseCam 2.4s infinite ease-in-out;
+    }
+    @keyframes pulseCam {
+      0%, 100% { transform: translateY(-45px); opacity: 0.3; }
+      50% { transform: translateY(45px); opacity: 0.9; }
+    }
+
+    .kid-mini-card {
+      background: #f8fafc; border-radius: 12px; padding: 10px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+    }
+    .kid-mini-card img {
+      width: 72px; height: 72px; border-radius: 50%; object-fit: cover;
+      border: 2px solid var(--success); margin-bottom: 6px; background: #e2e8f0;
+    }
+    .kid-mini-card strong { font-size: 0.85rem; display: block; }
+    .kid-mini-card span { font-size: 0.72rem; color: var(--muted); }
+
+    .child-tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; }
+    .child-tab {
+      padding: 6px 12px; border-radius: 16px; background: #e2e8f0;
+      font-size: 0.8rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .child-tab.active { background: var(--secondary); color: #fff; }
+
+    .timer-box {
+      background: #f1f5f9; border-radius: 10px; padding: 10px 12px; margin-top: 12px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem;
+    }
+    .timer-value { font-weight: 800; color: var(--primary-dark); font-size: 1rem; }
+
+    .footer-reset {
+      text-align: center; margin-top: 20px;
+    }
+    .footer-reset button {
+      background: transparent; border: none; color: var(--muted);
+      text-decoration: underline; font-size: 0.8rem; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="demo-banner">
+  SIMULAÇÃO INTERATIVA • VILA TRAMPOLIM (Prévia para Apresentação)
+</div>
+
+<header>
+  <h1>VILA TRAMPOLIM</h1>
+  <span>Check-in Digital, Pulseira QR & Acompanhamento</span>
+</header>
+
+<div class="container">
+
+  <!-- TELA 1: RESPONSÁVEL -->
+  <section id="screen-parent" class="screen active">
+    <div class="card">
+      <span class="step-badge">PASSO 1 DE 2 • RESPONSÁVEL</span>
+      <h2>Seus Dados de Contato</h2>
+
+      <label for="p-whatsapp">WhatsApp (para alertas e acompanhamento)</label>
+      <input type="tel" id="p-whatsapp" value="(84) 99812-3456" />
+
+      <label for="p-name">Nome Completo do Responsável</label>
+      <input type="text" id="p-name" value="Rafael Mendes" />
+
+      <label for="p-cpf">CPF</label>
+      <input type="tel" id="p-cpf" value="045.123.789-00" />
+
+      <label for="p-emergency">Contato de Emergência (Nome e Telefone)</label>
+      <input type="text" id="p-emergency" value="Camila (Mãe) - (84) 99111-2233" />
+
+      <label>Selfie do Responsável (Conferência na Saída)</label>
+      <div class="photo-box">
+        <img id="preview-parent-photo" class="avatar-preview" src="" alt="Selfie Responsável" />
+        <input type="file" id="input-parent-photo" accept="image/*" capture="user" hidden />
+        <button type="button" class="btn btn-cam" onclick="document.getElementById('input-parent-photo').click()">
+          📷 Tirar Foto Real com Celular
+        </button>
+        <button type="button" class="btn btn-sim" onclick="useMockPhoto('parent')">
+          ⚡ Simular Selfie Capturada
+        </button>
+        <div class="privacy-notice">
+          🔒 <strong>Uso exclusivo interno:</strong> A foto confirma quem cadastrou e quem pode retirar a criança. <strong>Não vai para redes sociais nem fica pública.</strong>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" onclick="simulateParentSave()">
+        Salvar e Ir para Dados da Criança →
+      </button>
+    </div>
+  </section>
+
+  <!-- TELA 2: DADOS DA CRIANÇA -->
+  <section id="screen-child" class="screen">
+    <div class="card">
+      <span class="step-badge">PASSO 2 DE 2 • CRIANÇA</span>
+      <h2 id="child-form-title">Dados da Criança</h2>
+
+      <label for="c-name">Nome da Criança</label>
+      <input type="text" id="c-name" value="Lucas Mendes" />
+
+      <label for="c-age">Idade / Data de Nascimento</label>
+      <input type="text" id="c-age" value="6 anos" />
+
+      <label>Condição de Saúde / Atenção Especial</label>
+      <div class="chip-group" id="health-chips">
+        <div class="chip active" data-val="Nenhuma">Nenhuma</div>
+        <div class="chip" data-val="TEA (Autismo)">TEA (Autismo)</div>
+        <div class="chip" data-val="TDAH">TDAH</div>
+        <div class="chip" data-val="Asma/Respiratório">Asma</div>
+        <div class="chip" data-val="Alergia Severa">Alergia Severa</div>
+      </div>
+
+      <label>Restrição Alimentar</label>
+      <div class="chip-group" id="food-chips">
+        <div class="chip active" data-val="Nenhuma">Nenhuma</div>
+        <div class="chip" data-val="APLV / Lactose">APLV / Lactose</div>
+        <div class="chip" data-val="Glúten">Glúten</div>
+        <div class="chip" data-val="Amendoim">Amendoim</div>
+        <div class="chip" data-val="Corantes">Corantes</div>
+      </div>
+
+      <label for="c-pickup">Outra pessoa autorizada a retirar?</label>
+      <input type="text" id="c-pickup" placeholder="Ex: Avó Helena (ou deixe vazio)" />
+
+      <label for="c-package">Pacote de Permanência</label>
+      <select id="c-package">
+        <option value="30 minutos">30 minutos</option>
+        <option value="1 hora" selected>1 hora</option>
+        <option value="2 horas">2 horas</option>
+        <option value="Tempo Livre">Tempo Livre</option>
+      </select>
+
+      <label>Foto de Entrada da Criança</label>
+      <div class="photo-box">
+        <img id="preview-child-photo" class="avatar-preview" src="" alt="Foto Criança" />
+        <input type="file" id="input-child-photo" accept="image/*" capture="user" hidden />
+        <button type="button" class="btn btn-cam" onclick="document.getElementById('input-child-photo').click()">
+          📷 Tirar Foto da Criança
+        </button>
+        <button type="button" class="btn btn-sim" onclick="useMockPhoto('child')">
+          ⚡ Simular Foto da Criança
+        </button>
+        <div class="privacy-notice">
+          🔒 <strong>Privacidade Garantida:</strong> Imagem inserida apenas no sistema para vincular à pulseira e conferir na saída. <strong>Jamais será exposta ao público ou redes sociais.</strong>
+        </div>
+      </div>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="chk-rules" checked />
+        <label for="chk-rules" style="margin:0; font-weight:400;">
+          Aceito o <strong>Termo de Segurança e Regras</strong> do Vila Trampolim (meias antiderrapantes e condições de uso).
+        </label>
+      </div>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="chk-lgpd" checked />
+        <label for="chk-lgpd" style="margin:0; font-weight:400;">
+          Concordo com o uso interno dos dados e fotos (LGPD) exclusivamente para controle de entrada, segurança e pulseira.
+        </label>
+      </div>
+
+      <button type="button" class="btn btn-primary" onclick="simulateChildComplete()">
+        Concluir Cadastro e Gerar Pulseira ✓
+      </button>
+    </div>
+  </section>
+
+  <!-- TELA 3: CONFIRMAÇÃO, IMPRESSÃO DO ADESIVO E LOOP -->
+  <section id="screen-loop" class="screen">
+    <div class="card" style="text-align:center;">
+      <span class="step-badge">CADASTRO REGISTRADO (SIMULAÇÃO)</span>
+      <h2 id="loop-kid-title">Lucas Mendes • 6 anos</h2>
+      <p id="loop-kid-meta" style="color:var(--muted); font-size:0.86rem; margin:0;"></p>
+
+      <div id="print-status-pill" class="status-pill status-printing">
+        🖨️ Enviando dados ao banco e para impressora...
+      </div>
+
+      <!-- Prévia do Adesivo da Pulseira -->
+      <div class="wristband-preview">
+        <div style="font-size:0.7rem; font-weight:800; color:var(--muted); margin-bottom:6px;">
+          PRÉVIA DO ADESIVO NA PULSEIRA
+        </div>
+        <div class="wristband-top">
+          <div>
+            <strong id="tag-kid-name" style="font-size:1rem; display:block;">Lucas Mendes</strong>
+            <span id="tag-kid-info" style="font-size:0.78rem; color:var(--secondary); display:block;">6 anos • 1 hora</span>
+            <span id="tag-kid-alert" style="font-size:0.75rem; font-weight:700; color:#b91c1c; display:block; margin-top:3px;"></span>
+          </div>
+          <div class="qr-box" id="qr-container"></div>
+        </div>
+        <div style="font-size:0.68rem; color:var(--muted); margin-top:8px;">
+          QR Code aponta diretamente para a ficha completa no sistema.
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-outline" onclick="addAnotherChild()">
+        + Cadastrar Mais Uma Criança
+      </button>
+
+      <button type="button" class="btn btn-primary" onclick="openHomeScreen()">
+        Ir para a Tela de Acompanhamento →
+      </button>
+    </div>
+  </section>
+
+  <!-- TELA 4: HOME DO RESPONSÁVEL (STREAMING + MINIATURA) -->
+  <section id="screen-home" class="screen">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 style="margin:0;">Acompanhamento • Vila Trampolim</h2>
+        <span style="font-size:0.76rem; color:var(--success); font-weight:700;">● AO VIVO</span>
+      </div>
+
+      <div id="home-child-tabs" class="child-tabs"></div>
+
+      <div class="home-grid">
+        <!-- Streaming Simulado -->
+        <div class="stream-box">
+          <span class="live-badge">● CAM 01</span>
+          <div class="cam-scan-line"></div>
+          <div style="font-size:1.7rem;">📹</div>
+          <div style="font-size:0.78rem; font-weight:600; margin-top:4px;">Área dos Trampolins</div>
+          <div style="font-size:0.68rem; color:#94a3b8; text-align:center; margin-top:2px;">
+            Streaming em tempo real
+          </div>
+        </div>
+
+        <!-- Miniatura da Criança -->
+        <div class="kid-mini-card">
+          <img id="home-kid-photo" src="" alt="Foto Criança" />
+          <strong id="home-kid-name">Lucas</strong>
+          <span id="home-kid-time">Entrada: --:--</span>
+          <span id="home-kid-alert-mini" style="margin-top:4px; font-size:0.68rem; font-weight:700; color:#b91c1c;"></span>
+        </div>
+      </div>
+
+      <div class="timer-box">
+        <div>
+          <div style="font-size:0.75rem; color:var(--muted);">Tempo restante estimado</div>
+          <div id="home-kid-pkg" style="font-size:0.78rem; font-weight:600;">Pacote: 1 hora</div>
+        </div>
+        <div class="timer-value" id="home-countdown">59:59</div>
+      </div>
+
+      <div style="margin-top:12px; padding-top:10px; border-top:1px solid #e2e8f0; font-size:0.8rem; color:var(--muted); display:flex; justify-content:space-between;">
+        <span>Resp.: <strong id="home-parent-name" style="color:var(--text);"></strong></span>
+        <span id="home-parent-wa"></span>
+      </div>
+
+      <button type="button" class="btn btn-outline" style="margin-top:12px;" onclick="addAnotherChild()">
+        + Adicionar Outra Criança nesta Sessão
+      </button>
+    </div>
+  </section>
+
+  <div class="footer-reset">
+    <button type="button" onclick="resetDemo()">Reiniciar simulação do início</button>
+  </div>
+
+</div>
+
+<script>
+  // Imagens SVG leves embutidas para simulação instantânea sem depender de internet para fotos
+  function makeAvatarSVG(label, bgColor) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+      <rect width="160" height="160" rx="80" fill="${bgColor}"/>
+      <circle cx="80" cy="62" r="28" fill="#ffffff" fill-opacity="0.9"/>
+      <path d="M32 138c6-24 26-38 48-38s42 14 48 38" fill="#ffffff" fill-opacity="0.9"/>
+      <text x="80" y="152" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#ffffff" text-anchor="middle">${label}</text>
+    </svg>`;
+    return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+  }
+
+  const demoState = {
+    sessionId: "VT-" + Math.floor(10000 + Math.random() * 90000),
+    parent: {
+      whatsapp: "(84) 99812-3456",
+      name: "Rafael Mendes",
+      cpf: "045.123.789-00",
+      emergency: "Camila (Mãe) - (84) 99111-2233",
+      photo: makeAvatarSVG("RESPONSÁVEL", "#1e293b")
+    },
+    children: [],
+    currentChildPhoto: makeAvatarSVG("CRIANÇA", "#ff5722"),
+    activeChildIndex: 0,
+    countdownSeconds: 3600,
+    timerInterval: null
+  };
+
+  // Inicializa prévias visuais
+  document.getElementById("preview-parent-photo").src = demoState.parent.photo;
+  document.getElementById("preview-child-photo").src = demoState.currentChildPhoto;
+
+  // Chips de seleção
+  function setupChips(containerId) {
+    const box = document.getElementById(containerId);
+    box.querySelectorAll(".chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        if (chip.dataset.val === "Nenhuma") {
+          box.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+          chip.classList.add("active");
+        } else {
+          box.querySelector('[data-val="Nenhuma"]')?.classList.remove("active");
+          chip.classList.toggle("active");
+          if (!box.querySelector(".chip.active")) {
+            box.querySelector('[data-val="Nenhuma"]')?.classList.add("active");
+          }
+        }
+      });
+    });
+  }
+  setupChips("health-chips");
+  setupChips("food-chips");
+
+  function getSelectedChips(containerId) {
+    return Array.from(document.querySelectorAll(`#${containerId} .chip.active`)).map(c => c.dataset.val);
+  }
+
+  // Upload real ou simulação de foto
+  function compressFile(file, callback) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const w = 260;
+        canvas.width = w;
+        canvas.height = img.height * (w / img.width);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        callback(canvas.toDataURL("image/jpeg", 0.7));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  document.getElementById("input-parent-photo").addEventListener("change", e => {
+    if (e.target.files[0]) {
+      compressFile(e.target.files[0], url => {
+        demoState.parent.photo = url;
+        document.getElementById("preview-parent-photo").src = url;
+      });
+    }
+  });
+
+  document.getElementById("input-child-photo").addEventListener("change", e => {
+    if (e.target.files[0]) {
+      compressFile(e.target.files[0], url => {
+        demoState.currentChildPhoto = url;
+        document.getElementById("preview-child-photo").src = url;
+      });
+    }
+  });
+
+  function useMockPhoto(target) {
+    if (target === "parent") {
+      demoState.parent.photo = makeAvatarSVG("PAI / MÃE", "#0f172a");
+      document.getElementById("preview-parent-photo").src = demoState.parent.photo;
+    } else {
+      const idx = demoState.children.length + 1;
+      const colors = ["#ff5722", "#0284c7", "#16a34a", "#9333ea"];
+      demoState.currentChildPhoto = makeAvatarSVG(`CRIANÇA ${idx}`, colors[idx % colors.length]);
+      document.getElementById("preview-child-photo").src = demoState.currentChildPhoto;
+    }
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    window.scrollTo(0, 0);
+  }
+
+  function simulateParentSave() {
+    demoState.parent.whatsapp = document.getElementById("p-whatsapp").value.trim() || "(84) 99999-9999";
+    demoState.parent.name = document.getElementById("p-name").value.trim() || "Responsável";
+    demoState.parent.cpf = document.getElementById("p-cpf").value.trim() || "000.000.000-00";
+    demoState.parent.emergency = document.getElementById("p-emergency").value.trim() || "Não informado";
+    showScreen("screen-child");
+  }
+
+  function simulateChildComplete() {
+    const name = document.getElementById("c-name").value.trim() || `Criança ${demoState.children.length + 1}`;
+    const age = document.getElementById("c-age").value.trim() || "5 anos";
+    const pickup = document.getElementById("c-pickup").value.trim() || "Apenas responsável";
+    const pkg = document.getElementById("c-package").value;
+    const health = getSelectedChips("health-chips");
+    const food = getSelectedChips("food-chips");
+
+    const now = new Date();
+    const hora = now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    const childId = "KID_" + (demoState.children.length + 1) + "_" + Math.floor(100 + Math.random() * 900);
+
+    const alerts = [];
+    health.forEach(h => { if (h !== "Nenhuma") alerts.push(h); });
+    food.forEach(f => { if (f !== "Nenhuma") alerts.push("Restrição: " + f); });
+
+    const child = {
+      id: childId,
+      name,
+      age,
+      pickup,
+      pkg,
+      alertsText: alerts.length ? alerts.join(" • ") : "Sem restrições registradas",
+      photo: demoState.currentChildPhoto,
+      entryTime: hora
+    };
+
+    demoState.children.push(child);
+
+    // Preenche tela de confirmação e pulseira
+    document.getElementById("loop-kid-title").innerText = `${child.name} • ${child.age}`;
+    document.getElementById("loop-kid-meta").innerText = `Pacote: ${child.pkg} • Entrada: ${child.entryTime}`;
+    document.getElementById("tag-kid-name").innerText = child.name;
+    document.getElementById("tag-kid-info").innerText = `${child.age} • ${child.pkg} • ${demoState.sessionId}`;
+    document.getElementById("tag-kid-alert").innerText = child.alertsText;
+
+    // Gera QR Code real apontando para o identificador do cadastro
+    const qrBox = document.getElementById("qr-container");
+    qrBox.innerHTML = "";
+    const fichaLink = `${window.location.origin}${window.location.pathname}?sessao=${demoState.sessionId}&ficha=${child.id}`;
+    new QRCode(qrBox, {
+      text: fichaLink,
+      width: 74,
+      height: 74
+    });
+
+    // Simula envio para fila de impressão
+    const pill = document.getElementById("print-status-pill");
+    pill.className = "status-pill status-printing";
+    pill.innerText = "🖨️ Enviando dados e imprimindo adesivo...";
+
+    setTimeout(() => {
+      pill.className = "status-pill status-done";
+      pill.innerText = "✓ Cadastro salvo e adesivo impresso com sucesso!";
+    }, 900);
+
+    showScreen("screen-loop");
+  }
+
+  function addAnotherChild() {
+    const nextNum = demoState.children.length + 1;
+    document.getElementById("c-name").value = `Criança ${nextNum}`;
+    document.getElementById("c-age").value = "4 anos";
+    document.getElementById("c-pickup").value = "";
+    useMockPhoto("child");
+    document.getElementById("child-form-title").innerText = `Dados da ${nextNum}ª Criança`;
+    showScreen("screen-child");
+  }
+
+  function openHomeScreen() {
+    document.getElementById("home-parent-name").innerText = demoState.parent.name;
+    document.getElementById("home-parent-wa").innerText = demoState.parent.whatsapp;
+
+    const tabs = document.getElementById("home-child-tabs");
+    tabs.innerHTML = "";
+
+    demoState.children.forEach((child, idx) => {
+      const btn = document.createElement("div");
+      btn.className = "child-tab" + (idx === demoState.activeChildIndex ? " active" : "");
+      btn.innerText = child.name;
+      btn.onclick = () => selectHomeChild(idx);
+      tabs.appendChild(btn);
+    });
+
+    selectHomeChild(demoState.activeChildIndex);
+    startCountdown();
+    showScreen("screen-home");
+  }
+
+  function selectHomeChild(idx) {
+    demoState.activeChildIndex = idx;
+    const child = demoState.children[idx];
+    if (!child) return;
+
+    document.querySelectorAll(".child-tab").forEach((el, i) => {
+      el.classList.toggle("active", i === idx);
+    });
+
+    document.getElementById("home-kid-photo").src = child.photo;
+    document.getElementById("home-kid-name").innerText = child.name.split(" ")[0];
+    document.getElementById("home-kid-time").innerText = `Entrada: ${child.entryTime}`;
+    document.getElementById("home-kid-alert-mini").innerText =
+      child.alertsText !== "Sem restrições registradas" ? "⚠ " + child.alertsText : "";
+    document.getElementById("home-kid-pkg").innerText = `Pacote: ${child.pkg}`;
+  }
+
+  function startCountdown() {
+    if (demoState.timerInterval) clearInterval(demoState.timerInterval);
+    demoState.timerInterval = setInterval(() => {
+      if (demoState.countdownSeconds > 0) demoState.countdownSeconds--;
+      const mins = String(Math.floor(demoState.countdownSeconds / 60)).padStart(2, "0");
+      const secs = String(demoState.countdownSeconds % 60).padStart(2, "0");
+      const el = document.getElementById("home-countdown");
+      if (el) el.innerText = `${mins}:${secs}`;
+    }, 1000);
+  }
+
+  function resetDemo() {
+    demoState.children = [];
+    demoState.activeChildIndex = 0;
+    demoState.countdownSeconds = 3600;
+    demoState.sessionId = "VT-" + Math.floor(10000 + Math.random() * 90000);
+    document.getElementById("child-form-title").innerText = "Dados da Criança";
+    showScreen("screen-parent");
+  }
+</script>
+</body>
+</html>
