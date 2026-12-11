@@ -25,7 +25,6 @@
             padding: 18px;
         }
 
-        /* Banner fixo na frente de tudo na tela */
         #bannerSobrepostoTela {
             display: none;
             position: fixed;
@@ -157,7 +156,6 @@
             outline: none;
         }
 
-        /* Guia facial da etapa de selfie do cadastro */
         .selfie-stage-wrap {
             display: flex;
             flex-direction: column;
@@ -304,7 +302,6 @@
             gap: 12px;
         }
 
-        /* Tela interna de alertas recentes */
         #telaAlertasRecentes {
             display: none;
             width: 100%;
@@ -940,18 +937,12 @@
         </div>
     </div>
 
-    <!-- ETAPA 1 DO CADASTRO: TOKEN + BOTÃO INICIAR CADASTRO RÁPIDO -->
+    <!-- ETAPA 1 DO CADASTRO: BOTÃO INICIAR CADASTRO RÁPIDO -->
     <div id="telaInicioCadastro" class="card" style="display: none;">
         <h2>Portaria-cam</h2>
         <p class="subtitulo-etapa">
-            Informe a unidade e o token liberado pela administração para iniciar sua identificação facial.
+            Para cadastrar sua unidade, primeiro faremos sua identificação facial com segurança.
         </p>
-        <label for="inputTokenUnidade">Número da Unidade / Casa:</label>
-        <input type="text" id="inputTokenUnidade" placeholder="Ex: Unidade 100">
-
-        <label for="inputTokenAcesso">Token da Residência:</label>
-        <input type="text" id="inputTokenAcesso" placeholder="Ex: UNIDA-A1B2C">
-
         <button type="button" id="btnIniciarCadastroRapido" class="btn-principal" onclick="avancarParaSelfieCadastro()">
             Iniciar cadastro rápido
         </button>
@@ -1010,7 +1001,7 @@
         <label for="inputTelefoneContato">Número de Contato (Morador):</label>
         <input type="tel" id="inputTelefoneContato" placeholder="Ex: 084999999999">
 
-        <label for="inputTelefone">Número de Telefone Alvo (Portaria):</label>
+        <label for="inputTelefone">Número de Telefone (Portaria):</label>
         <input type="tel" id="inputTelefone" placeholder="Ex: 084988040811">
 
         <button type="button" id="btnSalvarCadastroFinal" class="btn-principal" onclick="salvarCadastro()">Finalizar cadastro</button>
@@ -1065,7 +1056,6 @@
         <button type="button" class="btn-redefinir" onclick="redefinirConfiguracao()">⚙️ Redefinir Configurações</button>
     </div>
 
-    <!-- Tela interna de alertas recentes -->
     <div id="telaAlertasRecentes">
         <div class="alertas-topo-card">
             <div>
@@ -1190,7 +1180,6 @@
         let capturaChamadaAtiva = null;
         let detectorRostoNativo = null;
 
-        // Estado da selfie no cadastro
         let streamSelfieCadastro = null;
         let loopSelfieCadastroInterval = null;
         let usarLenteFrontalCadastro = true;
@@ -1198,15 +1187,14 @@
         let faceDetectorCadastro = null;
         let faceDetectorCadastroPronto = false;
         let modoDetectorAtual = "selfie";
-        let tokenValidadoAtual = "";
 
         let somPortariaAtivo = localStorage.getItem("portariacam_som_ativo") !== "false";
 
         const FRASE_NOTIFICACAO_PORTARIA = "clique na notificação e veja a portaria";
         const DURACAO_BANNER_SEGUNDOS = 25;
 
-        function normalizarChaveCasa(unidade) {
-            return String(unidade || "").trim().toLowerCase().replace(/[.#$[\]/\s]+/g, "_");
+        function chaveCasaOriginal(unidade) {
+            return String(unidade || "").trim().replace(/[.#$[\]]/g, "_");
         }
 
         window.addEventListener("DOMContentLoaded", async () => {
@@ -1220,7 +1208,7 @@
                 }
                 configurarEventosAudio();
                 atualizarBotaoAltoFalante();
-                await verificarEstadoInicial();
+                verificarEstadoInicial();
                 iniciarEscutaAlertaAprovado();
                 iniciarEscutaAlertasPublicadosInternos();
                 prepararNotificacoesMaximas();
@@ -1278,87 +1266,7 @@
             }
         }
 
-        async function validarTokenResidencia(unidade, tokenInformado) {
-            const unLimpa = String(unidade || "").trim();
-            const tokLimpo = String(tokenInformado || "").trim().toUpperCase();
-            if (!unLimpa || !tokLimpo) {
-                return { ok: false, motivo: "Preencha a unidade/casa e o token da residência." };
-            }
-
-            const chaveCasa = normalizarChaveCasa(unLimpa);
-            const snap = await database.ref(`tokens_casas/${chaveCasa}`).once("value");
-            const dados = snap.val();
-
-            if (!dados || dados.ativo === false || !dados.token) {
-                return { ok: false, motivo: "Token não encontrado ou inativo para esta unidade." };
-            }
-
-            if (String(dados.token).trim().toUpperCase() !== tokLimpo) {
-                return { ok: false, motivo: "Token inválido para esta unidade." };
-            }
-
-            return { ok: true, chaveCasa, token: tokLimpo };
-        }
-
-        function iniciarMonitoramentoTokenAtivo(unidade, tokenEsperado) {
-            const chaveCasa = normalizarChaveCasa(unidade);
-            if (!chaveCasa || !tokenEsperado) return;
-
-            database.ref(`tokens_casas/${chaveCasa}`).off();
-            database.ref(`tokens_casas/${chaveCasa}`).on("value", (snap) => {
-                const dados = snap.val();
-                const atual = dados && dados.ativo !== false ? String(dados.token || "").trim().toUpperCase() : "";
-                if (atual !== String(tokenEsperado).trim().toUpperCase()) {
-                    revogarSessaoPorTrocaDeToken();
-                }
-            });
-        }
-
-        async function revogarSessaoPorTrocaDeToken() {
-            if (chamadaDelayTimeout) {
-                clearTimeout(chamadaDelayTimeout);
-                chamadaDelayTimeout = null;
-            }
-            chamadaAtivaEmCurso = false;
-            if (timerInterval) {
-                clearInterval(timerInterval);
-                timerInterval = null;
-            }
-            pararToqueUnicoPortariacam();
-            encerrarStreamSelfieCadastro();
-            await limparBannerMaximo();
-
-            localStorage.removeItem("unidadeAlvo");
-            localStorage.removeItem("cpfMorador");
-            localStorage.removeItem("telefoneContatoMorador");
-            localStorage.removeItem("telefonePortariaAlvo");
-            localStorage.removeItem("tokenResidenciaAtivo");
-            tokenValidadoAtual = "";
-
-            alert("O token desta residência foi atualizado pela administração. Faça o cadastro novamente com o novo token.");
-            exibirEtapaCadastro("telaInicioCadastro");
-        }
-
         async function avancarParaSelfieCadastro() {
-            const inputUn = document.getElementById("inputTokenUnidade");
-            const inputTok = document.getElementById("inputTokenAcesso");
-
-            const unDigitada = inputUn ? inputUn.value.trim() : (localStorage.getItem("unidadeAlvo") || "");
-            const tokDigitado = inputTok ? inputTok.value.trim() : (tokenValidadoAtual || "");
-
-            if (inputUn && inputTok && (inputUn.value.trim() || inputTok.value.trim())) {
-                const validacao = await validarTokenResidencia(unDigitada, tokDigitado);
-                if (!validacao.ok) {
-                    alert(validacao.motivo);
-                    return;
-                }
-                tokenValidadoAtual = validacao.token;
-                const campoUnCadastro = document.getElementById("inputUnidade");
-                if (campoUnCadastro && !campoUnCadastro.value.trim()) {
-                    campoUnCadastro.value = unDigitada;
-                }
-            }
-
             selfieCadastroDataUrl = "";
             exibirEtapaCadastro("telaSelfieCadastro");
             await iniciarCameraSelfieCadastro();
@@ -1442,7 +1350,6 @@
             }, 200);
         }
 
-        /* Trava-guia facial idêntica à referência: centralização + simetria frontal */
         function processarResultadosFaciaisCadastro(results) {
             const statusTxt = document.getElementById("statusGuiaSelfie");
             const btnSelfie = document.getElementById("btnBaterSelfieCadastro");
@@ -1548,7 +1455,7 @@
         function retornarParaCameraAoVivo() {
             limparTelaEncerrada();
             fecharBannerSobreposto();
-            const tel = localStorage.getItem("telefonePortariaAlvo") || "Chamada";
+            const tel = localStorage.getItem("telefoneAlvo") || "Chamada";
             abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
             if (chamadaAtivaEmCurso) {
                 registrarVisitaHistorico(tel, true);
@@ -1704,7 +1611,7 @@
             if (destinoBannerAtual === "alertas") {
                 abrirPaginaAlertas();
             } else {
-                const tel = localStorage.getItem("telefonePortariaAlvo") || "Chamada";
+                const tel = localStorage.getItem("telefoneAlvo") || "Chamada";
                 abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
                 registrarVisitaHistorico(tel, true);
             }
@@ -2260,7 +2167,7 @@
             try {
                 const unidade = localStorage.getItem("unidadeAlvo") || "Desconhecida";
                 const cpf = localStorage.getItem("cpfMorador") || "";
-                const telefone = localStorage.getItem("telefonePortariaAlvo") || "";
+                const telefone = localStorage.getItem("telefoneAlvo") || "";
                 const agora = new Date();
                 const imagemBruta = await buscarMiniaturaNoStream();
                 const imagemCompacta = await compactarImagemAlerta(imagemBruta);
@@ -2322,7 +2229,7 @@
                     if (typeof localNotif.addListener === "function") {
                         localNotif.addListener("localNotificationActionPerformed", () => {
                             fecharBannerSobreposto();
-                            const tel = localStorage.getItem("telefonePortariaAlvo") || "Chamada";
+                            const tel = localStorage.getItem("telefoneAlvo") || "Chamada";
                             abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
                             registrarVisitaHistorico(tel, true);
                         });
@@ -2340,7 +2247,7 @@
 
         function mostrarTelaPortaria() {
             const unidadeSalva = localStorage.getItem("unidadeAlvo");
-            const telSalvo = localStorage.getItem("telefonePortariaAlvo");
+            const telSalvo = localStorage.getItem("telefoneAlvo");
             if (!unidadeSalva || !telSalvo) return;
 
             encerrarStreamSelfieCadastro();
@@ -2439,19 +2346,11 @@
             } catch (e) {}
         }
 
-        async function verificarEstadoInicial() {
+        function verificarEstadoInicial() {
             const unidadeSalva = localStorage.getItem("unidadeAlvo");
-            const telSalvo = localStorage.getItem("telefonePortariaAlvo");
-            const tokenSalvo = localStorage.getItem("tokenResidenciaAtivo");
+            const telSalvo = localStorage.getItem("telefoneAlvo");
 
-            if (unidadeSalva && telSalvo && tokenSalvo) {
-                const validacao = await validarTokenResidencia(unidadeSalva, tokenSalvo);
-                if (!validacao.ok) {
-                    await revogarSessaoPorTrocaDeToken();
-                    return;
-                }
-                tokenValidadoAtual = validacao.token;
-                iniciarMonitoramentoTokenAtivo(unidadeSalva, validacao.token);
+            if (unidadeSalva && telSalvo) {
                 abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
             } else {
                 exibirEtapaCadastro("telaInicioCadastro");
@@ -2471,15 +2370,7 @@
             }
 
             if (!unidade || !cpf || !telefone) {
-                alert("Por favor, preencha Unidade, CPF e telefone alvo.");
-                return;
-            }
-
-            const tokenParaValidar = tokenValidadoAtual || (document.getElementById("inputTokenAcesso")?.value || "").trim();
-            const validacaoToken = await validarTokenResidencia(unidade, tokenParaValidar);
-            if (!validacaoToken.ok) {
-                alert(validacaoToken.motivo);
-                exibirEtapaCadastro("telaInicioCadastro");
+                alert("Por favor, preencha Unidade, CPF e telefone.");
                 return;
             }
 
@@ -2490,7 +2381,7 @@
             }
 
             try {
-                const chaveCasa = normalizarChaveCasa(unidade);
+                const chaveCasa = chaveCasaOriginal(unidade);
                 const refCasaMoradores = database.ref(`moradores_cadastrados/${chaveCasa}`);
                 const snapMoradores = await refCasaMoradores.once("value");
                 const totalExistentes = snapMoradores.numChildren();
@@ -2506,7 +2397,6 @@
                     cpf,
                     telefoneContato: telefoneContato || telefone,
                     numeroTelefone: telefone,
-                    tokenUtilizado: validacaoToken.token,
                     selfie: selfieCadastroDataUrl,
                     dataCadastro: agora.toLocaleDateString("pt-BR"),
                     horaCadastro: agora.toLocaleTimeString("pt-BR"),
@@ -2516,11 +2406,7 @@
                 localStorage.setItem("unidadeAlvo", unidade);
                 localStorage.setItem("cpfMorador", cpf);
                 localStorage.setItem("telefoneContatoMorador", telefoneContato || telefone);
-                localStorage.setItem("telefonePortariaAlvo", telefone);
-                localStorage.setItem("tokenResidenciaAtivo", validacaoToken.token);
-                tokenValidadoAtual = validacaoToken.token;
-
-                iniciarMonitoramentoTokenAtivo(unidade, validacaoToken.token);
+                localStorage.setItem("telefoneAlvo", telefone);
 
                 try {
                     if (window.AndroidBridge && typeof window.AndroidBridge.salvarNumeroNativo === "function") {
@@ -2531,7 +2417,7 @@
                 }
 
                 await registrarVisitaHistorico(telefone, true, { forcarNovoRegistro: true, apenasRegistroInicial: true });
-                await verificarEstadoInicial();
+                verificarEstadoInicial();
             } catch (e) {
                 console.error("Erro ao salvar cadastro:", e);
                 alert("Erro ao finalizar cadastro. Verifique sua conexão e tente novamente.");
@@ -2557,8 +2443,7 @@
                 localStorage.removeItem("unidadeAlvo");
                 localStorage.removeItem("cpfMorador");
                 localStorage.removeItem("telefoneContatoMorador");
-                localStorage.removeItem("telefonePortariaAlvo");
-                localStorage.removeItem("tokenResidenciaAtivo");
+                localStorage.removeItem("telefoneAlvo");
                 window.location.reload();
             }
         }
@@ -2687,7 +2572,7 @@
             const agoraMs = agora.getTime();
             const unidadeAlvo = localStorage.getItem("unidadeAlvo") || "Desconhecida";
             const cpfMorador = localStorage.getItem("cpfMorador") || "";
-            const telFinal = telefoneChegando || localStorage.getItem("telefonePortariaAlvo") || "Chamada";
+            const telFinal = telefoneChegando || localStorage.getItem("telefoneAlvo") || "Chamada";
 
             const chaveEvento = `${unidadeAlvo}__${telFinal}`;
             if (!opcoes.forcarNovoRegistro && ultimaChaveHistoricoChamada && (agoraMs - ultimaChaveHistoricoChamada.ts) < 2500 && ultimaChaveHistoricoChamada.chave === chaveEvento) {
@@ -2702,7 +2587,7 @@
             const miniaturaLimpa = ehImagemValida(imagemBruta)
                 ? await montarMiniaturaChamadaComRodape(imagemBruta, avaliacaoInicial.temRosto)
                 : "";
-            const chaveCasa = normalizarChaveCasa(unidadeAlvo);
+            const chaveCasa = chaveCasaOriginal(unidadeAlvo);
 
             const registroChamada = {
                 unidade: unidadeAlvo,
@@ -2762,7 +2647,7 @@
         window.addEventListener("portariaChamando", (e) => {
             const numDetectado = (e.detail && e.detail.numero)
                 ? e.detail.numero
-                : (localStorage.getItem("telefonePortariaAlvo") || "Chamada");
+                : (localStorage.getItem("telefoneAlvo") || "Chamada");
 
             chamadaAtivaEmCurso = true;
             abrirTelaLimpaComTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
