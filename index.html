@@ -157,26 +157,6 @@
             outline: none;
         }
 
-        input[readonly] {
-            opacity: 0.82;
-            border-color: rgba(16, 185, 129, 0.45);
-            color: #34d399;
-            font-weight: 700;
-        }
-
-        .aviso-token-erro {
-            display: none;
-            background: rgba(244, 63, 94, 0.16);
-            border: 1px solid rgba(244, 63, 94, 0.55);
-            color: #fda4af;
-            border-radius: 10px;
-            padding: 10px 12px;
-            font-size: 0.82rem;
-            font-weight: 700;
-            text-align: center;
-            margin-bottom: 14px;
-        }
-
         /* Guia facial da etapa de selfie do cadastro */
         .selfie-stage-wrap {
             display: flex;
@@ -960,27 +940,27 @@
         </div>
     </div>
 
-    <!-- ETAPA 1 DO PRÉ-CADASTRO: VALIDAÇÃO DO TOKEN LIBERADO PELO ADMIN -->
+    <!-- ETAPA 1 DO CADASTRO: TOKEN + BOTÃO INICIAR CADASTRO RÁPIDO -->
     <div id="telaInicioCadastro" class="card" style="display: none;">
-        <h2>Acesso ao Pré-Cadastro</h2>
+        <h2>Portaria-cam</h2>
         <p class="subtitulo-etapa">
-            Insira o token liberado pela administração para sua casa.
+            Informe a unidade e o token liberado pela administração para iniciar sua identificação facial.
         </p>
+        <label for="inputTokenUnidade">Número da Unidade / Casa:</label>
+        <input type="text" id="inputTokenUnidade" placeholder="Ex: Unidade 100">
 
-        <div id="avisoTokenErro" class="aviso-token-erro">Acesso não autorizado. Token inválido ou expirado.</div>
+        <label for="inputTokenAcesso">Token da Residência:</label>
+        <input type="text" id="inputTokenAcesso" placeholder="Ex: UNIDA-A1B2C">
 
-        <label for="inputTokenAcesso">Insira o token:</label>
-        <input type="text" id="inputTokenAcesso" placeholder="Ex: C1-8492" autocomplete="off" style="text-transform: uppercase; text-align: center; font-weight: 800; letter-spacing: 1px;">
-
-        <button type="button" id="btnIniciarCadastroRapido" class="btn-principal" onclick="validarTokenEIniciarCadastro()">
-            Validar token e iniciar
+        <button type="button" id="btnIniciarCadastroRapido" class="btn-principal" onclick="avancarParaSelfieCadastro()">
+            Iniciar cadastro rápido
         </button>
     </div>
 
-    <!-- ETAPA 2 DO PRÉ-CADASTRO: SELFIE OBRIGATÓRIA COM TRAVA-GUIA FACIAL -->
+    <!-- ETAPA 2 DO CADASTRO: SELFIE OBRIGATÓRIA COM TRAVA-GUIA FACIAL -->
     <div id="telaSelfieCadastro" class="card" style="display: none;">
         <h2>Identificação Facial</h2>
-        <p class="subtitulo-etapa" id="subtituloCasaSelfie">Centralize seu rosto de frente dentro da guia oval</p>
+        <p class="subtitulo-etapa">Centralize seu rosto de frente dentro da guia oval</p>
 
         <div class="selfie-stage-wrap">
             <div class="selfie-video-box">
@@ -1006,9 +986,9 @@
         </div>
     </div>
 
-    <!-- ETAPA 3 DO PRÉ-CADASTRO: DADOS DO MORADOR E DA PORTARIA -->
+    <!-- ETAPA 3 DO CADASTRO: DADOS DA UNIDADE + CONFERÊNCIA DO LIMITE DE 5 POR CASA -->
     <div id="telaCadastro" class="card" style="display: none;">
-        <h2>Cadastro do Morador</h2>
+        <h2>Dados do Morador</h2>
 
         <div class="selfie-miniatura-confirmada">
             <div style="display:flex;align-items:center;gap:10px;min-width:0;">
@@ -1021,19 +1001,16 @@
             <button type="button" class="btn-refazer-selfie-link" onclick="avancarParaSelfieCadastro()">Refazer</button>
         </div>
 
-        <label for="inputNomeMorador">Nome Completo:</label>
-        <input type="text" id="inputNomeMorador" placeholder="Ex: João da Silva">
+        <label for="inputUnidade">Número da Unidade / Casa:</label>
+        <input type="text" id="inputUnidade" placeholder="Ex: Unidade 100">
 
         <label for="inputCpf">CPF:</label>
         <input type="text" id="inputCpf" placeholder="Ex: 000.000.000-00">
 
-        <label for="inputContatoMorador">Número de Contato (Morador):</label>
-        <input type="tel" id="inputContatoMorador" placeholder="Ex: 084999999999">
+        <label for="inputTelefoneContato">Número de Contato (Morador):</label>
+        <input type="tel" id="inputTelefoneContato" placeholder="Ex: 084999999999">
 
-        <label for="inputUnidade">Número da Casa (Autorizado pelo Token):</label>
-        <input type="text" id="inputUnidade" readonly>
-
-        <label for="inputTelefone">Número da Portaria (Número Alvo):</label>
+        <label for="inputTelefone">Número de Telefone Alvo (Portaria):</label>
         <input type="tel" id="inputTelefone" placeholder="Ex: 084988040811">
 
         <button type="button" id="btnSalvarCadastroFinal" class="btn-principal" onclick="salvarCadastro()">Finalizar cadastro</button>
@@ -1043,7 +1020,7 @@
         <div class="topo-bar">
             <div class="info-unidade" id="txtIdentificacaoUnidade">
                 <span class="icone-casinha" aria-hidden="true">🏠</span>
-                <span class="texto-unidade-live">Casa 1 — Portaria ao vivo</span>
+                <span class="texto-unidade-live">Unidade 100 — Portaria ao vivo</span>
             </div>
             <div class="topo-acoes">
                 <button
@@ -1207,17 +1184,11 @@
         let renderEmAndamento = false;
         let escutaNotificacaoAprovacaoIniciada = false;
         let escutaAlertasPublicadosIniciada = false;
-        let escutaTokenCasaAtivoRef = null;
         let destinoBannerAtual = "portaria";
         let alertasPublicadosInternos = [];
         let ultimaChaveHistoricoChamada = null;
         let capturaChamadaAtiva = null;
         let detectorRostoNativo = null;
-
-        // Dados do pré-cadastro vinculado ao token
-        let tokenValidadoAtual = "";
-        let casaAutorizadaToken = "";
-        let chaveCasaAutorizadaToken = "";
 
         // Estado da selfie no cadastro
         let streamSelfieCadastro = null;
@@ -1227,14 +1198,15 @@
         let faceDetectorCadastro = null;
         let faceDetectorCadastroPronto = false;
         let modoDetectorAtual = "selfie";
+        let tokenValidadoAtual = "";
 
         let somPortariaAtivo = localStorage.getItem("portariacam_som_ativo") !== "false";
 
         const FRASE_NOTIFICACAO_PORTARIA = "clique na notificação e veja a portaria";
         const DURACAO_BANNER_SEGUNDOS = 25;
 
-        function normalizarChaveCasa(textoCasa) {
-            return String(textoCasa || "").trim().toLowerCase().replace(/[.#$[\]\s]+/g, "_");
+        function normalizarChaveCasa(unidade) {
+            return String(unidade || "").trim().toLowerCase().replace(/[.#$[\]/\s]+/g, "_");
         }
 
         window.addEventListener("DOMContentLoaded", async () => {
@@ -1273,81 +1245,6 @@
             limparTelaEncerrada();
         }
 
-        /* Valida o token antes de liberar a câmera da selfie */
-        async function validarTokenEIniciarCadastro() {
-            const inputTok = document.getElementById("inputTokenAcesso");
-            const avisoErro = document.getElementById("avisoTokenErro");
-            const btnValidar = document.getElementById("btnIniciarCadastroRapido");
-
-            const tokenDigitado = (inputTok ? inputTok.value : "").trim().toUpperCase();
-            if (!tokenDigitado) {
-                if (avisoErro) {
-                    avisoErro.textContent = "Acesso não autorizado. Informe o token liberado pelo administrador.";
-                    avisoErro.style.display = "block";
-                }
-                return;
-            }
-
-            if (btnValidar) {
-                btnValidar.disabled = true;
-                btnValidar.textContent = "Verificando token...";
-            }
-            if (avisoErro) avisoErro.style.display = "none";
-
-            try {
-                const snap = await database.ref("tokens_casas").once("value");
-                const todosTokens = snap.val();
-                let casaEncontrada = null;
-
-                if (todosTokens && typeof todosTokens === "object") {
-                    Object.keys(todosTokens).forEach((chave) => {
-                        const reg = todosTokens[chave];
-                        if (reg && reg.ativo !== false && String(reg.token || "").trim().toUpperCase() === tokenDigitado) {
-                            casaEncontrada = {
-                                chaveCasa: chave,
-                                unidade: reg.unidade || chave,
-                                token: String(reg.token || "").trim().toUpperCase()
-                            };
-                        }
-                    });
-                }
-
-                if (!casaEncontrada) {
-                    if (avisoErro) {
-                        avisoErro.textContent = "Acesso não autorizado. Token inválido ou revogado pela administração.";
-                        avisoErro.style.display = "block";
-                    }
-                    return;
-                }
-
-                tokenValidadoAtual = casaEncontrada.token;
-                casaAutorizadaToken = casaEncontrada.unidade;
-                chaveCasaAutorizadaToken = casaEncontrada.chaveCasa;
-
-                const subSelfie = document.getElementById("subtituloCasaSelfie");
-                if (subSelfie) {
-                    subSelfie.textContent = `${casaAutorizadaToken} • Centralize seu rosto de frente dentro da guia oval`;
-                }
-
-                const inputUnidade = document.getElementById("inputUnidade");
-                if (inputUnidade) {
-                    inputUnidade.value = casaAutorizadaToken;
-                }
-
-                await avancarParaSelfieCadastro();
-            } catch (e) {
-                if (avisoErro) {
-                    avisoErro.textContent = "Acesso não autorizado. Erro ao validar token.";
-                    avisoErro.style.display = "block";
-                }
-            } finally {
-                if (btnValidar) {
-                    btnValidar.disabled = false;
-                    btnValidar.textContent = "Validar token e iniciar";
-                }
-            }
-        }
-
         async function inicializarDetectorFacialMediaPipe() {
             try {
                 if (typeof FaceDetection !== "undefined") {
@@ -1381,11 +1278,87 @@
             }
         }
 
-        async function avancarParaSelfieCadastro() {
-            if (!tokenValidadoAtual || !casaAutorizadaToken) {
-                exibirEtapaCadastro("telaInicioCadastro");
-                return;
+        async function validarTokenResidencia(unidade, tokenInformado) {
+            const unLimpa = String(unidade || "").trim();
+            const tokLimpo = String(tokenInformado || "").trim().toUpperCase();
+            if (!unLimpa || !tokLimpo) {
+                return { ok: false, motivo: "Preencha a unidade/casa e o token da residência." };
             }
+
+            const chaveCasa = normalizarChaveCasa(unLimpa);
+            const snap = await database.ref(`tokens_casas/${chaveCasa}`).once("value");
+            const dados = snap.val();
+
+            if (!dados || dados.ativo === false || !dados.token) {
+                return { ok: false, motivo: "Token não encontrado ou inativo para esta unidade." };
+            }
+
+            if (String(dados.token).trim().toUpperCase() !== tokLimpo) {
+                return { ok: false, motivo: "Token inválido para esta unidade." };
+            }
+
+            return { ok: true, chaveCasa, token: tokLimpo };
+        }
+
+        function iniciarMonitoramentoTokenAtivo(unidade, tokenEsperado) {
+            const chaveCasa = normalizarChaveCasa(unidade);
+            if (!chaveCasa || !tokenEsperado) return;
+
+            database.ref(`tokens_casas/${chaveCasa}`).off();
+            database.ref(`tokens_casas/${chaveCasa}`).on("value", (snap) => {
+                const dados = snap.val();
+                const atual = dados && dados.ativo !== false ? String(dados.token || "").trim().toUpperCase() : "";
+                if (atual !== String(tokenEsperado).trim().toUpperCase()) {
+                    revogarSessaoPorTrocaDeToken();
+                }
+            });
+        }
+
+        async function revogarSessaoPorTrocaDeToken() {
+            if (chamadaDelayTimeout) {
+                clearTimeout(chamadaDelayTimeout);
+                chamadaDelayTimeout = null;
+            }
+            chamadaAtivaEmCurso = false;
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            pararToqueUnicoPortariacam();
+            encerrarStreamSelfieCadastro();
+            await limparBannerMaximo();
+
+            localStorage.removeItem("unidadeAlvo");
+            localStorage.removeItem("cpfMorador");
+            localStorage.removeItem("telefoneContatoMorador");
+            localStorage.removeItem("telefonePortariaAlvo");
+            localStorage.removeItem("tokenResidenciaAtivo");
+            tokenValidadoAtual = "";
+
+            alert("O token desta residência foi atualizado pela administração. Faça o cadastro novamente com o novo token.");
+            exibirEtapaCadastro("telaInicioCadastro");
+        }
+
+        async function avancarParaSelfieCadastro() {
+            const inputUn = document.getElementById("inputTokenUnidade");
+            const inputTok = document.getElementById("inputTokenAcesso");
+
+            const unDigitada = inputUn ? inputUn.value.trim() : (localStorage.getItem("unidadeAlvo") || "");
+            const tokDigitado = inputTok ? inputTok.value.trim() : (tokenValidadoAtual || "");
+
+            if (inputUn && inputTok && (inputUn.value.trim() || inputTok.value.trim())) {
+                const validacao = await validarTokenResidencia(unDigitada, tokDigitado);
+                if (!validacao.ok) {
+                    alert(validacao.motivo);
+                    return;
+                }
+                tokenValidadoAtual = validacao.token;
+                const campoUnCadastro = document.getElementById("inputUnidade");
+                if (campoUnCadastro && !campoUnCadastro.value.trim()) {
+                    campoUnCadastro.value = unDigitada;
+                }
+            }
+
             selfieCadastroDataUrl = "";
             exibirEtapaCadastro("telaSelfieCadastro");
             await iniciarCameraSelfieCadastro();
@@ -1469,6 +1442,7 @@
             }, 200);
         }
 
+        /* Trava-guia facial idêntica à referência: centralização + simetria frontal */
         function processarResultadosFaciaisCadastro(results) {
             const statusTxt = document.getElementById("statusGuiaSelfie");
             const btnSelfie = document.getElementById("btnBaterSelfieCadastro");
@@ -1529,69 +1503,7 @@
             const imgConfirmada = document.getElementById("imgSelfieConfirmada");
             if (imgConfirmada) imgConfirmada.src = selfieCadastroDataUrl;
 
-            const inputUnidade = document.getElementById("inputUnidade");
-            if (inputUnidade) inputUnidade.value = casaAutorizadaToken;
-
             exibirEtapaCadastro("telaCadastro");
-        }
-
-        /* Revoga acesso imediatamente se o admin limpar o banco / trocar o token da casa */
-        function iniciarMonitoramentoTokenAtivo(chaveCasa, tokenSalvo) {
-            if (escutaTokenCasaAtivoRef) {
-                escutaTokenCasaAtivoRef.off();
-                escutaTokenCasaAtivoRef = null;
-            }
-            if (!chaveCasa || !tokenSalvo) return;
-
-            escutaTokenCasaAtivoRef = database.ref(`tokens_casas/${chaveCasa}`);
-            escutaTokenCasaAtivoRef.on("value", async (snap) => {
-                const dados = snap.val();
-                const tokenAtualNoBanco = dados && dados.ativo !== false
-                    ? String(dados.token || "").trim().toUpperCase()
-                    : "";
-
-                if (!tokenAtualNoBanco || tokenAtualNoBanco !== String(tokenSalvo).trim().toUpperCase()) {
-                    await revogarSessaoPorTrocaDeToken();
-                }
-            });
-        }
-
-        async function revogarSessaoPorTrocaDeToken() {
-            if (escutaTokenCasaAtivoRef) {
-                escutaTokenCasaAtivoRef.off();
-                escutaTokenCasaAtivoRef = null;
-            }
-            if (chamadaDelayTimeout) {
-                clearTimeout(chamadaDelayTimeout);
-                chamadaDelayTimeout = null;
-            }
-            chamadaAtivaEmCurso = false;
-            if (timerInterval) {
-                clearInterval(timerInterval);
-                timerInterval = null;
-            }
-            pararToqueUnicoPortariacam();
-            encerrarStreamSelfieCadastro();
-            await limparBannerMaximo();
-
-            localStorage.removeItem("unidadeAlvo");
-            localStorage.removeItem("chaveCasaAlvo");
-            localStorage.removeItem("tokenCasaAtivo");
-            localStorage.removeItem("nomeMorador");
-            localStorage.removeItem("cpfMorador");
-            localStorage.removeItem("contatoMorador");
-            localStorage.removeItem("telefonePortariaAlvo");
-
-            tokenValidadoAtual = "";
-            casaAutorizadaToken = "";
-            chaveCasaAutorizadaToken = "";
-
-            const avisoErro = document.getElementById("avisoTokenErro");
-            if (avisoErro) {
-                avisoErro.textContent = "Acesso revogado. Insira o novo token autorizado pela administração.";
-                avisoErro.style.display = "block";
-            }
-            exibirEtapaCadastro("telaInicioCadastro");
         }
 
         function limparTelaEncerrada() {
@@ -1728,7 +1640,7 @@
         function atualizarTituloUnidade(unidade) {
             const el = document.getElementById("txtIdentificacaoUnidade");
             if (!el) return;
-            const limpa = String(unidade || "Casa").trim();
+            const limpa = String(unidade || "Unidade").trim();
             el.innerHTML = `<span class="icone-casinha" aria-hidden="true">🏠</span><span class="texto-unidade-live">${limpa} — Portaria ao vivo</span>`;
         }
 
@@ -2069,7 +1981,6 @@
             });
         }
 
-        /* Desenha apenas no rodapé da própria imagem da chamada: "Rosto identificado" ou "Rosto não identificado" */
         function montarMiniaturaChamadaComRodape(src, temRosto) {
             return new Promise((resolve) => {
                 if (!ehImagemValida(src)) {
@@ -2107,7 +2018,6 @@
             });
         }
 
-        /* Analisa a imagem da chamada por completo (sem formato oval) */
         async function avaliarCandidatoRosto(src) {
             if (!ehImagemValida(src)) {
                 return { temRosto: false, pontuacao: 0 };
@@ -2532,24 +2442,16 @@
         async function verificarEstadoInicial() {
             const unidadeSalva = localStorage.getItem("unidadeAlvo");
             const telSalvo = localStorage.getItem("telefonePortariaAlvo");
-            const tokenSalvo = localStorage.getItem("tokenCasaAtivo");
-            const chaveCasaSalva = localStorage.getItem("chaveCasaAlvo") || normalizarChaveCasa(unidadeSalva);
+            const tokenSalvo = localStorage.getItem("tokenResidenciaAtivo");
 
-            if (unidadeSalva && telSalvo && tokenSalvo && chaveCasaSalva) {
-                try {
-                    const snapToken = await database.ref(`tokens_casas/${chaveCasaSalva}`).once("value");
-                    const dadosToken = snapToken.val();
-                    const tokenBanco = dadosToken && dadosToken.ativo !== false
-                        ? String(dadosToken.token || "").trim().toUpperCase()
-                        : "";
-
-                    if (!tokenBanco || tokenBanco !== String(tokenSalvo).trim().toUpperCase()) {
-                        await revogarSessaoPorTrocaDeToken();
-                        return;
-                    }
-                } catch (e) {}
-
-                iniciarMonitoramentoTokenAtivo(chaveCasaSalva, tokenSalvo);
+            if (unidadeSalva && telSalvo && tokenSalvo) {
+                const validacao = await validarTokenResidencia(unidadeSalva, tokenSalvo);
+                if (!validacao.ok) {
+                    await revogarSessaoPorTrocaDeToken();
+                    return;
+                }
+                tokenValidadoAtual = validacao.token;
+                iniciarMonitoramentoTokenAtivo(unidadeSalva, validacao.token);
                 abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
             } else {
                 exibirEtapaCadastro("telaInicioCadastro");
@@ -2557,17 +2459,10 @@
         }
 
         async function salvarCadastro() {
-            const nome = (document.getElementById("inputNomeMorador").value || "").trim();
-            const cpf = (document.getElementById("inputCpf").value || "").trim();
-            const contato = (document.getElementById("inputContatoMorador").value || "").trim();
-            const unidade = casaAutorizadaToken || (document.getElementById("inputUnidade").value || "").trim();
-            const telefonePortaria = (document.getElementById("inputTelefone").value || "").trim();
-
-            if (!tokenValidadoAtual || !chaveCasaAutorizadaToken) {
-                alert("Acesso não autorizado. Valide o token da casa primeiro.");
-                exibirEtapaCadastro("telaInicioCadastro");
-                return;
-            }
+            const unidade = document.getElementById("inputUnidade").value.trim();
+            const cpf = document.getElementById("inputCpf").value.trim();
+            const telefoneContato = document.getElementById("inputTelefoneContato").value.trim();
+            const telefone = document.getElementById("inputTelefone").value.trim();
 
             if (!ehImagemValida(selfieCadastroDataUrl)) {
                 alert("Faça a selfie de identificação antes de finalizar o cadastro.");
@@ -2575,51 +2470,43 @@
                 return;
             }
 
-            if (!nome || !cpf || !contato || !unidade || !telefonePortaria) {
-                alert("Por favor, preencha Nome, CPF, Número de contato, Número da casa e Número da portaria.");
+            if (!unidade || !cpf || !telefone) {
+                alert("Por favor, preencha Unidade, CPF e telefone alvo.");
+                return;
+            }
+
+            const tokenParaValidar = tokenValidadoAtual || (document.getElementById("inputTokenAcesso")?.value || "").trim();
+            const validacaoToken = await validarTokenResidencia(unidade, tokenParaValidar);
+            if (!validacaoToken.ok) {
+                alert(validacaoToken.motivo);
+                exibirEtapaCadastro("telaInicioCadastro");
                 return;
             }
 
             const btnFinal = document.getElementById("btnSalvarCadastroFinal");
             if (btnFinal) {
                 btnFinal.disabled = true;
-                btnFinal.textContent = "Verificando casa e token...";
+                btnFinal.textContent = "Verificando unidade...";
             }
 
             try {
-                // Confere se o token ainda está ativo para esta casa exata
-                const snapToken = await database.ref(`tokens_casas/${chaveCasaAutorizadaToken}`).once("value");
-                const dadosToken = snapToken.val();
-                const tokenBanco = dadosToken && dadosToken.ativo !== false
-                    ? String(dadosToken.token || "").trim().toUpperCase()
-                    : "";
-
-                if (!tokenBanco || tokenBanco !== tokenValidadoAtual) {
-                    alert("Acesso não autorizado. O token desta casa foi alterado ou revogado.");
-                    exibirEtapaCadastro("telaInicioCadastro");
-                    return;
-                }
-
-                // Confere o limite máximo de 5 usuários para esta casa
-                const refCasaMoradores = database.ref(`moradores_cadastrados/${chaveCasaAutorizadaToken}`);
+                const chaveCasa = normalizarChaveCasa(unidade);
+                const refCasaMoradores = database.ref(`moradores_cadastrados/${chaveCasa}`);
                 const snapMoradores = await refCasaMoradores.once("value");
                 const totalExistentes = snapMoradores.numChildren();
 
                 if (totalExistentes >= LIMITE_MORADORES_POR_CASA) {
-                    alert(`A ${unidade} já atingiu o limite máximo de ${LIMITE_MORADORES_POR_CASA} usuários cadastrados.`);
+                    alert(`Esta casa/unidade já atingiu o limite máximo de ${LIMITE_MORADORES_POR_CASA} cadastros.`);
                     return;
                 }
 
                 const agora = new Date();
                 await refCasaMoradores.push({
-                    nome,
-                    cpf,
-                    numeroContato: contato,
                     unidade,
-                    chaveCasa: chaveCasaAutorizadaToken,
-                    numeroPortaria: telefonePortaria,
-                    numeroTelefone: telefonePortaria,
-                    tokenUsado: tokenValidadoAtual,
+                    cpf,
+                    telefoneContato: telefoneContato || telefone,
+                    numeroTelefone: telefone,
+                    tokenUtilizado: validacaoToken.token,
                     selfie: selfieCadastroDataUrl,
                     dataCadastro: agora.toLocaleDateString("pt-BR"),
                     horaCadastro: agora.toLocaleTimeString("pt-BR"),
@@ -2627,22 +2514,23 @@
                 });
 
                 localStorage.setItem("unidadeAlvo", unidade);
-                localStorage.setItem("chaveCasaAlvo", chaveCasaAutorizadaToken);
-                localStorage.setItem("tokenCasaAtivo", tokenValidadoAtual);
-                localStorage.setItem("nomeMorador", nome);
                 localStorage.setItem("cpfMorador", cpf);
-                localStorage.setItem("contatoMorador", contato);
-                localStorage.setItem("telefonePortariaAlvo", telefonePortaria);
+                localStorage.setItem("telefoneContatoMorador", telefoneContato || telefone);
+                localStorage.setItem("telefonePortariaAlvo", telefone);
+                localStorage.setItem("tokenResidenciaAtivo", validacaoToken.token);
+                tokenValidadoAtual = validacaoToken.token;
+
+                iniciarMonitoramentoTokenAtivo(unidade, validacaoToken.token);
 
                 try {
                     if (window.AndroidBridge && typeof window.AndroidBridge.salvarNumeroNativo === "function") {
-                        window.AndroidBridge.salvarNumeroNativo(telefonePortaria);
+                        window.AndroidBridge.salvarNumeroNativo(telefone);
                     }
                 } catch (e) {
                     console.log("Bridge nativa não disponível.");
                 }
 
-                await registrarVisitaHistorico(telefonePortaria, true, { forcarNovoRegistro: true, apenasRegistroInicial: true });
+                await registrarVisitaHistorico(telefone, true, { forcarNovoRegistro: true, apenasRegistroInicial: true });
                 await verificarEstadoInicial();
             } catch (e) {
                 console.error("Erro ao salvar cadastro:", e);
@@ -2656,11 +2544,7 @@
         }
 
         async function redefinirConfiguracao() {
-            if (confirm("Deseja realmente redefinir as configurações? Você precisará inserir o token e cadastrar novamente.")) {
-                if (escutaTokenCasaAtivoRef) {
-                    escutaTokenCasaAtivoRef.off();
-                    escutaTokenCasaAtivoRef = null;
-                }
+            if (confirm("Deseja realmente redefinir as configurações? Você precisará cadastrar novamente.")) {
                 if (chamadaDelayTimeout) {
                     clearTimeout(chamadaDelayTimeout);
                     chamadaDelayTimeout = null;
@@ -2671,12 +2555,10 @@
                 encerrarStreamSelfieCadastro();
                 await limparBannerMaximo();
                 localStorage.removeItem("unidadeAlvo");
-                localStorage.removeItem("chaveCasaAlvo");
-                localStorage.removeItem("tokenCasaAtivo");
-                localStorage.removeItem("nomeMorador");
                 localStorage.removeItem("cpfMorador");
-                localStorage.removeItem("contatoMorador");
+                localStorage.removeItem("telefoneContatoMorador");
                 localStorage.removeItem("telefonePortariaAlvo");
+                localStorage.removeItem("tokenResidenciaAtivo");
                 window.location.reload();
             }
         }
@@ -2804,13 +2686,10 @@
             const agora = new Date();
             const agoraMs = agora.getTime();
             const unidadeAlvo = localStorage.getItem("unidadeAlvo") || "Desconhecida";
-            const nomeMorador = localStorage.getItem("nomeMorador") || "";
             const cpfMorador = localStorage.getItem("cpfMorador") || "";
-            const contatoMorador = localStorage.getItem("contatoMorador") || "";
             const telFinal = telefoneChegando || localStorage.getItem("telefonePortariaAlvo") || "Chamada";
-            const chaveCasa = localStorage.getItem("chaveCasaAlvo") || normalizarChaveCasa(unidadeAlvo);
 
-            const chaveEvento = `${chaveCasa}__${telFinal}`;
+            const chaveEvento = `${unidadeAlvo}__${telFinal}`;
             if (!opcoes.forcarNovoRegistro && ultimaChaveHistoricoChamada && (agoraMs - ultimaChaveHistoricoChamada.ts) < 2500 && ultimaChaveHistoricoChamada.chave === chaveEvento) {
                 return;
             }
@@ -2823,13 +2702,11 @@
             const miniaturaLimpa = ehImagemValida(imagemBruta)
                 ? await montarMiniaturaChamadaComRodape(imagemBruta, avaliacaoInicial.temRosto)
                 : "";
+            const chaveCasa = normalizarChaveCasa(unidadeAlvo);
 
             const registroChamada = {
                 unidade: unidadeAlvo,
-                chaveCasa,
-                nome: nomeMorador,
                 cpf: cpfMorador,
-                numeroContato: contatoMorador,
                 numeroTelefone: telFinal,
                 data: agora.toLocaleDateString("pt-BR"),
                 hora: agora.toLocaleTimeString("pt-BR"),
