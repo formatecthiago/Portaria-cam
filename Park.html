@@ -16,213 +16,224 @@
       --accent-yellow: #ffd15c;
       --accent-green: #84ff00;
       --bg-dark: #0e091d;
-      --glass-bg: rgba(22, 14, 45, 0.85);
-      --glass-border: rgba(255, 22, 228, 0.28);
+      --glass-card: rgba(18, 12, 38, 0.58);
+      --glass-field: rgba(14, 9, 29, 0.50);
+      --glass-border: rgba(255, 22, 228, 0.35);
       --text-white: #ffffff;
-      --text-muted: #cbd5e1;
+      --text-muted: #e2e8f0;
     }
 
-    * { box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+    * {
+      box-sizing: border-box;
+      font-family: 'Montserrat', sans-serif;
+    }
 
     body {
       margin: 0;
       color: var(--text-white);
       padding-bottom: 60px;
       min-height: 100vh;
-      background-color: var(--bg-dark);
-      background-image:
-        linear-gradient(rgba(14, 9, 29, 0.58), rgba(14, 9, 29, 0.68)),
-        url('Fullbackground.jpg');
-      background-repeat: no-repeat;
-      background-position: center top;
+      background:
+        linear-gradient(rgba(14, 9, 29, 0.52), rgba(14, 9, 29, 0.58)),
+        url('Fullbackground.jpg') no-repeat center center scroll;
       background-size: cover;
     }
 
     .demo-banner {
-      background: var(--primary-orange);
+      background: rgba(255, 87, 34, 0.85);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       color: #fff;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       text-align: center;
       padding: 6px 10px;
       font-weight: 800;
       letter-spacing: 1px;
       text-transform: uppercase;
-      box-shadow: 0 2px 10px rgba(255, 87, 34, 0.4);
     }
 
     header {
-      background: rgba(14, 9, 29, 0.88);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      padding: 16px;
+      background: rgba(14, 9, 29, 0.68);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 12px 16px;
       text-align: center;
       position: sticky;
       top: 0;
       z-index: 20;
       border-bottom: 2px solid var(--primary-neon);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
     }
 
-    .brand-container {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-    }
-
-    .logo-symbol {
-      width: 36px;
-      height: 36px;
-      background: linear-gradient(135deg, var(--primary-orange), var(--primary-neon));
-      border-radius: 50% 50% 50% 0;
-      transform: rotate(-15deg);
-      box-shadow: 0 0 12px var(--primary-neon);
-    }
-
-    header h1 {
-      margin: 0;
-      font-size: 1.4rem;
-      font-weight: 900;
-      letter-spacing: 0.5px;
-      color: var(--accent-yellow);
-      text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+    .brand-header {
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
-      line-height: 1.1;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
 
-    header h1 span.sub {
-      font-size: 0.65rem;
-      color: var(--primary-neon);
-      text-transform: uppercase;
+    .brand-logo-img {
+      max-height: 54px;
+      width: auto;
+      max-width: 240px;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    .subtitle {
+      font-size: 0.7rem;
+      color: var(--accent-yellow);
       font-weight: 800;
-      letter-spacing: 2px;
-    }
-
-    header .subtitle {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      margin-top: 3px;
-      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 1px;
+      letter-spacing: 1.2px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
     }
 
-    .container { max-width: 480px; margin: 16px auto; padding: 0 14px; }
+    .container {
+      max-width: 480px;
+      margin: 16px auto;
+      padding: 0 14px;
+    }
 
     .card {
-      background: var(--glass-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: var(--glass-card);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border-radius: 20px;
-      padding: 22px;
+      padding: 20px;
       border: 1px solid var(--glass-border);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(255,255,255,0.1);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
       margin-bottom: 16px;
     }
 
     .step-badge {
       display: inline-block;
-      background: rgba(255, 22, 228, 0.2);
-      color: #ff76ee;
+      background: rgba(255, 22, 228, 0.25);
+      color: #ff8ef0;
       border: 1px solid var(--primary-neon);
       font-weight: 800;
       font-size: 0.72rem;
       padding: 5px 12px;
       border-radius: 20px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       letter-spacing: 1px;
       text-transform: uppercase;
     }
 
     h2 {
-      margin: 0 0 16px 0;
-      font-size: 1.35rem;
+      margin: 0 0 14px 0;
+      font-size: 1.3rem;
       font-weight: 900;
       color: #ffffff;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
     }
 
     label {
       display: block;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 800;
-      margin: 14px 0 6px;
+      margin: 13px 0 6px;
       color: var(--accent-yellow);
       text-transform: uppercase;
       letter-spacing: 0.5px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
     }
 
-    input, select {
+    /* Campos de preenchimento com transparência mínima de 50% (opacidade <= 0.50) */
+    input,
+    select {
       width: 100%;
       padding: 13px 14px;
-      border: 2px solid rgba(255, 255, 255, 0.15);
+      border: 2px solid rgba(255, 255, 255, 0.28);
       border-radius: 12px;
-      font-size: 1rem;
-      font-weight: 600;
-      background: rgba(14, 9, 29, 0.75);
+      font-size: 0.98rem;
+      font-weight: 700;
+      background: var(--glass-field);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       color: #ffffff;
       transition: all 0.2s ease;
     }
 
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--primary-neon);
-      box-shadow: 0 0 12px rgba(255, 22, 228, 0.4);
-      background: rgba(14, 9, 29, 0.9);
+    input::placeholder {
+      color: rgba(255, 255, 255, 0.68);
+      font-weight: 600;
     }
 
-    .chip-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary-neon);
+      box-shadow: 0 0 14px rgba(255, 22, 228, 0.45);
+      background: rgba(14, 9, 29, 0.50);
+    }
+
+    select option {
+      background: #160e2d;
+      color: #ffffff;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
     .chip {
-      padding: 8px 14px;
-      border: 2px solid rgba(255, 255, 255, 0.2);
+      padding: 8px 13px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
       border-radius: 20px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 800;
       cursor: pointer;
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(14, 9, 29, 0.50);
+      backdrop-filter: blur(4px);
       color: #ffffff;
       transition: all 0.2s;
     }
+
     .chip.active {
-      background: var(--primary-neon);
+      background: rgba(255, 22, 228, 0.50);
       color: #ffffff;
-      border-color: #ff76ee;
-      box-shadow: 0 0 14px rgba(255, 22, 228, 0.5);
+      border-color: #ff8ef0;
+      box-shadow: 0 0 14px rgba(255, 22, 228, 0.45);
     }
 
     .photo-box {
-      border: 2px dashed rgba(255, 22, 228, 0.5);
+      border: 2px dashed rgba(255, 209, 92, 0.55);
       border-radius: 16px;
-      padding: 16px;
+      padding: 15px;
       text-align: center;
       margin-top: 8px;
-      background: rgba(14, 9, 29, 0.6);
+      background: rgba(14, 9, 29, 0.50);
+      backdrop-filter: blur(6px);
     }
 
     .avatar-preview {
-      width: 100px;
-      height: 100px;
+      width: 98px;
+      height: 98px;
       object-fit: cover;
       border-radius: 50%;
       border: 3px solid var(--accent-yellow);
       margin: 0 auto 12px;
       display: block;
-      background: #1e1b30;
-      box-shadow: 0 0 15px rgba(255, 209, 92, 0.3);
+      background: rgba(30, 27, 48, 0.50);
+      box-shadow: 0 0 15px rgba(255, 209, 92, 0.35);
     }
 
     .privacy-notice {
-      background: rgba(255, 22, 228, 0.12);
+      background: rgba(255, 22, 228, 0.22);
       border-left: 4px solid var(--primary-neon);
-      color: #ffbbf5;
+      color: #ffffff;
       font-size: 0.75rem;
       padding: 10px 12px;
       border-radius: 0 8px 8px 0;
       margin-top: 10px;
       line-height: 1.4;
       text-align: left;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
     }
 
     .checkbox-row {
@@ -230,20 +241,30 @@
       align-items: flex-start;
       gap: 10px;
       margin-top: 14px;
-      font-size: 0.82rem;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(14, 9, 29, 0.50);
+      font-size: 0.8rem;
       line-height: 1.4;
     }
-    .checkbox-row input { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; cursor: pointer; }
+
+    .checkbox-row input {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
 
     .btn {
       width: 100%;
       padding: 15px;
       border: none;
       border-radius: 14px;
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 900;
       cursor: pointer;
-      margin-top: 16px;
+      margin-top: 14px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
       transition: all 0.2s ease;
@@ -254,53 +275,67 @@
       color: #0e091d;
       box-shadow: 0 6px 20px rgba(255, 209, 92, 0.35);
     }
-    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
 
     .btn-outline {
-      background: transparent;
+      background: rgba(14, 9, 29, 0.50);
       color: var(--accent-yellow);
       border: 2px solid var(--accent-yellow);
     }
 
     .btn-cam {
-      background: linear-gradient(135deg, var(--primary-neon), var(--primary-orange));
+      background: linear-gradient(135deg, rgba(255, 22, 228, 0.85), rgba(255, 87, 34, 0.85));
       color: #fff;
       padding: 10px 16px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       margin-top: 4px;
-      box-shadow: 0 4px 12px rgba(255, 22, 228, 0.3);
     }
 
     .btn-sim {
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.16);
       color: var(--text-white);
-      border: 1px solid rgba(255,255,255,0.2);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       padding: 8px 12px;
       font-size: 0.78rem;
       margin-top: 6px;
     }
 
-    .screen { display: none; animation: fadeIn 0.25s ease-out; }
-    .screen.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .screen {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     .wristband-preview {
       border: 2px dashed var(--accent-yellow);
       border-radius: 14px;
       padding: 16px;
-      background: #1e1738;
+      background: rgba(30, 23, 56, 0.50);
+      backdrop-filter: blur(6px);
       margin: 16px 0;
       text-align: left;
-      box-shadow: 0 0 15px rgba(255, 209, 92, 0.15);
     }
+
     .wristband-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
     }
+
     .qr-box {
-      background: #fff;
+      background: rgba(255, 255, 255, 0.92);
       padding: 8px;
       border-radius: 10px;
       display: flex;
@@ -312,14 +347,23 @@
       display: inline-block;
       padding: 6px 14px;
       border-radius: 20px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 800;
       margin-top: 8px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
+      background: rgba(14, 9, 29, 0.50);
     }
-    .status-printing { background: rgba(255, 193, 7, 0.2); color: #ffe066; border: 1px solid #ffc107; }
-    .status-done { background: rgba(22, 255, 0, 0.15); color: var(--accent-green); border: 1px solid var(--accent-green); }
+
+    .status-printing {
+      color: #ffe066;
+      border: 1px solid #ffc107;
+    }
+
+    .status-done {
+      color: var(--accent-green);
+      border: 1px solid var(--accent-green);
+    }
 
     .home-grid {
       display: grid;
@@ -327,12 +371,14 @@
       gap: 12px;
       align-items: stretch;
     }
+
     @media (max-width: 420px) {
       .home-grid { grid-template-columns: 1fr 108px; }
     }
 
     .stream-box {
-      background: #000;
+      background: rgba(0, 0, 0, 0.50);
+      backdrop-filter: blur(4px);
       border-radius: 14px;
       min-height: 195px;
       position: relative;
@@ -341,8 +387,9 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      border: 1px solid rgba(255, 22, 228, 0.3);
+      border: 1px solid rgba(255, 22, 228, 0.4);
     }
+
     .live-badge {
       position: absolute;
       top: 8px;
@@ -353,7 +400,6 @@
       font-weight: 800;
       padding: 3px 8px;
       border-radius: 6px;
-      letter-spacing: 0.5px;
     }
 
     .cam-scan-line {
@@ -365,13 +411,15 @@
       top: 50%;
       animation: scan 2.5s infinite ease-in-out;
     }
+
     @keyframes scan {
       0%, 100% { transform: translateY(-45px); opacity: 0.4; }
       50% { transform: translateY(45px); opacity: 0.9; }
     }
 
     .kid-mini-card {
-      background: rgba(14, 9, 29, 0.7);
+      background: rgba(14, 9, 29, 0.50);
+      backdrop-filter: blur(6px);
       border-radius: 14px;
       padding: 10px;
       text-align: center;
@@ -381,6 +429,7 @@
       justify-content: center;
       border: 2px solid var(--accent-yellow);
     }
+
     .kid-mini-card img {
       width: 76px;
       height: 76px;
@@ -388,51 +437,62 @@
       object-fit: cover;
       border: 3px solid var(--primary-neon);
       margin-bottom: 6px;
-      background: #1e1b30;
+      background: rgba(30, 27, 48, 0.50);
     }
 
-    .child-tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 12px; }
+    .child-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin-bottom: 12px;
+    }
+
     .child-tab {
       padding: 8px 16px;
       border-radius: 20px;
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(14, 9, 29, 0.50);
       font-size: 0.82rem;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       color: var(--text-white);
     }
+
     .child-tab.active {
-      background: var(--primary-neon);
-      border-color: #ff76ee;
-      box-shadow: 0 0 10px rgba(255, 22, 228, 0.4);
+      background: rgba(255, 22, 228, 0.50);
+      border-color: #ff8ef0;
     }
 
     .timer-box {
-      background: rgba(14, 9, 29, 0.6);
+      background: rgba(14, 9, 29, 0.50);
+      backdrop-filter: blur(6px);
       border-radius: 12px;
       padding: 12px 14px;
       margin-top: 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
     }
+
     .timer-value {
       font-weight: 900;
       color: var(--accent-green);
       font-size: 1.2rem;
-      text-shadow: 0 0 8px rgba(132, 255, 0, 0.4);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
     }
 
     .footer-reset {
       text-align: center;
       margin-top: 24px;
     }
+
     .footer-reset button {
-      background: transparent;
-      border: none;
+      background: rgba(14, 9, 29, 0.50);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      padding: 8px 14px;
       color: var(--text-muted);
       text-decoration: underline;
       font-size: 0.75rem;
@@ -444,18 +504,14 @@
 <body>
 
 <div class="demo-banner">
-  Demonstração Temática • Vila Trampolim
+  Prévia Interativa • Vila Trampolim
 </div>
 
 <header>
-  <div class="brand-container">
-    <div class="logo-symbol"></div>
-    <h1>
-      VILA
-      <span class="sub">TRAMPOLIM</span>
-    </h1>
+  <div class="brand-header">
+    <img src="trampolim.jpg" alt="Logo Vila Trampolim" class="brand-logo-img" />
+    <div class="subtitle">Check-in Digital • Pulseira QR • Monitoramento</div>
   </div>
-  <div class="subtitle">Check-in Digital & Pulseira QR</div>
 </header>
 
 <div class="container">
@@ -489,7 +545,7 @@
           ⚡ Simular Selfie do Responsável
         </button>
         <div class="privacy-notice">
-          🔒 <strong>Uso exclusivo de segurança:</strong> A foto serve para confirmar quem cadastrou e quem pode retirar a criança. <strong>Nunca será divulgada publicamente.</strong>
+          🔒 <strong>Uso exclusivo de segurança:</strong> A foto confirma quem cadastrou e quem pode retirar a criança. <strong>Nunca será divulgada em redes sociais nem exposta ao público.</strong>
         </div>
       </div>
 
@@ -551,21 +607,21 @@
           ⚡ Simular Foto da Criança
         </button>
         <div class="privacy-notice">
-          🔒 <strong>Privacidade Blindada:</strong> Foto vinculada estritamente à pulseira para controle na portaria e saída. <strong>Sem exposição pública.</strong>
+          🔒 <strong>Privacidade Blindada:</strong> Foto inserida apenas no sistema para vincular à pulseira e conferir na saída. <strong>Não será divulgada em rede social nem exposta ao público.</strong>
         </div>
       </div>
 
       <div class="checkbox-row">
         <input type="checkbox" id="chk-rules" checked />
-        <label for="chk-rules" style="margin:0; font-weight:600; color:var(--text-white);">
+        <label for="chk-rules" style="margin:0; font-weight:600; color:var(--text-white); text-transform:none;">
           Aceito o <strong>Termo de Responsabilidade</strong> do Vila Trampolim (regras e meias antiderrapantes).
         </label>
       </div>
 
       <div class="checkbox-row">
         <input type="checkbox" id="chk-lgpd" checked />
-        <label for="chk-lgpd" style="margin:0; font-weight:600; color:var(--text-white);">
-          Concordo com o tratamento interno de dados e fotos para segurança (LGPD).
+        <label for="chk-lgpd" style="margin:0; font-weight:600; color:var(--text-white); text-transform:none;">
+          Concordo com o uso interno de dados e fotos para segurança e emissão da pulseira (LGPD).
         </label>
       </div>
 
@@ -578,7 +634,7 @@
   <!-- TELA 3: IMPRESSÃO DA PULSEIRA -->
   <section id="screen-loop" class="screen">
     <div class="card" style="text-align:center;">
-      <span class="step-badge" style="background:rgba(132, 255, 0, 0.15); border-color:var(--accent-green); color:var(--accent-green);">
+      <span class="step-badge" style="background:rgba(132, 255, 0, 0.2); border-color:var(--accent-green); color:var(--accent-green);">
         REGISTRADO COM SUCESSO
       </span>
       <h2 id="loop-kid-title" style="color:var(--accent-yellow);">Lucas Mendes • 6 anos</h2>
@@ -596,14 +652,14 @@
           <div>
             <strong id="tag-kid-name" style="font-size:1.1rem; display:block; color:#fff;">Lucas Mendes</strong>
             <span id="tag-kid-info" style="font-size:0.82rem; color:var(--accent-yellow); display:block; font-weight: 700; margin-top:2px;">
-              6 anos • 1 hora • #VT-4921
+              6 anos • 1 hora
             </span>
-            <span id="tag-kid-alert" style="font-size:0.75rem; font-weight:800; color:#ff4d4d; display:block; margin-top:5px;"></span>
+            <span id="tag-kid-alert" style="font-size:0.75rem; font-weight:800; color:#ff6b6b; display:block; margin-top:5px;"></span>
           </div>
           <div class="qr-box" id="qr-container"></div>
         </div>
-        <div style="font-size:0.65rem; color:var(--text-muted); margin-top:10px; border-top:1px solid rgba(255,255,255,0.1); padding-top:6px;">
-          Escaneie na portaria para ver a ficha de saída.
+        <div style="font-size:0.66rem; color:var(--text-muted); margin-top:10px; border-top:1px solid rgba(255,255,255,0.18); padding-top:6px;">
+          QR Code aponta para a ficha do cadastro no sistema.
         </div>
       </div>
 
@@ -642,7 +698,7 @@
           <img id="home-kid-photo" src="" alt="Criança" />
           <strong id="home-kid-name" style="color:var(--accent-yellow);">Lucas</strong>
           <span id="home-kid-time" style="font-size:0.7rem; color:var(--text-white); font-weight:600;">Entrada: --:--</span>
-          <span id="home-kid-alert-mini" style="margin-top:4px; font-size:0.65rem; font-weight:800; color:#ff4d4d;"></span>
+          <span id="home-kid-alert-mini" style="margin-top:4px; font-size:0.65rem; font-weight:800; color:#ff6b6b;"></span>
         </div>
       </div>
 
@@ -654,7 +710,7 @@
         <div class="timer-value" id="home-countdown">59:59</div>
       </div>
 
-      <div style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.15); font-size:0.78rem; color:var(--text-muted); display:flex; justify-content:space-between;">
+      <div style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.2); font-size:0.78rem; color:var(--text-muted); display:flex; justify-content:space-between;">
         <span>Responsável: <strong id="home-parent-name" style="color:#fff;"></strong></span>
         <span id="home-parent-wa" style="color:var(--accent-yellow); font-weight:700;"></span>
       </div>
