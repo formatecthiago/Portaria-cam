@@ -16,9 +16,9 @@
       --accent-yellow: #ffd15c;
       --accent-green: #84ff00;
       --bg-dark: #0e091d;
-      /* Translucidez reforçada (+35% mais transparente que a versão anterior) */
-      --glass-card: rgba(18, 12, 38, 0.23);
-      --glass-field: rgba(14, 9, 29, 0.15);
+      /* +45% de translucidez aplicado em relação à versão anterior */
+      --glass-card: rgba(18, 12, 38, 0.25);
+      --glass-field: rgba(14, 9, 29, 0.22);
       --glass-border: rgba(255, 22, 228, 0.42);
       --text-white: #ffffff;
       --text-muted: #f1f5f9;
@@ -35,7 +35,7 @@
       padding-bottom: 60px;
       min-height: 100vh;
       background:
-        linear-gradient(rgba(14, 9, 29, 0.18), rgba(14, 9, 29, 0.24)),
+        linear-gradient(rgba(14, 9, 29, 0.28), rgba(14, 9, 29, 0.34)),
         url('Fullbackground.jpg') no-repeat center center scroll;
       background-size: cover;
     }
@@ -51,20 +51,20 @@
       font-weight: 800;
       letter-spacing: 1px;
       text-transform: uppercase;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
     }
 
     header {
       background: rgba(14, 9, 29, 0.34);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
-      padding: 10px 12px 12px;
+      padding: 12px 16px;
       text-align: center;
       position: sticky;
       top: 0;
       z-index: 20;
       border-bottom: 2px solid var(--primary-neon);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
     }
 
     .brand-header {
@@ -73,29 +73,27 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      width: 100%;
       max-width: 480px;
       margin: 0 auto;
     }
 
-    /* Logo aproveitando ao máximo a área útil do cabeçalho */
+    /* Logo em PNG ocupando boa parte da área útil do cabeçalho */
     .brand-logo-img {
       width: 100%;
-      max-width: 450px;
-      max-height: 96px;
+      max-width: 390px;
+      max-height: 92px;
       height: auto;
       object-fit: contain;
-      border-radius: 12px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+      filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.85));
     }
 
     .subtitle {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       color: var(--accent-yellow);
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 1.1px;
-      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95);
+      letter-spacing: 1.2px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
     }
 
     .container {
@@ -106,8 +104,8 @@
 
     .card {
       background: var(--glass-card);
-      backdrop-filter: blur(5px);
-      -webkit-backdrop-filter: blur(5px);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       border-radius: 20px;
       padding: 20px;
       border: 1px solid var(--glass-border);
@@ -146,27 +144,27 @@
       color: var(--accent-yellow);
       text-transform: uppercase;
       letter-spacing: 0.5px;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
     }
 
     input,
     select {
       width: 100%;
       padding: 13px 14px;
-      border: 2px solid rgba(255, 255, 255, 0.36);
+      border: 2px solid rgba(255, 255, 255, 0.35);
       border-radius: 12px;
       font-size: 0.98rem;
       font-weight: 700;
       background: var(--glass-field);
-      backdrop-filter: blur(3px);
-      -webkit-backdrop-filter: blur(3px);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       color: #ffffff;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
       transition: all 0.2s ease;
     }
 
     input::placeholder {
-      color: rgba(255, 255, 255, 0.75);
+      color: rgba(255, 255, 255, 0.78);
       font-weight: 600;
     }
 
@@ -175,7 +173,7 @@
       outline: none;
       border-color: var(--primary-neon);
       box-shadow: 0 0 14px rgba(255, 22, 228, 0.5);
-      background: rgba(14, 9, 29, 0.24);
+      background: rgba(14, 9, 29, 0.32);
     }
 
     select option {
@@ -192,20 +190,20 @@
 
     .chip {
       padding: 8px 13px;
-      border: 2px solid rgba(255, 255, 255, 0.32);
+      border: 2px solid rgba(255, 255, 255, 0.3);
       border-radius: 20px;
       font-size: 0.8rem;
       font-weight: 800;
       cursor: pointer;
-      background: rgba(14, 9, 29, 0.18);
-      backdrop-filter: blur(3px);
+      background: rgba(14, 9, 29, 0.24);
+      backdrop-filter: blur(4px);
       color: #ffffff;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
       transition: all 0.2s;
     }
 
     .chip.active {
-      background: rgba(255, 22, 228, 0.36);
+      background: rgba(255, 22, 228, 0.42);
       color: #ffffff;
       border-color: #ff9ef3;
       box-shadow: 0 0 14px rgba(255, 22, 228, 0.45);
@@ -217,8 +215,8 @@
       padding: 15px;
       text-align: center;
       margin-top: 8px;
-      background: rgba(14, 9, 29, 0.16);
-      backdrop-filter: blur(3px);
+      background: rgba(14, 9, 29, 0.22);
+      backdrop-filter: blur(4px);
     }
 
     .avatar-preview {
@@ -229,12 +227,12 @@
       border: 3px solid var(--accent-yellow);
       margin: 0 auto 12px;
       display: block;
-      background: rgba(30, 27, 48, 0.25);
+      background: rgba(30, 27, 48, 0.30);
       box-shadow: 0 0 15px rgba(255, 209, 92, 0.35);
     }
 
     .privacy-notice {
-      background: rgba(255, 22, 228, 0.18);
+      background: rgba(255, 22, 228, 0.20);
       border-left: 4px solid var(--primary-neon);
       color: #ffffff;
       font-size: 0.75rem;
@@ -253,11 +251,10 @@
       margin-top: 14px;
       padding: 10px;
       border-radius: 12px;
-      background: rgba(14, 9, 29, 0.16);
+      background: rgba(14, 9, 29, 0.24);
       border: 1px solid rgba(255, 255, 255, 0.18);
       font-size: 0.8rem;
       line-height: 1.4;
-      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95);
     }
 
     .checkbox-row input {
@@ -283,7 +280,7 @@
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, rgba(255, 209, 92, 0.92), rgba(252, 163, 17, 0.92));
+      background: linear-gradient(135deg, rgba(255, 209, 92, 0.88), rgba(252, 163, 17, 0.88));
       color: #0e091d;
       box-shadow: 0 6px 20px rgba(255, 209, 92, 0.35);
     }
@@ -293,23 +290,23 @@
     }
 
     .btn-outline {
-      background: rgba(14, 9, 29, 0.20);
+      background: rgba(14, 9, 29, 0.26);
       color: var(--accent-yellow);
       border: 2px solid var(--accent-yellow);
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
     }
 
     .btn-cam {
-      background: linear-gradient(135deg, rgba(255, 22, 228, 0.72), rgba(255, 87, 34, 0.72));
+      background: linear-gradient(135deg, rgba(255, 22, 228, 0.65), rgba(255, 87, 34, 0.65));
       color: #fff;
       padding: 10px 16px;
       font-size: 0.84rem;
       margin-top: 4px;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
     }
 
     .btn-sim {
-      background: rgba(14, 9, 29, 0.24);
+      background: rgba(255, 255, 255, 0.14);
       color: var(--text-white);
       border: 1px solid rgba(255, 255, 255, 0.32);
       padding: 8px 12px;
@@ -336,11 +333,10 @@
       border: 2px dashed var(--accent-yellow);
       border-radius: 14px;
       padding: 16px;
-      background: rgba(30, 23, 56, 0.22);
+      background: rgba(30, 23, 56, 0.28);
       backdrop-filter: blur(4px);
       margin: 16px 0;
       text-align: left;
-      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95);
     }
 
     .wristband-top {
@@ -368,8 +364,8 @@
       margin-top: 8px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
-      background: rgba(14, 9, 29, 0.24);
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+      background: rgba(14, 9, 29, 0.28);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
     }
 
     .status-printing {
@@ -394,8 +390,8 @@
     }
 
     .stream-box {
-      background: rgba(0, 0, 0, 0.24);
-      backdrop-filter: blur(3px);
+      background: rgba(0, 0, 0, 0.30);
+      backdrop-filter: blur(4px);
       border-radius: 14px;
       min-height: 195px;
       position: relative;
@@ -405,7 +401,6 @@
       align-items: center;
       justify-content: center;
       border: 1px solid rgba(255, 22, 228, 0.45);
-      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95);
     }
 
     .live-badge {
@@ -436,7 +431,7 @@
     }
 
     .kid-mini-card {
-      background: rgba(14, 9, 29, 0.20);
+      background: rgba(14, 9, 29, 0.26);
       backdrop-filter: blur(4px);
       border-radius: 14px;
       padding: 10px;
@@ -446,7 +441,6 @@
       align-items: center;
       justify-content: center;
       border: 2px solid var(--accent-yellow);
-      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95);
     }
 
     .kid-mini-card img {
@@ -456,7 +450,7 @@
       object-fit: cover;
       border: 3px solid var(--primary-neon);
       margin-bottom: 6px;
-      background: rgba(30, 27, 48, 0.25);
+      background: rgba(30, 27, 48, 0.30);
     }
 
     .child-tabs {
@@ -469,7 +463,7 @@
     .child-tab {
       padding: 8px 16px;
       border-radius: 20px;
-      background: rgba(14, 9, 29, 0.20);
+      background: rgba(14, 9, 29, 0.26);
       font-size: 0.82rem;
       font-weight: 800;
       cursor: pointer;
@@ -480,12 +474,12 @@
     }
 
     .child-tab.active {
-      background: rgba(255, 22, 228, 0.36);
+      background: rgba(255, 22, 228, 0.45);
       border-color: #ff9ef3;
     }
 
     .timer-box {
-      background: rgba(14, 9, 29, 0.20);
+      background: rgba(14, 9, 29, 0.26);
       backdrop-filter: blur(4px);
       border-radius: 12px;
       padding: 12px 14px;
@@ -493,15 +487,14 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.22);
     }
 
     .timer-value {
       font-weight: 900;
       color: var(--accent-green);
       font-size: 1.2rem;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
     }
 
     .footer-reset {
@@ -510,7 +503,7 @@
     }
 
     .footer-reset button {
-      background: rgba(14, 9, 29, 0.22);
+      background: rgba(14, 9, 29, 0.26);
       border: 1px solid rgba(255, 255, 255, 0.3);
       border-radius: 10px;
       padding: 8px 14px;
@@ -519,7 +512,7 @@
       font-size: 0.75rem;
       cursor: pointer;
       font-weight: 600;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
     }
   </style>
 </head>
@@ -531,7 +524,7 @@
 
 <header>
   <div class="brand-header">
-    <img src="trampolim.jpg" alt="Logo Vila Trampolim" class="brand-logo-img" />
+    <img src="trampolim.png" alt="Logo Vila Trampolim" class="brand-logo-img" />
     <div class="subtitle">Check-in Digital • Pulseira QR • Monitoramento</div>
   </div>
 </header>
@@ -567,7 +560,7 @@
           ⚡ Simular Selfie do Responsável
         </button>
         <div class="privacy-notice">
-          🔒 <strong>Uso exclusivo de segurança:</strong> A foto serve para confirmar quem cadastrou e quem pode retirar a criança. <strong>Nunca será divulgada em redes sociais nem exposta ao público.</strong>
+          🔒 <strong>Uso exclusivo de segurança:</strong> A foto confirma quem cadastrou e quem pode retirar a criança. <strong>Nunca será divulgada em redes sociais nem exposta ao público.</strong>
         </div>
       </div>
 
@@ -584,408 +577,4 @@
       <h2 id="child-form-title">Dados da Criança</h2>
 
       <label for="c-name">Nome da Criança</label>
-      <input type="text" id="c-name" value="Lucas Mendes" />
-
-      <label for="c-age">Idade / Data de Nascimento</label>
-      <input type="text" id="c-age" value="6 anos" />
-
-      <label>Condição de Saúde / Atenção Especial</label>
-      <div class="chip-group" id="health-chips">
-        <div class="chip active" data-val="Nenhuma">Nenhuma</div>
-        <div class="chip" data-val="TEA (Autismo)">TEA (Autismo)</div>
-        <div class="chip" data-val="TDAH">TDAH</div>
-        <div class="chip" data-val="Asma">Asma</div>
-        <div class="chip" data-val="Alergia Severa">Alergia Severa</div>
-      </div>
-
-      <label>Restrição Alimentar</label>
-      <div class="chip-group" id="food-chips">
-        <div class="chip active" data-val="Nenhuma">Nenhuma</div>
-        <div class="chip" data-val="APLV / Lactose">APLV / Lactose</div>
-        <div class="chip" data-val="Glúten">Glúten</div>
-        <div class="chip" data-val="Amendoim">Amendoim</div>
-        <div class="chip" data-val="Corantes">Corantes</div>
-      </div>
-
-      <label for="c-pickup">Outra pessoa autorizada a retirar?</label>
-      <input type="text" id="c-pickup" placeholder="Ex: Avó Helena (ou deixe vazio)" />
-
-      <label for="c-package">Tempo de Permanência</label>
-      <select id="c-package">
-        <option value="30 minutos">30 minutos</option>
-        <option value="1 hora" selected>1 hora</option>
-        <option value="2 horas">2 horas</option>
-        <option value="Tempo Livre">Tempo Livre</option>
-      </select>
-
-      <label>Foto de Entrada da Criança</label>
-      <div class="photo-box">
-        <img id="preview-child-photo" class="avatar-preview" src="" alt="Foto Criança" />
-        <input type="file" id="input-child-photo" accept="image/*" capture="user" hidden />
-        <button type="button" class="btn btn-cam" onclick="document.getElementById('input-child-photo').click()">
-          📷 Tirar Foto da Criança
-        </button>
-        <button type="button" class="btn btn-sim" onclick="useMockPhoto('child')">
-          ⚡ Simular Foto da Criança
-        </button>
-        <div class="privacy-notice">
-          🔒 <strong>Privacidade Blindada:</strong> Foto inserida apenas no sistema para vincular à pulseira e conferir na saída. <strong>Não será divulgada em rede social nem exposta ao público.</strong>
-        </div>
-      </div>
-
-      <div class="checkbox-row">
-        <input type="checkbox" id="chk-rules" checked />
-        <label for="chk-rules" style="margin:0; font-weight:600; color:var(--text-white); text-transform:none;">
-          Aceito o <strong>Termo de Responsabilidade</strong> do Vila Trampolim (regras e meias antiderrapantes).
-        </label>
-      </div>
-
-      <div class="checkbox-row">
-        <input type="checkbox" id="chk-lgpd" checked />
-        <label for="chk-lgpd" style="margin:0; font-weight:600; color:var(--text-white); text-transform:none;">
-          Concordo com o uso interno de dados e fotos para segurança e emissão da pulseira (LGPD).
-        </label>
-      </div>
-
-      <button type="button" class="btn btn-primary" onclick="simulateChildComplete()">
-        Concluir Cadastro e Gerar Pulseira ✓
-      </button>
-    </div>
-  </section>
-
-  <!-- TELA 3: IMPRESSÃO DA PULSEIRA -->
-  <section id="screen-loop" class="screen">
-    <div class="card" style="text-align:center;">
-      <span class="step-badge" style="background:rgba(132, 255, 0, 0.2); border-color:var(--accent-green); color:var(--accent-green);">
-        REGISTRADO COM SUCESSO
-      </span>
-      <h2 id="loop-kid-title" style="color:var(--accent-yellow);">Lucas Mendes • 6 anos</h2>
-      <p id="loop-kid-meta" style="color:var(--text-muted); font-size:0.86rem; margin:0;"></p>
-
-      <div id="print-status-pill" class="status-pill status-printing">
-        🖨️ Enviando dados e imprimindo adesivo...
-      </div>
-
-      <div class="wristband-preview">
-        <div style="font-size:0.68rem; font-weight:900; color:var(--primary-neon); margin-bottom:8px; letter-spacing: 1px; text-transform: uppercase;">
-          ADESIVO DA PULSEIRA (VILA TRAMPOLIM)
-        </div>
-        <div class="wristband-top">
-          <div>
-            <strong id="tag-kid-name" style="font-size:1.1rem; display:block; color:#fff;">Lucas Mendes</strong>
-            <span id="tag-kid-info" style="font-size:0.82rem; color:var(--accent-yellow); display:block; font-weight: 700; margin-top:2px;">
-              6 anos • 1 hora
-            </span>
-            <span id="tag-kid-alert" style="font-size:0.75rem; font-weight:800; color:#ff6b6b; display:block; margin-top:5px;"></span>
-          </div>
-          <div class="qr-box" id="qr-container"></div>
-        </div>
-        <div style="font-size:0.66rem; color:var(--text-muted); margin-top:10px; border-top:1px solid rgba(255,255,255,0.18); padding-top:6px;">
-          QR Code aponta para a ficha do cadastro no sistema.
-        </div>
-      </div>
-
-      <button type="button" class="btn btn-outline" style="margin-top:8px;" onclick="addAnotherChild()">
-        + Cadastrar Mais Uma Criança
-      </button>
-
-      <button type="button" class="btn btn-primary" onclick="openHomeScreen()">
-        Acompanhar em Tempo Real →
-      </button>
-    </div>
-  </section>
-
-  <!-- TELA 4: HOME DE MONITORAMENTO -->
-  <section id="screen-home" class="screen">
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h2 style="margin:0; font-size:1.15rem; color: #fff;">Acompanhamento</h2>
-        <span style="font-size:0.72rem; color:var(--accent-green); font-weight:900; letter-spacing:1px;">● AO VIVO</span>
-      </div>
-
-      <div id="home-child-tabs" class="child-tabs"></div>
-
-      <div class="home-grid">
-        <div class="stream-box">
-          <span class="live-badge">● CÂMERA 01</span>
-          <div class="cam-scan-line"></div>
-          <div style="font-size:1.8rem;">📹</div>
-          <div style="font-size:0.8rem; font-weight:800; margin-top:6px; color:var(--accent-yellow);">ÁREA PRINCIPAL</div>
-          <div style="font-size:0.65rem; color:var(--text-muted); text-align:center;">
-            Streaming em tempo real
-          </div>
-        </div>
-
-        <div class="kid-mini-card">
-          <img id="home-kid-photo" src="" alt="Criança" />
-          <strong id="home-kid-name" style="color:var(--accent-yellow);">Lucas</strong>
-          <span id="home-kid-time" style="font-size:0.7rem; color:var(--text-white); font-weight:600;">Entrada: --:--</span>
-          <span id="home-kid-alert-mini" style="margin-top:4px; font-size:0.65rem; font-weight:800; color:#ff6b6b;"></span>
-        </div>
-      </div>
-
-      <div class="timer-box">
-        <div>
-          <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Tempo Restante</div>
-          <div id="home-kid-pkg" style="font-size:0.75rem; font-weight:800; color:var(--primary-neon);">Pacote: 1 hora</div>
-        </div>
-        <div class="timer-value" id="home-countdown">59:59</div>
-      </div>
-
-      <div style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.2); font-size:0.78rem; color:var(--text-muted); display:flex; justify-content:space-between;">
-        <span>Responsável: <strong id="home-parent-name" style="color:#fff;"></strong></span>
-        <span id="home-parent-wa" style="color:var(--accent-yellow); font-weight:700;"></span>
-      </div>
-
-      <button type="button" class="btn btn-outline" style="margin-top:14px;" onclick="addAnotherChild()">
-        + Adicionar Outra Criança
-      </button>
-    </div>
-  </section>
-
-  <div class="footer-reset">
-    <button type="button" onclick="resetDemo()">Reiniciar simulação do início</button>
-  </div>
-
-</div>
-
-<script>
-  function makeAvatarSVG(label, bgColor) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
-      <rect width="160" height="160" rx="80" fill="${bgColor}"/>
-      <circle cx="80" cy="62" r="28" fill="#ffffff" fill-opacity="0.9"/>
-      <path d="M32 138c6-24 26-38 48-38s42 14 48 38" fill="#ffffff" fill-opacity="0.9"/>
-      <text x="80" y="152" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#ffffff" text-anchor="middle">${label}</text>
-    </svg>`;
-    return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
-  }
-
-  const demoState = {
-    sessionId: "VT-" + Math.floor(10000 + Math.random() * 90000),
-    parent: {
-      whatsapp: "(84) 99812-3456",
-      name: "Rafael Mendes",
-      cpf: "045.123.789-00",
-      emergency: "Camila (Mãe) - (84) 99111-2233",
-      photo: makeAvatarSVG("RESPONSÁVEL", "#ff16e4")
-    },
-    children: [],
-    currentChildPhoto: makeAvatarSVG("CRIANÇA", "#ff5722"),
-    activeChildIndex: 0,
-    countdownSeconds: 3600,
-    timerInterval: null
-  };
-
-  document.getElementById("preview-parent-photo").src = demoState.parent.photo;
-  document.getElementById("preview-child-photo").src = demoState.currentChildPhoto;
-
-  function setupChips(containerId) {
-    const box = document.getElementById(containerId);
-    box.querySelectorAll(".chip").forEach(chip => {
-      chip.addEventListener("click", () => {
-        if (chip.dataset.val === "Nenhuma") {
-          box.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-          chip.classList.add("active");
-        } else {
-          box.querySelector('[data-val="Nenhuma"]')?.classList.remove("active");
-          chip.classList.toggle("active");
-          if (!box.querySelector(".chip.active")) {
-            box.querySelector('[data-val="Nenhuma"]')?.classList.add("active");
-          }
-        }
-      });
-    });
-  }
-  setupChips("health-chips");
-  setupChips("food-chips");
-
-  function getSelectedChips(containerId) {
-    return Array.from(document.querySelectorAll(`#${containerId} .chip.active`)).map(c => c.dataset.val);
-  }
-
-  function compressFile(file, callback) {
-    const reader = new FileReader();
-    reader.onload = e => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        const w = 260;
-        canvas.width = w;
-        canvas.height = img.height * (w / img.width);
-        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-        callback(canvas.toDataURL("image/jpeg", 0.7));
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  }
-
-  document.getElementById("input-parent-photo").addEventListener("change", e => {
-    if (e.target.files[0]) {
-      compressFile(e.target.files[0], url => {
-        demoState.parent.photo = url;
-        document.getElementById("preview-parent-photo").src = url;
-      });
-    }
-  });
-
-  document.getElementById("input-child-photo").addEventListener("change", e => {
-    if (e.target.files[0]) {
-      compressFile(e.target.files[0], url => {
-        demoState.currentChildPhoto = url;
-        document.getElementById("preview-child-photo").src = url;
-      });
-    }
-  });
-
-  function useMockPhoto(target) {
-    if (target === "parent") {
-      demoState.parent.photo = makeAvatarSVG("PAI / MÃE", "#ff16e4");
-      document.getElementById("preview-parent-photo").src = demoState.parent.photo;
-    } else {
-      const idx = demoState.children.length + 1;
-      const colors = ["#ff5722", "#0284c7", "#84ff00", "#ff16e4"];
-      demoState.currentChildPhoto = makeAvatarSVG(`CRIANÇA ${idx}`, colors[idx % colors.length]);
-      document.getElementById("preview-child-photo").src = demoState.currentChildPhoto;
-    }
-  }
-
-  function showScreen(id) {
-    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-    document.getElementById(id).classList.add("active");
-    window.scrollTo(0, 0);
-  }
-
-  function simulateParentSave() {
-    demoState.parent.whatsapp = document.getElementById("p-whatsapp").value.trim() || "(84) 99999-9999";
-    demoState.parent.name = document.getElementById("p-name").value.trim() || "Responsável";
-    demoState.parent.cpf = document.getElementById("p-cpf").value.trim() || "000.000.000-00";
-    demoState.parent.emergency = document.getElementById("p-emergency").value.trim() || "Não informado";
-    showScreen("screen-child");
-  }
-
-  function simulateChildComplete() {
-    const name = document.getElementById("c-name").value.trim() || `Criança ${demoState.children.length + 1}`;
-    const age = document.getElementById("c-age").value.trim() || "5 anos";
-    const pickup = document.getElementById("c-pickup").value.trim() || "Apenas responsável";
-    const pkg = document.getElementById("c-package").value;
-    const health = getSelectedChips("health-chips");
-    const food = getSelectedChips("food-chips");
-
-    const now = new Date();
-    const hora = now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-    const childId = "KID_" + (demoState.children.length + 1) + "_" + Math.floor(100 + Math.random() * 900);
-
-    const alerts = [];
-    health.forEach(h => { if (h !== "Nenhuma") alerts.push(h); });
-    food.forEach(f => { if (f !== "Nenhuma") alerts.push("Restrição: " + f); });
-
-    const child = {
-      id: childId,
-      name,
-      age,
-      pickup,
-      pkg,
-      alertsText: alerts.length ? alerts.join(" • ") : "Sem restrições",
-      photo: demoState.currentChildPhoto,
-      entryTime: hora
-    };
-
-    demoState.children.push(child);
-
-    document.getElementById("loop-kid-title").innerText = `${child.name} • ${child.age}`;
-    document.getElementById("loop-kid-meta").innerText = `Pacote: ${child.pkg} • Entrada: ${child.entryTime}`;
-    document.getElementById("tag-kid-name").innerText = child.name;
-    document.getElementById("tag-kid-info").innerText = `${child.age} • ${child.pkg} • ${demoState.sessionId}`;
-    document.getElementById("tag-kid-alert").innerText = child.alertsText !== "Sem restrições" ? "⚠ " + child.alertsText : "";
-
-    const qrBox = document.getElementById("qr-container");
-    qrBox.innerHTML = "";
-    const fichaLink = `${window.location.origin}${window.location.pathname}?sessao=${demoState.sessionId}&ficha=${child.id}`;
-    new QRCode(qrBox, {
-      text: fichaLink,
-      width: 68,
-      height: 68
-    });
-
-    const pill = document.getElementById("print-status-pill");
-    pill.className = "status-pill status-printing";
-    pill.innerText = "🖨️ Enviando dados e imprimindo adesivo...";
-
-    setTimeout(() => {
-      pill.className = "status-pill status-done";
-      pill.innerText = "✓ Cadastro salvo e adesivo impresso!";
-    }, 900);
-
-    showScreen("screen-loop");
-  }
-
-  function addAnotherChild() {
-    const nextNum = demoState.children.length + 1;
-    document.getElementById("c-name").value = `Criança ${nextNum}`;
-    document.getElementById("c-age").value = "4 anos";
-    document.getElementById("c-pickup").value = "";
-    useMockPhoto("child");
-    document.getElementById("child-form-title").innerText = `Dados da ${nextNum}ª Criança`;
-    showScreen("screen-child");
-  }
-
-  function openHomeScreen() {
-    document.getElementById("home-parent-name").innerText = demoState.parent.name;
-    document.getElementById("home-parent-wa").innerText = demoState.parent.whatsapp;
-
-    const tabs = document.getElementById("home-child-tabs");
-    tabs.innerHTML = "";
-
-    demoState.children.forEach((child, idx) => {
-      const btn = document.createElement("div");
-      btn.className = "child-tab" + (idx === demoState.activeChildIndex ? " active" : "");
-      btn.innerText = child.name.split(" ")[0];
-      btn.onclick = () => selectHomeChild(idx);
-      tabs.appendChild(btn);
-    });
-
-    selectHomeChild(demoState.activeChildIndex);
-    startCountdown();
-    showScreen("screen-home");
-  }
-
-  function selectHomeChild(idx) {
-    demoState.activeChildIndex = idx;
-    const child = demoState.children[idx];
-    if (!child) return;
-
-    document.querySelectorAll(".child-tab").forEach((el, i) => {
-      el.classList.toggle("active", i === idx);
-    });
-
-    document.getElementById("home-kid-photo").src = child.photo;
-    document.getElementById("home-kid-name").innerText = child.name.split(" ")[0];
-    document.getElementById("home-kid-time").innerText = `Entrada: ${child.entryTime}`;
-    document.getElementById("home-kid-alert-mini").innerText =
-      child.alertsText !== "Sem restrições" ? "⚠ " + child.alertsText : "";
-    document.getElementById("home-kid-pkg").innerText = `Pacote: ${child.pkg}`;
-  }
-
-  function startCountdown() {
-    if (demoState.timerInterval) clearInterval(demoState.timerInterval);
-    demoState.timerInterval = setInterval(() => {
-      if (demoState.countdownSeconds > 0) demoState.countdownSeconds--;
-      const mins = String(Math.floor(demoState.countdownSeconds / 60)).padStart(2, "0");
-      const secs = String(demoState.countdownSeconds % 60).padStart(2, "0");
-      const el = document.getElementById("home-countdown");
-      if (el) el.innerText = `${mins}:${secs}`;
-    }, 1000);
-  }
-
-  function resetDemo() {
-    demoState.children = [];
-    demoState.activeChildIndex = 0;
-    demoState.countdownSeconds = 3600;
-    demoState.sessionId = "VT-" + Math.floor(10000 + Math.random() * 90000);
-    document.getElementById("child-form-title").innerText = "Dados da Criança";
-    showScreen("screen-parent");
-  }
-</script>
-</body>
-</html>
+      <input type="text
