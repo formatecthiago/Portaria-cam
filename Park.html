@@ -461,7 +461,7 @@
       border: 1px solid rgba(255, 22, 228, 0.45);
     }
 
-    .stream-box img.firebase-frame {
+    .stream-box img#frameImg {
       width: 100%;
       height: 100%;
       min-height: 195px;
@@ -480,6 +480,26 @@
       font-weight: 800;
       padding: 3px 8px;
       border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ffffff;
+      display: inline-block;
+    }
+
+    .status-txt {
+      display: block;
+      margin-top: 6px;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      text-align: center;
+      font-weight: 700;
     }
 
     .cam-scan-line {
@@ -790,15 +810,14 @@
 
       <div class="home-grid">
         <div class="stream-box" id="firebase-camera-box">
-          <span class="live-badge">● CÂMERA 01</span>
-          <img id="stream-firebase-img" class="firebase-frame" alt="Streaming Firebase" />
+          <span class="live-badge"><span class="status-dot" id="statusDot"></span> CÂMERA 01</span>
+          <img id="frameImg" alt="Streaming da Câmera" />
+          <canvas id="canvasFlexRgb565" style="display:none;"></canvas>
           <div id="stream-placeholder">
             <div class="cam-scan-line"></div>
             <div style="font-size:1.8rem;">📹</div>
             <div style="font-size:0.8rem; font-weight:800; margin-top:6px; color:var(--accent-yellow);">ÁREA PRINCIPAL</div>
-            <div style="font-size:0.65rem; color:var(--text-muted); text-align:center;">
-              Aguardando imagem em camera/stream
-            </div>
+            <span class="status-txt" id="statusTxt">Aguardando transmissão...</span>
           </div>
         </div>
 
@@ -841,65 +860,193 @@
 
 <script>
   const FIREBASE_DB_URL = "https://portaria-cam-default-rtdb.firebaseio.com";
-  const FIREBASE_CAMERA_NODE = "camera/stream";
+  const STREAM_NODE_PATH = "camera/stream";
 
-  let rtdb = null;
-  try {
-    if (typeof firebase !== "undefined") {
-      const appName = "portariaCamApp";
-      const existingApp = firebase.apps.find(a => a.name === appName);
-      const camApp = existingApp || firebase.initializeApp({ databaseURL: FIREBASE_DB_URL }, appName);
-      rtdb = camApp.database();
-    }
-  } catch (err) {
-    console.warn("Firebase não inicializado:", err);
+  let database = null;
+  let ultimoFrameId = null;
+  let ultimoFrameValido = "";
+  let renderEmAndamento = false;
+  let framePendente = null;
+
+  function ehImagemValida(src) {
+    if (typeof src !== "string") return false;
+    const trimmed = src.trim();
+    if (!trimmed) return false;
+    if (/^http:\/\/localhost/i.test(trimmed)) return false;
+    return trimmed.startsWith("data:image/") || trimmed.startsWith("https://");
   }
 
-  function extractCameraFrame(data) {
-    if (!data) return "";
-    if (typeof data === "string") return data.trim();
-
-    if (typeof data === "object") {
-      if (typeof data.imagem === "string" && data.imagem.trim()) {
-        return data.imagem.trim();
-      }
-      if (data.latest && typeof data.latest === "object" && typeof data.latest.dados === "string" && data.latest.dados.trim()) {
-        const fmt = (typeof data.latest.formato === "string" && data.latest.formato.trim()) ? data.latest.formato.trim() : "jpeg";
-        const raw = data.latest.dados.trim();
-        return raw.startsWith("data:") ? raw : `data:image/${fmt};base64,${raw}`;
-      }
-      if (typeof data.dados === "string" && data.dados.trim()) {
-        const fmt = (typeof data.formato === "string" && data.formato.trim()) ? data.formato.trim() : "jpeg";
-        const raw = data.dados.trim();
-        return raw.startsWith("data:") ? raw : `data:image/${fmt};base64,${raw}`;
-      }
-      const fallback = data.frame || data.image || data.url || data.base64 || data.foto || "";
-      if (typeof fallback === "string" && fallback.trim()) return fallback.trim();
+  function extrairAlvoStream(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    if (raw.latest && typeof raw.latest === "object") {
+      return {
+        ...raw.latest,
+        imagem: raw.latest.imagem || raw.imagem || ""
+      };
     }
+    return raw;
+  }
+
+  function montarBase64DeBlocos(blocos) {
+    if (!blocos || typeof blocos !== "object") return "";
+    const chavesOrdenadas = Object.keys(blocos).sort((a, b) => Number(a) - Number(b));
+    let concatenado = "";
+    for (const key of chavesOrdenadas) {
+      const blk = blocos[key];
+      if (blk && typeof blk.d === "string") {
+        concatenado += blk.d;
+      } else if (typeof blk === "string") {
+        concatenado += blk;
+      }
+    }
+    return concatenado;
+  }
+
+  function converterRgb565ParaDataUrl(base64Rgb565, largura, altura) {
+    if (!base64Rgb565 || !largura || !altura) return "";
+    const canvas = document.getElementById("canvasFlexRgb565");
+    if (!canvas) return "";
+
+    const binaryStr = atob(base64Rgb565.replace(/\s+/g, ""));
+    const totalPixels = largura * altura;
+    if (binaryStr.length < totalPixels * 2) return "";
+
+    canvas.width = largura;
+    canvas.height = altura;
+    const ctx = canvas.getContext("2d");
+    const imgData = ctx.createImageData(largura, altura);
+    const dst = imgData.data;
+
+    let byteIdx = 0;
+    let dstIdx = 0;
+    for (let i = 0; i < totalPixels; i++) {
+      const b0 = binaryStr.charCodeAt(byteIdx++);
+      const b1 = binaryStr.charCodeAt(byteIdx++);
+      const pixel = (b0 << 8) | b1;
+
+      const r5 = (pixel >> 11) & 0x1f;
+      const g6 = (pixel >> 5) & 0x3f;
+      const b5 = pixel & 0x1f;
+
+      dst[dstIdx++] = (r5 * 255) / 31;
+      dst[dstIdx++] = (g6 * 255) / 63;
+      dst[dstIdx++] = (b5 * 255) / 31;
+      dst[dstIdx++] = 255;
+    }
+
+    ctx.putImageData(imgData, 0, 0);
+    return canvas.toDataURL("image/jpeg", 0.75);
+  }
+
+  function resolverImagemDoNo(alvo) {
+    if (!alvo || typeof alvo !== "object") return "";
+
+    if (ehImagemValida(alvo.imagem)) {
+      return alvo.imagem.trim();
+    }
+
+    if (alvo.formato === "jpeg" && typeof alvo.dados === "string" && alvo.dados.trim()) {
+      const d = alvo.dados.trim();
+      return d.startsWith("data:image/") ? d : `data:image/jpeg;base64,${d}`;
+    }
+
+    if (alvo.meta && alvo.meta.formato === "rgb565" && alvo.blocos) {
+      const base64Blocos = montarBase64DeBlocos(alvo.blocos);
+      const w = Number(alvo.meta.w || alvo.w || 0);
+      const h = Number(alvo.meta.h || alvo.h || 0);
+      return converterRgb565ParaDataUrl(base64Blocos, w, h);
+    }
+
+    if (alvo.formato === "rgb565" && typeof alvo.dados === "string" && alvo.dados.trim()) {
+      const w = Number(alvo.w || (alvo.meta && alvo.meta.w) || 0);
+      const h = Number(alvo.h || (alvo.meta && alvo.meta.h) || 0);
+      return converterRgb565ParaDataUrl(alvo.dados.trim(), w, h);
+    }
+
+    if (typeof alvo.dados === "string" && alvo.dados.trim()) {
+      const d = alvo.dados.trim();
+      if (d.startsWith("data:image/")) return d;
+      return `data:image/jpeg;base64,${d}`;
+    }
+
     return "";
   }
 
-  function updateFirebaseCameraFrame(rawImg) {
-    const imgEl = document.getElementById("stream-firebase-img");
-    const placeholderEl = document.getElementById("stream-placeholder");
-    if (!imgEl || !placeholderEl) return;
+  function atualizarIndicadorStream(ativo, texto) {
+    const statusTxt = document.getElementById("statusTxt");
+    const statusDot = document.getElementById("statusDot");
+    if (statusTxt) statusTxt.innerText = texto;
+    if (statusDot) statusDot.style.background = ativo ? "#84ff00" : "#ffffff";
+  }
 
-    if (rawImg) {
-      const isDataOrHttp = rawImg.startsWith("data:") || rawImg.startsWith("http://") || rawImg.startsWith("https://");
-      imgEl.src = isDataOrHttp ? rawImg : "data:image/jpeg;base64," + rawImg;
-      imgEl.style.display = "block";
-      placeholderEl.style.display = "none";
-    } else {
-      imgEl.style.display = "none";
-      placeholderEl.style.display = "block";
+  function pintarQuadro(dataUrl) {
+    const frameImg = document.getElementById("frameImg");
+    const placeholder = document.getElementById("stream-placeholder");
+    if (!frameImg || !dataUrl) {
+      renderEmAndamento = false;
+      return;
+    }
+
+    ultimoFrameValido = dataUrl;
+    frameImg.src = ultimoFrameValido;
+    frameImg.style.display = "block";
+    if (placeholder) placeholder.style.display = "none";
+    atualizarIndicadorStream(true, "Transmissão Ativa (Ao Vivo)");
+
+    renderEmAndamento = false;
+    if (framePendente) {
+      const proximo = framePendente;
+      framePendente = null;
+      agendarPintura(proximo);
     }
   }
 
-  if (rtdb) {
-    rtdb.ref(FIREBASE_CAMERA_NODE).on("value", (snapshot) => {
-      const frameSrc = extractCameraFrame(snapshot.val());
-      updateFirebaseCameraFrame(frameSrc);
+  function agendarPintura(dataUrl) {
+    if (!dataUrl) return;
+    if (renderEmAndamento) {
+      framePendente = dataUrl;
+      return;
+    }
+    renderEmAndamento = true;
+    requestAnimationFrame(() => pintarQuadro(dataUrl));
+  }
+
+  function iniciarEscutaFirebase() {
+    if (!database) return;
+    const ref = database.ref(STREAM_NODE_PATH);
+    ref.off();
+    ref.on("value", (snapshot) => {
+      const raw = snapshot.val();
+      const alvo = extrairAlvoStream(raw);
+      if (!alvo) return;
+
+      const ts = alvo.ts !== undefined ? alvo.ts : alvo.timestamp;
+      const frameId = alvo.frame !== undefined && ts !== undefined
+        ? `${alvo.frame}_${ts}`
+        : (ts !== undefined ? String(ts) : (alvo.frame !== undefined ? String(alvo.frame) : null));
+
+      if (frameId && frameId === ultimoFrameId && ultimoFrameValido) {
+        return;
+      }
+
+      const imagemResolvida = resolverImagemDoNo(alvo);
+      if (imagemResolvida) {
+        if (frameId) ultimoFrameId = frameId;
+        agendarPintura(imagemResolvida);
+      }
     });
+  }
+
+  try {
+    if (typeof firebase !== "undefined") {
+      const appName = "vilaTrampolimCamApp";
+      const existingApp = firebase.apps.find(a => a.name === appName);
+      const app = existingApp || firebase.initializeApp({ databaseURL: FIREBASE_DB_URL }, appName);
+      database = app.database();
+      iniciarEscutaFirebase();
+    }
+  } catch (err) {
+    console.warn("Erro ao iniciar Firebase:", err);
   }
 
   function randInt(min, max) {
@@ -1149,9 +1296,9 @@
     sessionState.hasActiveSession = true;
     updateSessionButtonState();
 
-    if (rtdb) {
-      rtdb.ref(`vila_trampolim/sessoes/${sessionState.sessionId}/responsavel`).set(sessionState.parent).catch(() => {});
-      rtdb.ref(`vila_trampolim/sessoes/${sessionState.sessionId}/criancas/${childId}`).set(childRecord).catch(() => {});
+    if (database) {
+      database.ref(`vila_trampolim/sessoes/${sessionState.sessionId}/responsavel`).set(sessionState.parent).catch(() => {});
+      database.ref(`vila_trampolim/sessoes/${sessionState.sessionId}/criancas/${childId}`).set(childRecord).catch(() => {});
     }
 
     document.getElementById("loop-kid-title").innerText = `${childRecord.nome} • ${childRecord.idade}`;
@@ -1262,8 +1409,8 @@
     const statusEl = document.getElementById(`call-status-${child.id}`);
     if (statusEl) statusEl.innerText = child.chamadoMsg;
 
-    if (rtdb) {
-      rtdb.ref(`vila_trampolim/chamados/${child.id}`).set({
+    if (database) {
+      database.ref(`vila_trampolim/chamados/${child.id}`).set({
         sessaoId: sessionState.sessionId,
         criancaId: child.id,
         nomeCrianca: child.nome,
@@ -1281,6 +1428,7 @@
   function openHomeScreen() {
     if (!sessionState.children.length) return;
 
+    iniciarEscutaFirebase();
     document.getElementById("home-parent-name").innerText = sessionState.parent.name;
     document.getElementById("home-parent-wa").innerText = sessionState.parent.whatsapp;
 
