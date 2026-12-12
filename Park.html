@@ -34,7 +34,7 @@
       padding-bottom: 60px;
       min-height: 100vh;
       background:
-        linear-gradient(rgba(14, 9, 29, 0.36), rgba(14, 9, 29, 0.44)),
+        linear-gradient(rgba(14, 9, 29, 0.28), rgba(14, 9, 29, 0.36)),
         url('Fullbackground.jpg') no-repeat center center scroll;
       background-size: cover;
     }
@@ -96,6 +96,42 @@
       margin-bottom: 16px;
     }
 
+    /* Tela Inicial: menos translucidez e foco direto */
+    .welcome-card {
+      background: rgba(18, 12, 38, 0.22);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      text-align: center;
+      padding: 28px 20px;
+      border-color: rgba(255, 22, 228, 0.45);
+    }
+
+    .welcome-tagline {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #ffffff;
+      margin: 18px 0 0;
+      line-height: 1.35;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+    }
+
+    .btn-session-disabled {
+      background: rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.45);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      cursor: not-allowed;
+      text-shadow: none;
+    }
+
+    .btn-session-active {
+      background: #22c55e;
+      color: #07190d;
+      border: 2px solid #84ff00;
+      cursor: pointer;
+      box-shadow: 0 6px 22px rgba(34, 197, 94, 0.55);
+      text-shadow: none;
+    }
+
     .step-badge {
       display: inline-block;
       background: rgba(255, 22, 228, 0.25);
@@ -117,60 +153,6 @@
       font-weight: 900;
       color: #ffffff;
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
-    }
-
-    /* Tela Inicial (Boas-vindas) */
-    .welcome-card {
-      text-align: center;
-      padding: 26px 20px;
-    }
-
-    .welcome-hero-logo {
-      width: 100%;
-      max-width: 320px;
-      max-height: 110px;
-      object-fit: contain;
-      margin: 8px auto 14px;
-      display: block;
-      filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.85));
-    }
-
-    .hero-headline {
-      font-size: 1.45rem;
-      font-weight: 900;
-      line-height: 1.25;
-      color: var(--accent-yellow);
-      margin: 8px 0 12px;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
-    }
-
-    .hero-copy {
-      font-size: 0.9rem;
-      font-weight: 600;
-      line-height: 1.5;
-      color: #ffffff;
-      margin: 0 0 16px;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
-    }
-
-    .safety-highlights {
-      display: grid;
-      gap: 8px;
-      text-align: left;
-      margin-bottom: 18px;
-    }
-
-    .safety-item {
-      background: rgba(14, 9, 29, 0.42);
-      backdrop-filter: blur(5px);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      border-left: 4px solid var(--accent-green);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #ffffff;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
     }
 
     label {
@@ -328,6 +310,14 @@
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
     }
 
+    .btn-call-end {
+      background: linear-gradient(135deg, rgba(255, 22, 228, 0.88), rgba(255, 87, 34, 0.88));
+      color: #ffffff;
+      border: 2px solid #ff9ef3;
+      box-shadow: 0 4px 16px rgba(255, 22, 228, 0.35);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    }
+
     .btn-cam {
       background: linear-gradient(135deg, rgba(255, 22, 228, 0.88), rgba(255, 87, 34, 0.88));
       color: #fff;
@@ -400,7 +390,6 @@
       border: 1px solid var(--accent-green);
     }
 
-    /* Lista de Crianças da Responsabilidade com Nome + Tempo Real Abaixo */
     .children-roster {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
@@ -535,6 +524,78 @@
       font-size: 1.2rem;
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
     }
+
+    /* Painel Chamar Criança / Encerrar */
+    .call-end-panel {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(14, 9, 29, 0.48);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 22, 228, 0.45);
+    }
+
+    .call-end-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      margin-top: 10px;
+    }
+
+    .call-end-info strong {
+      display: block;
+      font-size: 0.9rem;
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+    }
+
+    .call-end-info span {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-yellow);
+      margin-top: 2px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+    }
+
+    .call-end-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-mini {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .btn-call-action {
+      background: var(--accent-yellow);
+      color: #0e091d;
+    }
+
+    .btn-end-action {
+      background: #ef4444;
+      color: #ffffff;
+    }
+
+    .dispatch-log {
+      margin-top: 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent-green);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+    }
   </style>
 </head>
 <body>
@@ -548,29 +609,20 @@
 
 <div class="container">
 
-  <!-- TELA 0: INÍCIO / BOAS-VINDAS -->
+  <!-- TELA 0: BOAS-VINDAS -->
   <section id="screen-welcome" class="screen active">
     <div class="card welcome-card">
-      <span class="step-badge">BEM-VINDO AO VILA TRAMPOLIM</span>
-      <img src="trampolim.png" alt="Vila Trampolim" class="welcome-hero-logo" />
-      <h2 class="hero-headline">Aqui sua criança brinca com segurança e diversão!</h2>
-      <p class="hero-copy">
-        Entrada sem filas, pulseira com QR Code, conferência na retirada e acompanhamento em tempo real.
-      </p>
-
-      <div class="safety-highlights">
-        <div class="safety-item">✓ Controle rigoroso de entrada e saída com foto de segurança</div>
-        <div class="safety-item">✓ Registro de alergias, restrições alimentares e tempo de brincadeira</div>
-        <div class="safety-item">✓ Acompanhamento ao vivo direto no celular do responsável</div>
-      </div>
-
       <button type="button" class="btn btn-primary" onclick="startQuickRegister()">
-        Cadastro Rápido →
+        Cadastro Rápido
       </button>
 
-      <button type="button" id="btn-go-active-home" class="btn btn-outline" style="display:none;" onclick="openHomeScreen()">
-        Ver Acompanhamento Ativo
+      <button type="button" id="btn-go-session" class="btn btn-session-disabled" disabled onclick="openHomeScreen()">
+        Ir para Sessão
       </button>
+
+      <div class="welcome-tagline">
+        Aqui sua criança brinca com segurança.
+      </div>
     </div>
   </section>
 
@@ -726,7 +778,6 @@
         <span style="font-size:0.72rem; color:var(--accent-green); font-weight:900; letter-spacing:1px; text-shadow:0 1px 4px rgba(0,0,0,0.9);">● TEMPO REAL</span>
       </div>
 
-      <!-- Cards das crianças sob responsabilidade: nome + tempo real abaixo -->
       <div id="home-child-roster" class="children-roster"></div>
 
       <div class="home-grid">
@@ -761,7 +812,19 @@
         <span id="home-parent-wa" style="color:var(--accent-yellow); font-weight:700;"></span>
       </div>
 
-      <button type="button" class="btn btn-outline" style="margin-top:14px;" onclick="addAnotherChild()">
+      <button type="button" class="btn btn-call-end" onclick="toggleCallEndPanel()">
+        Chamar Criança / Encerrar
+      </button>
+
+      <div id="call-end-panel" class="call-end-panel" style="display:none;">
+        <div style="font-size:0.78rem; font-weight:900; color:var(--accent-yellow); text-transform:uppercase; letter-spacing:0.5px;">
+          Enviar para Monitor e Administrador
+        </div>
+        <div id="call-end-list"></div>
+        <div id="dispatch-log" class="dispatch-log"></div>
+      </div>
+
+      <button type="button" class="btn btn-outline" style="margin-top:12px;" onclick="addAnotherChild()">
         + Adicionar Outra Criança
       </button>
     </div>
@@ -809,6 +872,7 @@
 
   const sessionState = {
     sessionId: "SESSAO_" + Date.now(),
+    sessionOpen: false,
     parent: {
       whatsapp: "",
       name: "",
@@ -819,8 +883,20 @@
     children: [],
     currentChildPhoto: "",
     activeChildIndex: 0,
-    realtimeInterval: null
+    realtimeInterval: null,
+    chamadosMonitor: []
   };
+
+  function updateSessionButtonState() {
+    const btn = document.getElementById("btn-go-session");
+    if (sessionState.sessionOpen && sessionState.children.length > 0) {
+      btn.disabled = false;
+      btn.className = "btn btn-session-active";
+    } else {
+      btn.disabled = true;
+      btn.className = "btn btn-session-disabled";
+    }
+  }
 
   function setupChips(containerId) {
     const box = document.getElementById(containerId);
@@ -893,7 +969,7 @@
   }
 
   function startQuickRegister() {
-    if (sessionState.parent.name && sessionState.parent.cpf) {
+    if (sessionState.parent.name && sessionState.parent.cpf && sessionState.parent.photoBase64) {
       showScreen("screen-child");
     } else {
       showScreen("screen-parent");
@@ -941,7 +1017,7 @@
   }
 
   function getRemainingSeconds(child) {
-    if (!child || !child.endTimestamp) return 0;
+    if (!child || child.status === "encerrado" || !child.endTimestamp) return 0;
     return Math.max(0, Math.floor((child.endTimestamp - Date.now()) / 1000));
   }
 
@@ -992,11 +1068,13 @@
       alertsText: alerts.length ? alerts.join(" • ") : "Sem restrições",
       fotoBase64: sessionState.currentChildPhoto,
       entradaHora: horaFormatada,
-      status: "ativo"
+      status: "ativo",
+      estadoChamado: "Brincando"
     };
 
     sessionState.children.push(childRecord);
-    document.getElementById("btn-go-active-home").style.display = "block";
+    sessionState.sessionOpen = true;
+    updateSessionButtonState();
 
     document.getElementById("loop-kid-title").innerText = `${childRecord.nome} • ${childRecord.idade}`;
     document.getElementById("loop-kid-meta").innerText = `Tempo: ${childRecord.pacote} • Entrada: ${childRecord.entradaHora}`;
@@ -1047,7 +1125,9 @@
       card.onclick = () => selectHomeChild(idx);
 
       const firstName = child.nome.split(" ")[0];
-      const remTime = formatSecondsMMSS(getRemainingSeconds(child));
+      const remTime = child.status === "encerrado"
+        ? "ENCERRADO"
+        : formatSecondsMMSS(getRemainingSeconds(child));
 
       card.innerHTML = `
         <span class="roster-name">${firstName}</span>
@@ -1058,8 +1138,7 @@
   }
 
   function openHomeScreen() {
-    if (!sessionState.children.length) {
-      showScreen("screen-welcome");
+    if (!sessionState.sessionOpen || !sessionState.children.length) {
       return;
     }
 
@@ -1067,6 +1146,7 @@
     document.getElementById("home-parent-wa").innerText = sessionState.parent.whatsapp;
 
     renderChildRoster();
+    renderCallEndList();
     selectHomeChild(sessionState.activeChildIndex);
     startRealtimeSync();
     showScreen("screen-home");
@@ -1086,24 +1166,27 @@
     document.getElementById("home-kid-time").innerText = `Entrada: ${child.entradaHora}`;
     document.getElementById("home-kid-alert-mini").innerText =
       child.alertsText !== "Sem restrições" ? "⚠ " + child.alertsText : "";
-    document.getElementById("home-kid-pkg").innerText = `Tempo: ${child.pacote}`;
+    document.getElementById("home-kid-pkg").innerText = `${child.pacote} • ${child.estadoChamado}`;
 
     refreshAllTimers();
   }
 
   function refreshAllTimers() {
     sessionState.children.forEach((child) => {
-      const remSec = getRemainingSeconds(child);
       const rosterTimerEl = document.getElementById(`roster-time-${child.id}`);
       if (rosterTimerEl) {
-        rosterTimerEl.innerText = formatSecondsMMSS(remSec);
+        rosterTimerEl.innerText = child.status === "encerrado"
+          ? "ENCERRADO"
+          : formatSecondsMMSS(getRemainingSeconds(child));
       }
     });
 
     const activeChild = sessionState.children[sessionState.activeChildIndex];
     const mainTimerEl = document.getElementById("home-countdown");
     if (activeChild && mainTimerEl) {
-      mainTimerEl.innerText = formatSecondsMMSS(getRemainingSeconds(activeChild));
+      mainTimerEl.innerText = activeChild.status === "encerrado"
+        ? "00:00"
+        : formatSecondsMMSS(getRemainingSeconds(activeChild));
     }
   }
 
@@ -1111,6 +1194,76 @@
     if (sessionState.realtimeInterval) clearInterval(sessionState.realtimeInterval);
     refreshAllTimers();
     sessionState.realtimeInterval = setInterval(refreshAllTimers, 1000);
+  }
+
+  function toggleCallEndPanel() {
+    const panel = document.getElementById("call-end-panel");
+    const isHidden = panel.style.display === "none";
+    panel.style.display = isHidden ? "block" : "none";
+    if (isHidden) {
+      renderCallEndList();
+    }
+  }
+
+  function renderCallEndList() {
+    const listEl = document.getElementById("call-end-list");
+    listEl.innerHTML = "";
+
+    sessionState.children.forEach((child, idx) => {
+      const row = document.createElement("div");
+      row.className = "call-end-row";
+
+      row.innerHTML = `
+        <div class="call-end-info">
+          <strong>${child.nome}</strong>
+          <span>Status: ${child.estadoChamado}</span>
+        </div>
+        <div class="call-end-actions">
+          <button type="button" class="btn-mini btn-call-action" onclick="dispatchAction(${idx}, 'chamar')">
+            Chamar
+          </button>
+          <button type="button" class="btn-mini btn-end-action" onclick="dispatchAction(${idx}, 'encerrar')">
+            Encerrar
+          </button>
+        </div>
+      `;
+      listEl.appendChild(row);
+    });
+  }
+
+  function dispatchAction(idx, tipo) {
+    const child = sessionState.children[idx];
+    if (!child) return;
+
+    const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    let mensagem = "";
+
+    if (tipo === "chamar") {
+      child.estadoChamado = "Responsável chamando";
+      mensagem = `Responsável de ${child.nome} está chamando a criança para ir até o responsável.`;
+    } else {
+      child.estadoChamado = "Encerrando antes do tempo";
+      child.status = "encerrado";
+      child.endTimestamp = Date.now();
+      mensagem = `Responsável de ${child.nome} está encerrando o tempo da criança antes do término.`;
+    }
+
+    const registro = {
+      sessaoId: sessionState.sessionId,
+      responsavel: sessionState.parent.name,
+      crianca: child.nome,
+      tipo,
+      mensagem,
+      hora,
+      destino: ["monitor", "administrador"]
+    };
+
+    sessionState.chamadosMonitor.push(registro);
+    document.getElementById("dispatch-log").innerText =
+      `[${hora}] Enviado ao monitor e administrador: ${mensagem}`;
+
+    renderCallEndList();
+    selectHomeChild(sessionState.activeChildIndex);
   }
 </script>
 </body>
