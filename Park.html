@@ -8,15 +8,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,600;0,800;0,900;1,800&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 
   <style>
     :root {
       --primary-neon: #ff16e4;
       --primary-orange: #ff5722;
       --accent-yellow: #ffd15c;
-      --accent-green: #84ff00;
+      --accent-green: #22c55e;
+      --neon-green: #84ff00;
       --bg-dark: #0e091d;
-      --glass-card: rgba(18, 12, 38, 0.42);
+      --glass-card: rgba(18, 12, 38, 0.44);
       --glass-field: rgba(14, 9, 29, 0.36);
       --glass-border: rgba(255, 22, 228, 0.38);
       --text-white: #ffffff;
@@ -31,10 +34,10 @@
     body {
       margin: 0;
       color: var(--text-white);
-      padding-bottom: 60px;
+      padding-bottom: 40px;
       min-height: 100vh;
       background:
-        linear-gradient(rgba(14, 9, 29, 0.28), rgba(14, 9, 29, 0.36)),
+        linear-gradient(rgba(14, 9, 29, 0.36), rgba(14, 9, 29, 0.44)),
         url('Fullbackground.jpg') no-repeat center center scroll;
       background-size: cover;
     }
@@ -43,7 +46,7 @@
       background: rgba(14, 9, 29, 0.48);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      padding: 14px 16px 12px;
+      padding: 12px 16px;
       text-align: center;
       position: sticky;
       top: 0;
@@ -57,13 +60,13 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 4px;
     }
 
     .brand-logo-img {
       width: 100%;
       max-width: 340px;
-      max-height: 82px;
+      max-height: 78px;
       height: auto;
       object-fit: contain;
       display: block;
@@ -71,7 +74,7 @@
     }
 
     .subtitle {
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       color: var(--accent-yellow);
       font-weight: 800;
       text-transform: uppercase;
@@ -96,40 +99,26 @@
       margin-bottom: 16px;
     }
 
-    /* Tela Inicial: menos translucidez e foco direto */
     .welcome-card {
       background: rgba(18, 12, 38, 0.22);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       text-align: center;
       padding: 28px 20px;
-      border-color: rgba(255, 22, 228, 0.45);
+      min-height: 68vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
 
-    .welcome-tagline {
-      font-size: 1.15rem;
+    .welcome-slogan {
+      margin-top: 24px;
+      font-size: 1.35rem;
       font-weight: 900;
-      color: #ffffff;
-      margin: 18px 0 0;
-      line-height: 1.35;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
-    }
-
-    .btn-session-disabled {
-      background: rgba(255, 255, 255, 0.14);
-      color: rgba(255, 255, 255, 0.45);
-      border: 2px solid rgba(255, 255, 255, 0.2);
-      cursor: not-allowed;
-      text-shadow: none;
-    }
-
-    .btn-session-active {
-      background: #22c55e;
-      color: #07190d;
-      border: 2px solid #84ff00;
-      cursor: pointer;
-      box-shadow: 0 6px 22px rgba(34, 197, 94, 0.55);
-      text-shadow: none;
+      line-height: 1.25;
+      color: var(--accent-yellow);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95), 0 0 18px rgba(0, 0, 0, 0.85);
     }
 
     .step-badge {
@@ -303,6 +292,24 @@
       transform: scale(0.98);
     }
 
+    .btn-session-locked {
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(4px);
+      color: rgba(255, 255, 255, 0.45);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-session-active {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #ffffff;
+      border: 2px solid #86efac;
+      cursor: pointer;
+      box-shadow: 0 6px 22px rgba(34, 197, 94, 0.55);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+    }
+
     .btn-outline {
       background: rgba(14, 9, 29, 0.36);
       color: var(--accent-yellow);
@@ -310,12 +317,10 @@
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
     }
 
-    .btn-call-end {
-      background: linear-gradient(135deg, rgba(255, 22, 228, 0.88), rgba(255, 87, 34, 0.88));
+    .btn-call-action {
+      background: linear-gradient(135deg, var(--primary-neon), var(--primary-orange));
       color: #ffffff;
-      border: 2px solid #ff9ef3;
       box-shadow: 0 4px 16px rgba(255, 22, 228, 0.35);
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
     }
 
     .btn-cam {
@@ -386,8 +391,8 @@
     }
 
     .status-done {
-      color: var(--accent-green);
-      border: 1px solid var(--accent-green);
+      color: var(--neon-green);
+      border: 1px solid var(--neon-green);
     }
 
     .children-roster {
@@ -425,7 +430,7 @@
     .roster-live-time {
       font-size: 0.86rem;
       font-weight: 900;
-      color: var(--accent-green);
+      color: var(--neon-green);
       display: block;
       margin-top: 3px;
       text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
@@ -456,10 +461,19 @@
       border: 1px solid rgba(255, 22, 228, 0.45);
     }
 
+    .stream-box img.firebase-frame {
+      width: 100%;
+      height: 100%;
+      min-height: 195px;
+      object-fit: cover;
+      display: none;
+    }
+
     .live-badge {
       position: absolute;
       top: 8px;
       left: 8px;
+      z-index: 2;
       background: #dc2626;
       color: #fff;
       font-size: 0.68rem;
@@ -520,50 +534,52 @@
 
     .timer-value {
       font-weight: 900;
-      color: var(--accent-green);
+      color: var(--neon-green);
       font-size: 1.2rem;
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
     }
 
-    /* Painel Chamar Criança / Encerrar */
-    .call-end-panel {
+    .call-panel {
       margin-top: 14px;
       padding: 14px;
       border-radius: 14px;
       background: rgba(14, 9, 29, 0.48);
       backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 22, 228, 0.45);
+      border: 1px solid var(--primary-neon);
+      display: none;
     }
 
-    .call-end-row {
+    .call-panel.open {
+      display: block;
+    }
+
+    .call-child-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       padding: 10px;
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.16);
-      margin-top: 10px;
+      margin-bottom: 8px;
     }
 
-    .call-end-info strong {
+    .call-child-info strong {
       display: block;
       font-size: 0.9rem;
-      color: #ffffff;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+      color: #fff;
     }
 
-    .call-end-info span {
+    .call-child-info span {
       display: block;
       font-size: 0.72rem;
-      font-weight: 700;
       color: var(--accent-yellow);
+      font-weight: 700;
       margin-top: 2px;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
     }
 
-    .call-end-actions {
+    .call-btns {
       display: flex;
       gap: 6px;
       flex-shrink: 0;
@@ -571,30 +587,22 @@
 
     .btn-mini {
       padding: 8px 10px;
-      border-radius: 10px;
       border: none;
+      border-radius: 10px;
       font-size: 0.72rem;
       font-weight: 900;
       text-transform: uppercase;
       cursor: pointer;
     }
 
-    .btn-call-action {
+    .btn-call-kid {
       background: var(--accent-yellow);
       color: #0e091d;
     }
 
-    .btn-end-action {
+    .btn-end-kid {
       background: #ef4444;
       color: #ffffff;
-    }
-
-    .dispatch-log {
-      margin-top: 10px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--accent-green);
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
     }
   </style>
 </head>
@@ -616,12 +624,12 @@
         Cadastro Rápido
       </button>
 
-      <button type="button" id="btn-go-session" class="btn btn-session-disabled" disabled onclick="openHomeScreen()">
+      <button type="button" id="btn-go-session" class="btn btn-session-locked" disabled onclick="handleGoToSession()">
         Ir para Sessão
       </button>
 
-      <div class="welcome-tagline">
-        Aqui sua criança brinca com segurança.
+      <div class="welcome-slogan">
+        Aqui sua criança brinca com segurança
       </div>
     </div>
   </section>
@@ -733,7 +741,7 @@
   <!-- TELA 3: CONFIRMAÇÃO, ADESIVO QR E LOOP -->
   <section id="screen-loop" class="screen">
     <div class="card" style="text-align:center;">
-      <span class="step-badge" style="background:rgba(132, 255, 0, 0.2); border-color:var(--accent-green); color:var(--accent-green);">
+      <span class="step-badge" style="background:rgba(132, 255, 0, 0.2); border-color:var(--neon-green); color:var(--neon-green);">
         CADASTRO CONCLUÍDO
       </span>
       <h2 id="loop-kid-title" style="color:var(--accent-yellow);"></h2>
@@ -775,19 +783,22 @@
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <h2 style="margin:0; font-size:1.15rem; color: #fff;">Acompanhamento</h2>
-        <span style="font-size:0.72rem; color:var(--accent-green); font-weight:900; letter-spacing:1px; text-shadow:0 1px 4px rgba(0,0,0,0.9);">● TEMPO REAL</span>
+        <span style="font-size:0.72rem; color:var(--neon-green); font-weight:900; letter-spacing:1px; text-shadow:0 1px 4px rgba(0,0,0,0.9);">● TEMPO REAL</span>
       </div>
 
       <div id="home-child-roster" class="children-roster"></div>
 
       <div class="home-grid">
-        <div class="stream-box">
+        <div class="stream-box" id="firebase-camera-box">
           <span class="live-badge">● CÂMERA 01</span>
-          <div class="cam-scan-line"></div>
-          <div style="font-size:1.8rem;">📹</div>
-          <div style="font-size:0.8rem; font-weight:800; margin-top:6px; color:var(--accent-yellow);">ÁREA PRINCIPAL</div>
-          <div style="font-size:0.65rem; color:var(--text-muted); text-align:center;">
-            Streaming em tempo real
+          <img id="stream-firebase-img" class="firebase-frame" alt="Streaming Firebase" />
+          <div id="stream-placeholder">
+            <div class="cam-scan-line"></div>
+            <div style="font-size:1.8rem;">📹</div>
+            <div style="font-size:0.8rem; font-weight:800; margin-top:6px; color:var(--accent-yellow);">ÁREA PRINCIPAL</div>
+            <div style="font-size:0.65rem; color:var(--text-muted); text-align:center;">
+              Aguardando imagem no Firebase
+            </div>
           </div>
         </div>
 
@@ -812,19 +823,15 @@
         <span id="home-parent-wa" style="color:var(--accent-yellow); font-weight:700;"></span>
       </div>
 
-      <button type="button" class="btn btn-call-end" onclick="toggleCallEndPanel()">
-        Chamar Criança / Encerrar
+      <button type="button" class="btn btn-call-action" onclick="toggleCallPanel()">
+        📣 Chamar Criança / Encerrar
       </button>
 
-      <div id="call-end-panel" class="call-end-panel" style="display:none;">
-        <div style="font-size:0.78rem; font-weight:900; color:var(--accent-yellow); text-transform:uppercase; letter-spacing:0.5px;">
-          Enviar para Monitor e Administrador
-        </div>
-        <div id="call-end-list"></div>
-        <div id="dispatch-log" class="dispatch-log"></div>
+      <div id="call-panel" class="call-panel">
+        <div id="call-children-list"></div>
       </div>
 
-      <button type="button" class="btn btn-outline" style="margin-top:12px;" onclick="addAnotherChild()">
+      <button type="button" class="btn btn-outline" onclick="addAnotherChild()">
         + Adicionar Outra Criança
       </button>
     </div>
@@ -833,6 +840,59 @@
 </div>
 
 <script>
+  const FIREBASE_DB_URL = "https://portaria-cam-default-rtdb.firebaseio.com";
+  // Altere para o nome do nó da câmera caso não esteja na raiz (ex: "camera" ou "cam01")
+  const FIREBASE_CAMERA_NODE = "/";
+
+  let rtdb = null;
+  try {
+    if (typeof firebase !== "undefined") {
+      const appName = "portariaCamApp";
+      const existingApp = firebase.apps.find(a => a.name === appName);
+      const camApp = existingApp || firebase.initializeApp({ databaseURL: FIREBASE_DB_URL }, appName);
+      rtdb = camApp.database();
+    }
+  } catch (err) {
+    console.warn("Firebase não inicializado:", err);
+  }
+
+  function extractImageFromFirebaseValue(val) {
+    if (!val) return "";
+    if (typeof val === "string") return val.trim();
+    if (typeof val === "object") {
+      const candidate = val.imagem || val.frame || val.image || val.url || val.base64 || val.foto || "";
+      if (typeof candidate === "string" && candidate.trim()) return candidate.trim();
+      for (const key of Object.keys(val)) {
+        const nested = extractImageFromFirebaseValue(val[key]);
+        if (nested) return nested;
+      }
+    }
+    return "";
+  }
+
+  function updateFirebaseCameraFrame(rawImg) {
+    const imgEl = document.getElementById("stream-firebase-img");
+    const placeholderEl = document.getElementById("stream-placeholder");
+    if (!imgEl || !placeholderEl) return;
+
+    if (rawImg) {
+      const isDataOrHttp = rawImg.startsWith("data:") || rawImg.startsWith("http://") || rawImg.startsWith("https://");
+      imgEl.src = isDataOrHttp ? rawImg : "data:image/jpeg;base64," + rawImg;
+      imgEl.style.display = "block";
+      placeholderEl.style.display = "none";
+    } else {
+      imgEl.style.display = "none";
+      placeholderEl.style.display = "block";
+    }
+  }
+
+  if (rtdb) {
+    rtdb.ref(FIREBASE_CAMERA_NODE).on("value", (snapshot) => {
+      const rawImg = extractImageFromFirebaseValue(snapshot.val());
+      updateFirebaseCameraFrame(rawImg);
+    });
+  }
+
   function randInt(min, max) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
   }
@@ -871,8 +931,8 @@
   fillRandomChildDefaults(0);
 
   const sessionState = {
+    hasActiveSession: false,
     sessionId: "SESSAO_" + Date.now(),
-    sessionOpen: false,
     parent: {
       whatsapp: "",
       name: "",
@@ -883,19 +943,23 @@
     children: [],
     currentChildPhoto: "",
     activeChildIndex: 0,
-    realtimeInterval: null,
-    chamadosMonitor: []
+    realtimeInterval: null
   };
 
   function updateSessionButtonState() {
     const btn = document.getElementById("btn-go-session");
-    if (sessionState.sessionOpen && sessionState.children.length > 0) {
+    if (sessionState.hasActiveSession && sessionState.children.length > 0) {
       btn.disabled = false;
       btn.className = "btn btn-session-active";
     } else {
       btn.disabled = true;
-      btn.className = "btn btn-session-disabled";
+      btn.className = "btn btn-session-locked";
     }
+  }
+
+  function handleGoToSession() {
+    if (!sessionState.hasActiveSession || !sessionState.children.length) return;
+    openHomeScreen();
   }
 
   function setupChips(containerId) {
@@ -969,7 +1033,7 @@
   }
 
   function startQuickRegister() {
-    if (sessionState.parent.name && sessionState.parent.cpf && sessionState.parent.photoBase64) {
+    if (sessionState.parent.name && sessionState.parent.cpf) {
       showScreen("screen-child");
     } else {
       showScreen("screen-parent");
@@ -1017,7 +1081,7 @@
   }
 
   function getRemainingSeconds(child) {
-    if (!child || child.status === "encerrado" || !child.endTimestamp) return 0;
+    if (!child || !child.endTimestamp || child.chamadoStatus === "ENCERRANDO") return 0;
     return Math.max(0, Math.floor((child.endTimestamp - Date.now()) / 1000));
   }
 
@@ -1068,13 +1132,18 @@
       alertsText: alerts.length ? alerts.join(" • ") : "Sem restrições",
       fotoBase64: sessionState.currentChildPhoto,
       entradaHora: horaFormatada,
-      status: "ativo",
-      estadoChamado: "Brincando"
+      chamadoStatus: "ATIVO",
+      chamadoMsg: "Brincando normalmente"
     };
 
     sessionState.children.push(childRecord);
-    sessionState.sessionOpen = true;
+    sessionState.hasActiveSession = true;
     updateSessionButtonState();
+
+    if (rtdb) {
+      rtdb.ref(`vila_trampolim/sessoes/${sessionState.sessionId}/responsavel`).set(sessionState.parent).catch(() => {});
+      rtdb.ref(`vila_trampolim/sessoes/${sessionState.sessionId}/criancas/${childId}`).set(childRecord).catch(() => {});
+    }
 
     document.getElementById("loop-kid-title").innerText = `${childRecord.nome} • ${childRecord.idade}`;
     document.getElementById("loop-kid-meta").innerText = `Tempo: ${childRecord.pacote} • Entrada: ${childRecord.entradaHora}`;
@@ -1125,7 +1194,7 @@
       card.onclick = () => selectHomeChild(idx);
 
       const firstName = child.nome.split(" ")[0];
-      const remTime = child.status === "encerrado"
+      const remTime = child.chamadoStatus === "ENCERRANDO"
         ? "ENCERRADO"
         : formatSecondsMMSS(getRemainingSeconds(child));
 
@@ -1137,17 +1206,80 @@
     });
   }
 
-  function openHomeScreen() {
-    if (!sessionState.sessionOpen || !sessionState.children.length) {
-      return;
+  function toggleCallPanel() {
+    const panel = document.getElementById("call-panel");
+    panel.classList.toggle("open");
+    if (panel.classList.contains("open")) {
+      renderCallChildrenList();
     }
+  }
+
+  function renderCallChildrenList() {
+    const list = document.getElementById("call-children-list");
+    list.innerHTML = "";
+
+    sessionState.children.forEach((child, idx) => {
+      const row = document.createElement("div");
+      row.className = "call-child-row";
+      row.innerHTML = `
+        <div class="call-child-info">
+          <strong>${child.nome}</strong>
+          <span id="call-status-${child.id}">${child.chamadoMsg}</span>
+        </div>
+        <div class="call-btns">
+          <button type="button" class="btn-mini btn-call-kid" onclick="triggerChildAlert(${idx}, 'CHAMANDO')">Chamar</button>
+          <button type="button" class="btn-mini btn-end-kid" onclick="triggerChildAlert(${idx}, 'ENCERRANDO')">Encerrar</button>
+        </div>
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  function triggerChildAlert(idx, tipo) {
+    const child = sessionState.children[idx];
+    if (!child) return;
+
+    const respNome = sessionState.parent.name || "Responsável";
+    const primeiroNome = child.nome.split(" ")[0];
+
+    if (tipo === "CHAMANDO") {
+      child.chamadoStatus = "CHAMANDO";
+      child.chamadoMsg = `Responsável (${respNome}) chamando ${primeiroNome} para o monitor`;
+    } else {
+      child.chamadoStatus = "ENCERRANDO";
+      child.chamadoMsg = `Responsável (${respNome}) encerrando antes do tempo`;
+    }
+
+    const statusEl = document.getElementById(`call-status-${child.id}`);
+    if (statusEl) statusEl.innerText = child.chamadoMsg;
+
+    if (rtdb) {
+      rtdb.ref(`vila_trampolim/chamados/${child.id}`).set({
+        sessaoId: sessionState.sessionId,
+        criancaId: child.id,
+        nomeCrianca: child.nome,
+        responsavel: respNome,
+        whatsappResponsavel: sessionState.parent.whatsapp,
+        tipo,
+        mensagem: child.chamadoMsg,
+        timestamp: Date.now()
+      }).catch(() => {});
+    }
+
+    refreshAllTimers();
+  }
+
+  function openHomeScreen() {
+    if (!sessionState.children.length) return;
 
     document.getElementById("home-parent-name").innerText = sessionState.parent.name;
     document.getElementById("home-parent-wa").innerText = sessionState.parent.whatsapp;
 
     renderChildRoster();
-    renderCallEndList();
     selectHomeChild(sessionState.activeChildIndex);
+    if (document.getElementById("call-panel").classList.contains("open")) {
+      renderCallChildrenList();
+    }
     startRealtimeSync();
     showScreen("screen-home");
   }
@@ -1166,26 +1298,25 @@
     document.getElementById("home-kid-time").innerText = `Entrada: ${child.entradaHora}`;
     document.getElementById("home-kid-alert-mini").innerText =
       child.alertsText !== "Sem restrições" ? "⚠ " + child.alertsText : "";
-    document.getElementById("home-kid-pkg").innerText = `${child.pacote} • ${child.estadoChamado}`;
+    document.getElementById("home-kid-pkg").innerText = `Tempo: ${child.pacote}`;
 
     refreshAllTimers();
   }
 
   function refreshAllTimers() {
     sessionState.children.forEach((child) => {
+      const remSec = getRemainingSeconds(child);
       const rosterTimerEl = document.getElementById(`roster-time-${child.id}`);
       if (rosterTimerEl) {
-        rosterTimerEl.innerText = child.status === "encerrado"
-          ? "ENCERRADO"
-          : formatSecondsMMSS(getRemainingSeconds(child));
+        rosterTimerEl.innerText = child.chamadoStatus === "ENCERRANDO" ? "ENCERRADO" : formatSecondsMMSS(remSec);
       }
     });
 
     const activeChild = sessionState.children[sessionState.activeChildIndex];
     const mainTimerEl = document.getElementById("home-countdown");
     if (activeChild && mainTimerEl) {
-      mainTimerEl.innerText = activeChild.status === "encerrado"
-        ? "00:00"
+      mainTimerEl.innerText = activeChild.chamadoStatus === "ENCERRANDO"
+        ? "ENCERRADO"
         : formatSecondsMMSS(getRemainingSeconds(activeChild));
     }
   }
@@ -1194,76 +1325,6 @@
     if (sessionState.realtimeInterval) clearInterval(sessionState.realtimeInterval);
     refreshAllTimers();
     sessionState.realtimeInterval = setInterval(refreshAllTimers, 1000);
-  }
-
-  function toggleCallEndPanel() {
-    const panel = document.getElementById("call-end-panel");
-    const isHidden = panel.style.display === "none";
-    panel.style.display = isHidden ? "block" : "none";
-    if (isHidden) {
-      renderCallEndList();
-    }
-  }
-
-  function renderCallEndList() {
-    const listEl = document.getElementById("call-end-list");
-    listEl.innerHTML = "";
-
-    sessionState.children.forEach((child, idx) => {
-      const row = document.createElement("div");
-      row.className = "call-end-row";
-
-      row.innerHTML = `
-        <div class="call-end-info">
-          <strong>${child.nome}</strong>
-          <span>Status: ${child.estadoChamado}</span>
-        </div>
-        <div class="call-end-actions">
-          <button type="button" class="btn-mini btn-call-action" onclick="dispatchAction(${idx}, 'chamar')">
-            Chamar
-          </button>
-          <button type="button" class="btn-mini btn-end-action" onclick="dispatchAction(${idx}, 'encerrar')">
-            Encerrar
-          </button>
-        </div>
-      `;
-      listEl.appendChild(row);
-    });
-  }
-
-  function dispatchAction(idx, tipo) {
-    const child = sessionState.children[idx];
-    if (!child) return;
-
-    const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-    let mensagem = "";
-
-    if (tipo === "chamar") {
-      child.estadoChamado = "Responsável chamando";
-      mensagem = `Responsável de ${child.nome} está chamando a criança para ir até o responsável.`;
-    } else {
-      child.estadoChamado = "Encerrando antes do tempo";
-      child.status = "encerrado";
-      child.endTimestamp = Date.now();
-      mensagem = `Responsável de ${child.nome} está encerrando o tempo da criança antes do término.`;
-    }
-
-    const registro = {
-      sessaoId: sessionState.sessionId,
-      responsavel: sessionState.parent.name,
-      crianca: child.nome,
-      tipo,
-      mensagem,
-      hora,
-      destino: ["monitor", "administrador"]
-    };
-
-    sessionState.chamadosMonitor.push(registro);
-    document.getElementById("dispatch-log").innerText =
-      `[${hora}] Enviado ao monitor e administrador: ${mensagem}`;
-
-    renderCallEndList();
-    selectHomeChild(sessionState.activeChildIndex);
   }
 </script>
 </body>
