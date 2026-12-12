@@ -797,7 +797,7 @@
             <div style="font-size:1.8rem;">📹</div>
             <div style="font-size:0.8rem; font-weight:800; margin-top:6px; color:var(--accent-yellow);">ÁREA PRINCIPAL</div>
             <div style="font-size:0.65rem; color:var(--text-muted); text-align:center;">
-              Aguardando imagem no Firebase
+              Aguardando imagem em camera/stream
             </div>
           </div>
         </div>
@@ -841,8 +841,7 @@
 
 <script>
   const FIREBASE_DB_URL = "https://portaria-cam-default-rtdb.firebaseio.com";
-  // Altere para o nome do nó da câmera caso não esteja na raiz (ex: "camera" ou "cam01")
-  const FIREBASE_CAMERA_NODE = "/";
+  const FIREBASE_CAMERA_NODE = "camera/stream";
 
   let rtdb = null;
   try {
@@ -856,16 +855,26 @@
     console.warn("Firebase não inicializado:", err);
   }
 
-  function extractImageFromFirebaseValue(val) {
-    if (!val) return "";
-    if (typeof val === "string") return val.trim();
-    if (typeof val === "object") {
-      const candidate = val.imagem || val.frame || val.image || val.url || val.base64 || val.foto || "";
-      if (typeof candidate === "string" && candidate.trim()) return candidate.trim();
-      for (const key of Object.keys(val)) {
-        const nested = extractImageFromFirebaseValue(val[key]);
-        if (nested) return nested;
+  function extractCameraFrame(data) {
+    if (!data) return "";
+    if (typeof data === "string") return data.trim();
+
+    if (typeof data === "object") {
+      if (typeof data.imagem === "string" && data.imagem.trim()) {
+        return data.imagem.trim();
       }
+      if (data.latest && typeof data.latest === "object" && typeof data.latest.dados === "string" && data.latest.dados.trim()) {
+        const fmt = (typeof data.latest.formato === "string" && data.latest.formato.trim()) ? data.latest.formato.trim() : "jpeg";
+        const raw = data.latest.dados.trim();
+        return raw.startsWith("data:") ? raw : `data:image/${fmt};base64,${raw}`;
+      }
+      if (typeof data.dados === "string" && data.dados.trim()) {
+        const fmt = (typeof data.formato === "string" && data.formato.trim()) ? data.formato.trim() : "jpeg";
+        const raw = data.dados.trim();
+        return raw.startsWith("data:") ? raw : `data:image/${fmt};base64,${raw}`;
+      }
+      const fallback = data.frame || data.image || data.url || data.base64 || data.foto || "";
+      if (typeof fallback === "string" && fallback.trim()) return fallback.trim();
     }
     return "";
   }
@@ -888,8 +897,8 @@
 
   if (rtdb) {
     rtdb.ref(FIREBASE_CAMERA_NODE).on("value", (snapshot) => {
-      const rawImg = extractImageFromFirebaseValue(snapshot.val());
-      updateFirebaseCameraFrame(rawImg);
+      const frameSrc = extractCameraFrame(snapshot.val());
+      updateFirebaseCameraFrame(frameSrc);
     });
   }
 
