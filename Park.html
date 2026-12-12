@@ -16,7 +16,6 @@
       --primary-neon: #ff16e4;
       --primary-orange: #ff5722;
       --accent-yellow: #ffd15c;
-      --accent-green: #22c55e;
       --neon-green: #84ff00;
       --bg-dark: #0e091d;
       --glass-card: rgba(18, 12, 38, 0.44);
@@ -644,6 +643,10 @@
         Cadastro Rápido
       </button>
 
+      <button type="button" class="btn btn-cam" onclick="openCameraTestScreen()">
+        📹 Ver Câmera Agora
+      </button>
+
       <button type="button" id="btn-go-session" class="btn btn-session-locked" disabled onclick="handleGoToSession()">
         Ir para Sessão
       </button>
@@ -798,7 +801,7 @@
     </div>
   </section>
 
-  <!-- TELA 4: HOME DE ACOMPANHAMENTO -->
+  <!-- TELA 4: HOME DE ACOMPANHAMENTO (STREAMING FIREBASE PORTARIA-CAM) -->
   <section id="screen-home" class="screen">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -853,12 +856,19 @@
       <button type="button" class="btn btn-outline" onclick="addAnotherChild()">
         + Adicionar Outra Criança
       </button>
+
+      <button type="button" class="btn btn-outline" onclick="showScreen('screen-welcome')">
+        ← Voltar ao Início
+      </button>
     </div>
   </section>
 
 </div>
 
 <script>
+  // =========================================================================
+  // STREAMING DA CÂMERA DO PORTARIA-CAM VIA FIREBASE REALTIME DATABASE
+  // =========================================================================
   const FIREBASE_DB_URL = "https://portaria-cam-default-rtdb.firebaseio.com";
   const STREAM_NODE_PATH = "camera/stream";
 
@@ -908,8 +918,8 @@
     if (!canvas) return "";
 
     const binaryStr = atob(base64Rgb565.replace(/\s+/g, ""));
-    const totalPixels = largura * altura;
-    if (binaryStr.length < totalPixels * 2) return "";
+    const totalPixels = Math.min(largura * altura, Math.floor(binaryStr.length / 2));
+    if (totalPixels <= 0) return "";
 
     canvas.width = largura;
     canvas.height = altura;
@@ -1034,6 +1044,8 @@
         if (frameId) ultimoFrameId = frameId;
         agendarPintura(imagemResolvida);
       }
+    }, () => {
+      atualizarIndicadorStream(false, "Erro ao conectar ao stream");
     });
   }
 
@@ -1049,6 +1061,9 @@
     console.warn("Erro ao iniciar Firebase:", err);
   }
 
+  // =========================================================================
+  // FLUXO LOCAL DE TELA E TESTE DO STREAMING
+  // =========================================================================
   function randInt(min, max) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
   }
@@ -1101,6 +1116,23 @@
     activeChildIndex: 0,
     realtimeInterval: null
   };
+
+  function openCameraTestScreen() {
+    if (!sessionState.children.length) {
+      document.getElementById("home-parent-name").innerText = "Teste de Câmera";
+      document.getElementById("home-parent-wa").innerText = "Portaria-cam";
+      document.getElementById("home-kid-name").innerText = "Área 01";
+      document.getElementById("home-kid-time").innerText = "Monitor";
+      document.getElementById("home-kid-alert-mini").innerText = "";
+      document.getElementById("home-kid-pkg").innerText = "Modo de teste da câmera";
+      document.getElementById("home-countdown").innerText = "AO VIVO";
+    }
+    iniciarEscutaFirebase();
+    if (ultimoFrameValido) {
+      agendarPintura(ultimoFrameValido);
+    }
+    showScreen("screen-home");
+  }
 
   function updateSessionButtonState() {
     const btn = document.getElementById("btn-go-session");
@@ -1296,11 +1328,6 @@
     sessionState.hasActiveSession = true;
     updateSessionButtonState();
 
-    if (database) {
-      database.ref(`vila_trampolim/sessoes/${sessionState.sessionId}/responsavel`).set(sessionState.parent).catch(() => {});
-      database.ref(`vila_trampolim/sessoes/${sessionState.sessionId}/criancas/${childId}`).set(childRecord).catch(() => {});
-    }
-
     document.getElementById("loop-kid-title").innerText = `${childRecord.nome} • ${childRecord.idade}`;
     document.getElementById("loop-kid-meta").innerText = `Tempo: ${childRecord.pacote} • Entrada: ${childRecord.entradaHora}`;
     document.getElementById("tag-kid-name").innerText = childRecord.nome;
@@ -1319,12 +1346,12 @@
 
     const pill = document.getElementById("print-status-pill");
     pill.className = "status-pill status-printing";
-    pill.innerText = "🖨️ Enviando dados e imprimindo adesivo...";
+    pill.innerText = "🖨️ Preparando adesivo...";
 
     setTimeout(() => {
       pill.className = "status-pill status-done";
-      pill.innerText = "✓ Cadastro concluído e adesivo impresso!";
-    }, 800);
+      pill.innerText = "✓ Cadastro concluído e adesivo gerado!";
+    }, 600);
 
     showScreen("screen-loop");
   }
@@ -1408,19 +1435,6 @@
 
     const statusEl = document.getElementById(`call-status-${child.id}`);
     if (statusEl) statusEl.innerText = child.chamadoMsg;
-
-    if (database) {
-      database.ref(`vila_trampolim/chamados/${child.id}`).set({
-        sessaoId: sessionState.sessionId,
-        criancaId: child.id,
-        nomeCrianca: child.nome,
-        responsavel: respNome,
-        whatsappResponsavel: sessionState.parent.whatsapp,
-        tipo,
-        mensagem: child.chamadoMsg,
-        timestamp: Date.now()
-      }).catch(() => {});
-    }
 
     refreshAllTimers();
   }
