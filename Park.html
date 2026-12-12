@@ -3,187 +3,459 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Vila Trampolim — Demonstração Interativa</title>
+  <title>Vila Trampolim — Check-in Digital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,600;0,800;0,900;1,800&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
   <style>
     :root {
-      --primary: #ff5722;
-      --primary-dark: #e64a19;
-      --secondary: #0f172a;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #cbd5e1;
-      --success: #16a34a;
-      --warning-bg: #fef3c7;
-      --warning-text: #92400e;
+      --primary-neon: #ff16e4;
+      --primary-orange: #ff5722;
+      --accent-yellow: #ffd15c;
+      --accent-green: #84ff00;
+      --bg-dark: #0e091d;
+      --glass-bg: rgba(22, 14, 45, 0.85);
+      --glass-border: rgba(255, 22, 228, 0.28);
+      --text-white: #ffffff;
+      --text-muted: #cbd5e1;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 60px; }
 
-    header {
-      background: var(--secondary); color: #fff; padding: 14px 16px;
-      text-align: center; position: sticky; top: 0; z-index: 20;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    * { box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+
+    body {
+      margin: 0;
+      color: var(--text-white);
+      padding-bottom: 60px;
+      min-height: 100vh;
+      background-color: var(--bg-dark);
+      background-image:
+        linear-gradient(rgba(14, 9, 29, 0.58), rgba(14, 9, 29, 0.68)),
+        url('Fullbackground.jpg');
+      background-repeat: no-repeat;
+      background-position: center top;
+      background-size: cover;
     }
-    header h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.4px; }
-    header span { font-size: 0.78rem; color: #94a3b8; }
 
     .demo-banner {
-      background: #fff7ed; border-bottom: 1px solid #fed7aa; color: #9a3412;
-      font-size: 0.75rem; text-align: center; padding: 6px 10px; font-weight: 600;
+      background: var(--primary-orange);
+      color: #fff;
+      font-size: 0.75rem;
+      text-align: center;
+      padding: 6px 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      box-shadow: 0 2px 10px rgba(255, 87, 34, 0.4);
     }
 
-    .container { max-width: 540px; margin: 14px auto; padding: 0 14px; }
+    header {
+      background: rgba(14, 9, 29, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 16px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 2px solid var(--primary-neon);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .brand-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .logo-symbol {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--primary-orange), var(--primary-neon));
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-15deg);
+      box-shadow: 0 0 12px var(--primary-neon);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      color: var(--accent-yellow);
+      text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.1;
+    }
+
+    header h1 span.sub {
+      font-size: 0.65rem;
+      color: var(--primary-neon);
+      text-transform: uppercase;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    header .subtitle {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .container { max-width: 480px; margin: 16px auto; padding: 0 14px; }
 
     .card {
-      background: var(--card); border-radius: 16px; padding: 18px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06); margin-bottom: 14px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 22px;
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(255,255,255,0.1);
+      margin-bottom: 16px;
     }
 
     .step-badge {
-      display: inline-block; background: #ffedd5; color: var(--primary-dark);
-      font-weight: 700; font-size: 0.72rem; padding: 4px 10px; border-radius: 20px; margin-bottom: 8px;
+      display: inline-block;
+      background: rgba(255, 22, 228, 0.2);
+      color: #ff76ee;
+      border: 1px solid var(--primary-neon);
+      font-weight: 800;
+      font-size: 0.72rem;
+      padding: 5px 12px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
     }
 
-    h2 { margin: 0 0 12px 0; font-size: 1.15rem; }
-    label { display: block; font-size: 0.84rem; font-weight: 600; margin: 11px 0 5px; color: var(--secondary); }
+    h2 {
+      margin: 0 0 16px 0;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin: 14px 0 6px;
+      color: var(--accent-yellow);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
 
     input, select {
-      width: 100%; padding: 11px 12px; border: 1px solid var(--border);
-      border-radius: 10px; font-size: 0.98rem; background: #fff;
+      width: 100%;
+      padding: 13px 14px;
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      background: rgba(14, 9, 29, 0.75);
+      color: #ffffff;
+      transition: all 0.2s ease;
     }
-    input:focus, select:focus { outline: none; border-color: var(--primary); }
 
-    .chip-group { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 5px; }
-    .chip {
-      padding: 7px 11px; border: 1px solid var(--border); border-radius: 20px;
-      font-size: 0.82rem; cursor: pointer; background: #fff; user-select: none; transition: 0.15s;
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary-neon);
+      box-shadow: 0 0 12px rgba(255, 22, 228, 0.4);
+      background: rgba(14, 9, 29, 0.9);
     }
-    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 600; }
+
+    .chip-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .chip {
+      padding: 8px 14px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+      transition: all 0.2s;
+    }
+    .chip.active {
+      background: var(--primary-neon);
+      color: #ffffff;
+      border-color: #ff76ee;
+      box-shadow: 0 0 14px rgba(255, 22, 228, 0.5);
+    }
 
     .photo-box {
-      border: 2px dashed var(--border); border-radius: 12px; padding: 12px;
-      text-align: center; margin-top: 6px; background: #f8fafc;
+      border: 2px dashed rgba(255, 22, 228, 0.5);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      margin-top: 8px;
+      background: rgba(14, 9, 29, 0.6);
     }
+
     .avatar-preview {
-      width: 96px; height: 96px; object-fit: cover; border-radius: 50%;
-      border: 3px solid var(--primary); margin: 0 auto 10px; display: block; background: #e2e8f0;
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid var(--accent-yellow);
+      margin: 0 auto 12px;
+      display: block;
+      background: #1e1b30;
+      box-shadow: 0 0 15px rgba(255, 209, 92, 0.3);
     }
 
     .privacy-notice {
-      background: var(--warning-bg); color: var(--warning-text);
-      font-size: 0.76rem; padding: 9px 10px; border-radius: 8px; margin-top: 8px; line-height: 1.35; text-align: left;
+      background: rgba(255, 22, 228, 0.12);
+      border-left: 4px solid var(--primary-neon);
+      color: #ffbbf5;
+      font-size: 0.75rem;
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      margin-top: 10px;
+      line-height: 1.4;
+      text-align: left;
     }
 
     .checkbox-row {
-      display: flex; align-items: flex-start; gap: 9px; margin-top: 11px;
-      font-size: 0.82rem; line-height: 1.35;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 14px;
+      font-size: 0.82rem;
+      line-height: 1.4;
     }
-    .checkbox-row input { width: 19px; height: 19px; margin-top: 2px; flex-shrink: 0; }
+    .checkbox-row input { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; cursor: pointer; }
 
     .btn {
-      width: 100%; padding: 13px; border: none; border-radius: 12px;
-      font-size: 0.98rem; font-weight: 700; cursor: pointer; margin-top: 14px; transition: 0.15s;
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      margin-top: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      transition: all 0.2s ease;
     }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-outline { background: #fff; color: var(--primary); border: 2px solid var(--primary); }
-    .btn-cam { background: var(--secondary); color: #fff; padding: 9px 12px; font-size: 0.86rem; margin-top: 4px; }
-    .btn-sim { background: #e2e8f0; color: var(--secondary); padding: 8px 10px; font-size: 0.8rem; margin-top: 6px; }
 
-    .screen { display: none; animation: fadeIn 0.22s ease; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-yellow), #fca311);
+      color: #0e091d;
+      box-shadow: 0 6px 20px rgba(255, 209, 92, 0.35);
+    }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--accent-yellow);
+      border: 2px solid var(--accent-yellow);
+    }
+
+    .btn-cam {
+      background: linear-gradient(135deg, var(--primary-neon), var(--primary-orange));
+      color: #fff;
+      padding: 10px 16px;
+      font-size: 0.85rem;
+      margin-top: 4px;
+      box-shadow: 0 4px 12px rgba(255, 22, 228, 0.3);
+    }
+
+    .btn-sim {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-white);
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      margin-top: 6px;
+    }
+
+    .screen { display: none; animation: fadeIn 0.25s ease-out; }
     .screen.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Etiqueta / Pulseira Simulada */
     .wristband-preview {
-      border: 2px dashed var(--secondary); border-radius: 12px; padding: 14px;
-      background: #fffbeb; margin: 14px 0; text-align: left;
+      border: 2px dashed var(--accent-yellow);
+      border-radius: 14px;
+      padding: 16px;
+      background: #1e1738;
+      margin: 16px 0;
+      text-align: left;
+      box-shadow: 0 0 15px rgba(255, 209, 92, 0.15);
     }
     .wristband-top {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
     }
     .qr-box {
-      background: #fff; padding: 6px; border-radius: 8px; border: 1px solid #cbd5e1;
-      display: flex; align-items: center; justify-content: center;
+      background: #fff;
+      padding: 8px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .status-pill {
-      display: inline-block; padding: 5px 10px; border-radius: 20px;
-      font-size: 0.78rem; font-weight: 700; margin-top: 8px;
-    }
-    .status-printing { background: #fef3c7; color: #92400e; }
-    .status-done { background: #dcfce7; color: #166534; }
 
-    /* Home Screen */
+    .status-pill {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      margin-top: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .status-printing { background: rgba(255, 193, 7, 0.2); color: #ffe066; border: 1px solid #ffc107; }
+    .status-done { background: rgba(22, 255, 0, 0.15); color: var(--accent-green); border: 1px solid var(--accent-green); }
+
     .home-grid {
-      display: grid; grid-template-columns: 1fr 122px; gap: 12px; align-items: stretch;
+      display: grid;
+      grid-template-columns: 1fr 122px;
+      gap: 12px;
+      align-items: stretch;
     }
     @media (max-width: 420px) {
       .home-grid { grid-template-columns: 1fr 108px; }
     }
+
     .stream-box {
-      background: #090d16; border-radius: 12px; min-height: 195px; position: relative;
-      overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      color: #fff; padding: 10px;
+      background: #000;
+      border-radius: 14px;
+      min-height: 195px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 22, 228, 0.3);
     }
     .live-badge {
-      position: absolute; top: 8px; left: 8px; background: #dc2626; color: #fff;
-      font-size: 0.68rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
     }
+
     .cam-scan-line {
-      width: 100%; height: 2px; background: rgba(255, 87, 34, 0.45);
-      position: absolute; top: 50%; animation: pulseCam 2.4s infinite ease-in-out;
+      width: 100%;
+      height: 2px;
+      background: var(--primary-neon);
+      box-shadow: 0 0 8px var(--primary-neon);
+      position: absolute;
+      top: 50%;
+      animation: scan 2.5s infinite ease-in-out;
     }
-    @keyframes pulseCam {
-      0%, 100% { transform: translateY(-45px); opacity: 0.3; }
+    @keyframes scan {
+      0%, 100% { transform: translateY(-45px); opacity: 0.4; }
       50% { transform: translateY(45px); opacity: 0.9; }
     }
 
     .kid-mini-card {
-      background: #f8fafc; border-radius: 12px; padding: 10px; text-align: center;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      border: 1px solid var(--border);
+      background: rgba(14, 9, 29, 0.7);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--accent-yellow);
     }
     .kid-mini-card img {
-      width: 72px; height: 72px; border-radius: 50%; object-fit: cover;
-      border: 2px solid var(--success); margin-bottom: 6px; background: #e2e8f0;
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--primary-neon);
+      margin-bottom: 6px;
+      background: #1e1b30;
     }
-    .kid-mini-card strong { font-size: 0.85rem; display: block; }
-    .kid-mini-card span { font-size: 0.72rem; color: var(--muted); }
 
-    .child-tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; }
+    .child-tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 12px; }
     .child-tab {
-      padding: 6px 12px; border-radius: 16px; background: #e2e8f0;
-      font-size: 0.8rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+      padding: 8px 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text-white);
     }
-    .child-tab.active { background: var(--secondary); color: #fff; }
+    .child-tab.active {
+      background: var(--primary-neon);
+      border-color: #ff76ee;
+      box-shadow: 0 0 10px rgba(255, 22, 228, 0.4);
+    }
 
     .timer-box {
-      background: #f1f5f9; border-radius: 10px; padding: 10px 12px; margin-top: 12px;
-      display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem;
+      background: rgba(14, 9, 29, 0.6);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.1);
     }
-    .timer-value { font-weight: 800; color: var(--primary-dark); font-size: 1rem; }
+    .timer-value {
+      font-weight: 900;
+      color: var(--accent-green);
+      font-size: 1.2rem;
+      text-shadow: 0 0 8px rgba(132, 255, 0, 0.4);
+    }
 
     .footer-reset {
-      text-align: center; margin-top: 20px;
+      text-align: center;
+      margin-top: 24px;
     }
     .footer-reset button {
-      background: transparent; border: none; color: var(--muted);
-      text-decoration: underline; font-size: 0.8rem; cursor: pointer;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      text-decoration: underline;
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-weight: 600;
     }
   </style>
 </head>
 <body>
 
 <div class="demo-banner">
-  SIMULAÇÃO INTERATIVA • VILA TRAMPOLIM (Prévia para Apresentação)
+  Demonstração Temática • Vila Trampolim
 </div>
 
 <header>
-  <h1>VILA TRAMPOLIM</h1>
-  <span>Check-in Digital, Pulseira QR & Acompanhamento</span>
+  <div class="brand-container">
+    <div class="logo-symbol"></div>
+    <h1>
+      VILA
+      <span class="sub">TRAMPOLIM</span>
+    </h1>
+  </div>
+  <div class="subtitle">Check-in Digital & Pulseira QR</div>
 </header>
 
 <div class="container">
@@ -192,37 +464,37 @@
   <section id="screen-parent" class="screen active">
     <div class="card">
       <span class="step-badge">PASSO 1 DE 2 • RESPONSÁVEL</span>
-      <h2>Seus Dados de Contato</h2>
+      <h2>Dados do Responsável</h2>
 
-      <label for="p-whatsapp">WhatsApp (para alertas e acompanhamento)</label>
+      <label for="p-whatsapp">WhatsApp (para alertas e acesso)</label>
       <input type="tel" id="p-whatsapp" value="(84) 99812-3456" />
 
-      <label for="p-name">Nome Completo do Responsável</label>
+      <label for="p-name">Nome Completo</label>
       <input type="text" id="p-name" value="Rafael Mendes" />
 
       <label for="p-cpf">CPF</label>
       <input type="tel" id="p-cpf" value="045.123.789-00" />
 
-      <label for="p-emergency">Contato de Emergência (Nome e Telefone)</label>
+      <label for="p-emergency">Contato de Emergência</label>
       <input type="text" id="p-emergency" value="Camila (Mãe) - (84) 99111-2233" />
 
-      <label>Selfie do Responsável (Conferência na Saída)</label>
+      <label>Selfie do Responsável (Segurança na Saída)</label>
       <div class="photo-box">
-        <img id="preview-parent-photo" class="avatar-preview" src="" alt="Selfie Responsável" />
+        <img id="preview-parent-photo" class="avatar-preview" src="" alt="Selfie" />
         <input type="file" id="input-parent-photo" accept="image/*" capture="user" hidden />
         <button type="button" class="btn btn-cam" onclick="document.getElementById('input-parent-photo').click()">
-          📷 Tirar Foto Real com Celular
+          📷 Tirar Foto com Celular
         </button>
         <button type="button" class="btn btn-sim" onclick="useMockPhoto('parent')">
-          ⚡ Simular Selfie Capturada
+          ⚡ Simular Selfie do Responsável
         </button>
         <div class="privacy-notice">
-          🔒 <strong>Uso exclusivo interno:</strong> A foto confirma quem cadastrou e quem pode retirar a criança. <strong>Não vai para redes sociais nem fica pública.</strong>
+          🔒 <strong>Uso exclusivo de segurança:</strong> A foto serve para confirmar quem cadastrou e quem pode retirar a criança. <strong>Nunca será divulgada publicamente.</strong>
         </div>
       </div>
 
       <button type="button" class="btn btn-primary" onclick="simulateParentSave()">
-        Salvar e Ir para Dados da Criança →
+        Continuar para Dados da Criança →
       </button>
     </div>
   </section>
@@ -244,7 +516,7 @@
         <div class="chip active" data-val="Nenhuma">Nenhuma</div>
         <div class="chip" data-val="TEA (Autismo)">TEA (Autismo)</div>
         <div class="chip" data-val="TDAH">TDAH</div>
-        <div class="chip" data-val="Asma/Respiratório">Asma</div>
+        <div class="chip" data-val="Asma">Asma</div>
         <div class="chip" data-val="Alergia Severa">Alergia Severa</div>
       </div>
 
@@ -260,7 +532,7 @@
       <label for="c-pickup">Outra pessoa autorizada a retirar?</label>
       <input type="text" id="c-pickup" placeholder="Ex: Avó Helena (ou deixe vazio)" />
 
-      <label for="c-package">Pacote de Permanência</label>
+      <label for="c-package">Tempo de Permanência</label>
       <select id="c-package">
         <option value="30 minutos">30 minutos</option>
         <option value="1 hora" selected>1 hora</option>
@@ -279,21 +551,21 @@
           ⚡ Simular Foto da Criança
         </button>
         <div class="privacy-notice">
-          🔒 <strong>Privacidade Garantida:</strong> Imagem inserida apenas no sistema para vincular à pulseira e conferir na saída. <strong>Jamais será exposta ao público ou redes sociais.</strong>
+          🔒 <strong>Privacidade Blindada:</strong> Foto vinculada estritamente à pulseira para controle na portaria e saída. <strong>Sem exposição pública.</strong>
         </div>
       </div>
 
       <div class="checkbox-row">
         <input type="checkbox" id="chk-rules" checked />
-        <label for="chk-rules" style="margin:0; font-weight:400;">
-          Aceito o <strong>Termo de Segurança e Regras</strong> do Vila Trampolim (meias antiderrapantes e condições de uso).
+        <label for="chk-rules" style="margin:0; font-weight:600; color:var(--text-white);">
+          Aceito o <strong>Termo de Responsabilidade</strong> do Vila Trampolim (regras e meias antiderrapantes).
         </label>
       </div>
 
       <div class="checkbox-row">
         <input type="checkbox" id="chk-lgpd" checked />
-        <label for="chk-lgpd" style="margin:0; font-weight:400;">
-          Concordo com o uso interno dos dados e fotos (LGPD) exclusivamente para controle de entrada, segurança e pulseira.
+        <label for="chk-lgpd" style="margin:0; font-weight:600; color:var(--text-white);">
+          Concordo com o tratamento interno de dados e fotos para segurança (LGPD).
         </label>
       </div>
 
@@ -303,91 +575,92 @@
     </div>
   </section>
 
-  <!-- TELA 3: CONFIRMAÇÃO, IMPRESSÃO DO ADESIVO E LOOP -->
+  <!-- TELA 3: IMPRESSÃO DA PULSEIRA -->
   <section id="screen-loop" class="screen">
     <div class="card" style="text-align:center;">
-      <span class="step-badge">CADASTRO REGISTRADO (SIMULAÇÃO)</span>
-      <h2 id="loop-kid-title">Lucas Mendes • 6 anos</h2>
-      <p id="loop-kid-meta" style="color:var(--muted); font-size:0.86rem; margin:0;"></p>
+      <span class="step-badge" style="background:rgba(132, 255, 0, 0.15); border-color:var(--accent-green); color:var(--accent-green);">
+        REGISTRADO COM SUCESSO
+      </span>
+      <h2 id="loop-kid-title" style="color:var(--accent-yellow);">Lucas Mendes • 6 anos</h2>
+      <p id="loop-kid-meta" style="color:var(--text-muted); font-size:0.86rem; margin:0;"></p>
 
       <div id="print-status-pill" class="status-pill status-printing">
-        🖨️ Enviando dados ao banco e para impressora...
+        🖨️ Enviando dados e imprimindo adesivo...
       </div>
 
-      <!-- Prévia do Adesivo da Pulseira -->
       <div class="wristband-preview">
-        <div style="font-size:0.7rem; font-weight:800; color:var(--muted); margin-bottom:6px;">
-          PRÉVIA DO ADESIVO NA PULSEIRA
+        <div style="font-size:0.68rem; font-weight:900; color:var(--primary-neon); margin-bottom:8px; letter-spacing: 1px; text-transform: uppercase;">
+          ADESIVO DA PULSEIRA (VILA TRAMPOLIM)
         </div>
         <div class="wristband-top">
           <div>
-            <strong id="tag-kid-name" style="font-size:1rem; display:block;">Lucas Mendes</strong>
-            <span id="tag-kid-info" style="font-size:0.78rem; color:var(--secondary); display:block;">6 anos • 1 hora</span>
-            <span id="tag-kid-alert" style="font-size:0.75rem; font-weight:700; color:#b91c1c; display:block; margin-top:3px;"></span>
+            <strong id="tag-kid-name" style="font-size:1.1rem; display:block; color:#fff;">Lucas Mendes</strong>
+            <span id="tag-kid-info" style="font-size:0.82rem; color:var(--accent-yellow); display:block; font-weight: 700; margin-top:2px;">
+              6 anos • 1 hora • #VT-4921
+            </span>
+            <span id="tag-kid-alert" style="font-size:0.75rem; font-weight:800; color:#ff4d4d; display:block; margin-top:5px;"></span>
           </div>
           <div class="qr-box" id="qr-container"></div>
         </div>
-        <div style="font-size:0.68rem; color:var(--muted); margin-top:8px;">
-          QR Code aponta diretamente para a ficha completa no sistema.
+        <div style="font-size:0.65rem; color:var(--text-muted); margin-top:10px; border-top:1px solid rgba(255,255,255,0.1); padding-top:6px;">
+          Escaneie na portaria para ver a ficha de saída.
         </div>
       </div>
 
-      <button type="button" class="btn btn-outline" onclick="addAnotherChild()">
+      <button type="button" class="btn btn-outline" style="margin-top:8px;" onclick="addAnotherChild()">
         + Cadastrar Mais Uma Criança
       </button>
 
       <button type="button" class="btn btn-primary" onclick="openHomeScreen()">
-        Ir para a Tela de Acompanhamento →
+        Acompanhar em Tempo Real →
       </button>
     </div>
   </section>
 
-  <!-- TELA 4: HOME DO RESPONSÁVEL (STREAMING + MINIATURA) -->
+  <!-- TELA 4: HOME DE MONITORAMENTO -->
   <section id="screen-home" class="screen">
     <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h2 style="margin:0;">Acompanhamento • Vila Trampolim</h2>
-        <span style="font-size:0.76rem; color:var(--success); font-weight:700;">● AO VIVO</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 style="margin:0; font-size:1.15rem; color: #fff;">Acompanhamento</h2>
+        <span style="font-size:0.72rem; color:var(--accent-green); font-weight:900; letter-spacing:1px;">● AO VIVO</span>
       </div>
 
       <div id="home-child-tabs" class="child-tabs"></div>
 
       <div class="home-grid">
-        <!-- Streaming Simulado -->
         <div class="stream-box">
-          <span class="live-badge">● CAM 01</span>
+          <span class="live-badge">● CÂMERA 01</span>
           <div class="cam-scan-line"></div>
-          <div style="font-size:1.7rem;">📹</div>
-          <div style="font-size:0.78rem; font-weight:600; margin-top:4px;">Área dos Trampolins</div>
-          <div style="font-size:0.68rem; color:#94a3b8; text-align:center; margin-top:2px;">
+          <div style="font-size:1.8rem;">📹</div>
+          <div style="font-size:0.8rem; font-weight:800; margin-top:6px; color:var(--accent-yellow);">ÁREA PRINCIPAL</div>
+          <div style="font-size:0.65rem; color:var(--text-muted); text-align:center;">
             Streaming em tempo real
           </div>
         </div>
 
-        <!-- Miniatura da Criança -->
         <div class="kid-mini-card">
-          <img id="home-kid-photo" src="" alt="Foto Criança" />
-          <strong id="home-kid-name">Lucas</strong>
-          <span id="home-kid-time">Entrada: --:--</span>
-          <span id="home-kid-alert-mini" style="margin-top:4px; font-size:0.68rem; font-weight:700; color:#b91c1c;"></span>
+          <img id="home-kid-photo" src="" alt="Criança" />
+          <strong id="home-kid-name" style="color:var(--accent-yellow);">Lucas</strong>
+          <span id="home-kid-time" style="font-size:0.7rem; color:var(--text-white); font-weight:600;">Entrada: --:--</span>
+          <span id="home-kid-alert-mini" style="margin-top:4px; font-size:0.65rem; font-weight:800; color:#ff4d4d;"></span>
         </div>
       </div>
 
       <div class="timer-box">
         <div>
-          <div style="font-size:0.75rem; color:var(--muted);">Tempo restante estimado</div>
-          <div id="home-kid-pkg" style="font-size:0.78rem; font-weight:600;">Pacote: 1 hora</div>
+          <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Tempo Restante</div>
+          <div id="home-kid-pkg" style="font-size:0.75rem; font-weight:800; color:var(--primary-neon);">Pacote: 1 hora</div>
         </div>
         <div class="timer-value" id="home-countdown">59:59</div>
       </div>
 
-      <div style="margin-top:12px; padding-top:10px; border-top:1px solid #e2e8f0; font-size:0.8rem; color:var(--muted); display:flex; justify-content:space-between;">
-        <span>Resp.: <strong id="home-parent-name" style="color:var(--text);"></strong></span>
-        <span id="home-parent-wa"></span>
+      <div style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.15); font-size:0.78rem; color:var(--text-muted); display:flex; justify-content:space-between;">
+        <span>Responsável: <strong id="home-parent-name" style="color:#fff;"></strong></span>
+        <span id="home-parent-wa" style="color:var(--accent-yellow); font-weight:700;"></span>
       </div>
 
-      <button type="button" class="btn btn-outline" style="margin-top:12px;" onclick="addAnotherChild()">
-        + Adicionar Outra Criança nesta Sessão
+      <button type="button" class="btn btn-outline" style="margin-top:14px;" onclick="addAnotherChild()">
+        + Adicionar Outra Criança
       </button>
     </div>
   </section>
@@ -399,7 +672,6 @@
 </div>
 
 <script>
-  // Imagens SVG leves embutidas para simulação instantânea sem depender de internet para fotos
   function makeAvatarSVG(label, bgColor) {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
       <rect width="160" height="160" rx="80" fill="${bgColor}"/>
@@ -417,7 +689,7 @@
       name: "Rafael Mendes",
       cpf: "045.123.789-00",
       emergency: "Camila (Mãe) - (84) 99111-2233",
-      photo: makeAvatarSVG("RESPONSÁVEL", "#1e293b")
+      photo: makeAvatarSVG("RESPONSÁVEL", "#ff16e4")
     },
     children: [],
     currentChildPhoto: makeAvatarSVG("CRIANÇA", "#ff5722"),
@@ -426,11 +698,9 @@
     timerInterval: null
   };
 
-  // Inicializa prévias visuais
   document.getElementById("preview-parent-photo").src = demoState.parent.photo;
   document.getElementById("preview-child-photo").src = demoState.currentChildPhoto;
 
-  // Chips de seleção
   function setupChips(containerId) {
     const box = document.getElementById(containerId);
     box.querySelectorAll(".chip").forEach(chip => {
@@ -455,7 +725,6 @@
     return Array.from(document.querySelectorAll(`#${containerId} .chip.active`)).map(c => c.dataset.val);
   }
 
-  // Upload real ou simulação de foto
   function compressFile(file, callback) {
     const reader = new FileReader();
     reader.onload = e => {
@@ -493,11 +762,11 @@
 
   function useMockPhoto(target) {
     if (target === "parent") {
-      demoState.parent.photo = makeAvatarSVG("PAI / MÃE", "#0f172a");
+      demoState.parent.photo = makeAvatarSVG("PAI / MÃE", "#ff16e4");
       document.getElementById("preview-parent-photo").src = demoState.parent.photo;
     } else {
       const idx = demoState.children.length + 1;
-      const colors = ["#ff5722", "#0284c7", "#16a34a", "#9333ea"];
+      const colors = ["#ff5722", "#0284c7", "#84ff00", "#ff16e4"];
       demoState.currentChildPhoto = makeAvatarSVG(`CRIANÇA ${idx}`, colors[idx % colors.length]);
       document.getElementById("preview-child-photo").src = demoState.currentChildPhoto;
     }
@@ -539,38 +808,35 @@
       age,
       pickup,
       pkg,
-      alertsText: alerts.length ? alerts.join(" • ") : "Sem restrições registradas",
+      alertsText: alerts.length ? alerts.join(" • ") : "Sem restrições",
       photo: demoState.currentChildPhoto,
       entryTime: hora
     };
 
     demoState.children.push(child);
 
-    // Preenche tela de confirmação e pulseira
     document.getElementById("loop-kid-title").innerText = `${child.name} • ${child.age}`;
     document.getElementById("loop-kid-meta").innerText = `Pacote: ${child.pkg} • Entrada: ${child.entryTime}`;
     document.getElementById("tag-kid-name").innerText = child.name;
     document.getElementById("tag-kid-info").innerText = `${child.age} • ${child.pkg} • ${demoState.sessionId}`;
-    document.getElementById("tag-kid-alert").innerText = child.alertsText;
+    document.getElementById("tag-kid-alert").innerText = child.alertsText !== "Sem restrições" ? "⚠ " + child.alertsText : "";
 
-    // Gera QR Code real apontando para o identificador do cadastro
     const qrBox = document.getElementById("qr-container");
     qrBox.innerHTML = "";
     const fichaLink = `${window.location.origin}${window.location.pathname}?sessao=${demoState.sessionId}&ficha=${child.id}`;
     new QRCode(qrBox, {
       text: fichaLink,
-      width: 74,
-      height: 74
+      width: 68,
+      height: 68
     });
 
-    // Simula envio para fila de impressão
     const pill = document.getElementById("print-status-pill");
     pill.className = "status-pill status-printing";
     pill.innerText = "🖨️ Enviando dados e imprimindo adesivo...";
 
     setTimeout(() => {
       pill.className = "status-pill status-done";
-      pill.innerText = "✓ Cadastro salvo e adesivo impresso com sucesso!";
+      pill.innerText = "✓ Cadastro salvo e adesivo impresso!";
     }, 900);
 
     showScreen("screen-loop");
@@ -596,7 +862,7 @@
     demoState.children.forEach((child, idx) => {
       const btn = document.createElement("div");
       btn.className = "child-tab" + (idx === demoState.activeChildIndex ? " active" : "");
-      btn.innerText = child.name;
+      btn.innerText = child.name.split(" ")[0];
       btn.onclick = () => selectHomeChild(idx);
       tabs.appendChild(btn);
     });
@@ -619,7 +885,7 @@
     document.getElementById("home-kid-name").innerText = child.name.split(" ")[0];
     document.getElementById("home-kid-time").innerText = `Entrada: ${child.entryTime}`;
     document.getElementById("home-kid-alert-mini").innerText =
-      child.alertsText !== "Sem restrições registradas" ? "⚠ " + child.alertsText : "";
+      child.alertsText !== "Sem restrições" ? "⚠ " + child.alertsText : "";
     document.getElementById("home-kid-pkg").innerText = `Pacote: ${child.pkg}`;
   }
 
