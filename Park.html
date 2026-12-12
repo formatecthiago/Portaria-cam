@@ -16,7 +16,6 @@
       --accent-yellow: #ffd15c;
       --accent-green: #84ff00;
       --bg-dark: #0e091d;
-      /* Translucidez elevada (~55% de transparência / ~45% de opacidade) */
       --glass-card: rgba(18, 12, 38, 0.42);
       --glass-field: rgba(14, 9, 29, 0.36);
       --glass-border: rgba(255, 22, 228, 0.38);
@@ -118,6 +117,60 @@
       font-weight: 900;
       color: #ffffff;
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+    }
+
+    /* Tela Inicial (Boas-vindas) */
+    .welcome-card {
+      text-align: center;
+      padding: 26px 20px;
+    }
+
+    .welcome-hero-logo {
+      width: 100%;
+      max-width: 320px;
+      max-height: 110px;
+      object-fit: contain;
+      margin: 8px auto 14px;
+      display: block;
+      filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.85));
+    }
+
+    .hero-headline {
+      font-size: 1.45rem;
+      font-weight: 900;
+      line-height: 1.25;
+      color: var(--accent-yellow);
+      margin: 8px 0 12px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+    }
+
+    .hero-copy {
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.5;
+      color: #ffffff;
+      margin: 0 0 16px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+    }
+
+    .safety-highlights {
+      display: grid;
+      gap: 8px;
+      text-align: left;
+      margin-bottom: 18px;
+    }
+
+    .safety-item {
+      background: rgba(14, 9, 29, 0.42);
+      backdrop-filter: blur(5px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-left: 4px solid var(--accent-green);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
     }
 
     label {
@@ -347,6 +400,48 @@
       border: 1px solid var(--accent-green);
     }
 
+    /* Lista de Crianças da Responsabilidade com Nome + Tempo Real Abaixo */
+    .children-roster {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .child-roster-card {
+      background: rgba(14, 9, 29, 0.42);
+      backdrop-filter: blur(5px);
+      border: 2px solid rgba(255, 255, 255, 0.24);
+      border-radius: 14px;
+      padding: 9px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .child-roster-card.active {
+      background: rgba(255, 22, 228, 0.36);
+      border-color: var(--accent-yellow);
+      box-shadow: 0 0 14px rgba(255, 22, 228, 0.45);
+    }
+
+    .roster-name {
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: #ffffff;
+      display: block;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+    }
+
+    .roster-live-time {
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: var(--accent-green);
+      display: block;
+      margin-top: 3px;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
+    }
+
     .home-grid {
       display: grid;
       grid-template-columns: 1fr 122px;
@@ -422,31 +517,6 @@
       background: rgba(30, 27, 48, 0.45);
     }
 
-    .child-tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      margin-bottom: 12px;
-    }
-
-    .child-tab {
-      padding: 8px 16px;
-      border-radius: 20px;
-      background: rgba(14, 9, 29, 0.42);
-      font-size: 0.82rem;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      color: var(--text-white);
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-    }
-
-    .child-tab.active {
-      background: rgba(255, 22, 228, 0.55);
-      border-color: #ff9ef3;
-    }
-
     .timer-box {
       background: rgba(14, 9, 29, 0.42);
       backdrop-filter: blur(6px);
@@ -478,8 +548,34 @@
 
 <div class="container">
 
+  <!-- TELA 0: INÍCIO / BOAS-VINDAS -->
+  <section id="screen-welcome" class="screen active">
+    <div class="card welcome-card">
+      <span class="step-badge">BEM-VINDO AO VILA TRAMPOLIM</span>
+      <img src="trampolim.png" alt="Vila Trampolim" class="welcome-hero-logo" />
+      <h2 class="hero-headline">Aqui sua criança brinca com segurança e diversão!</h2>
+      <p class="hero-copy">
+        Entrada sem filas, pulseira com QR Code, conferência na retirada e acompanhamento em tempo real.
+      </p>
+
+      <div class="safety-highlights">
+        <div class="safety-item">✓ Controle rigoroso de entrada e saída com foto de segurança</div>
+        <div class="safety-item">✓ Registro de alergias, restrições alimentares e tempo de brincadeira</div>
+        <div class="safety-item">✓ Acompanhamento ao vivo direto no celular do responsável</div>
+      </div>
+
+      <button type="button" class="btn btn-primary" onclick="startQuickRegister()">
+        Cadastro Rápido →
+      </button>
+
+      <button type="button" id="btn-go-active-home" class="btn btn-outline" style="display:none;" onclick="openHomeScreen()">
+        Ver Acompanhamento Ativo
+      </button>
+    </div>
+  </section>
+
   <!-- TELA 1: RESPONSÁVEL -->
-  <section id="screen-parent" class="screen active">
+  <section id="screen-parent" class="screen">
     <div class="card">
       <span class="step-badge">PASSO 1 DE 2 • RESPONSÁVEL</span>
       <h2>Dados do Responsável</h2>
@@ -627,10 +723,11 @@
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <h2 style="margin:0; font-size:1.15rem; color: #fff;">Acompanhamento</h2>
-        <span style="font-size:0.72rem; color:var(--accent-green); font-weight:900; letter-spacing:1px; text-shadow:0 1px 4px rgba(0,0,0,0.9);">● AO VIVO</span>
+        <span style="font-size:0.72rem; color:var(--accent-green); font-weight:900; letter-spacing:1px; text-shadow:0 1px 4px rgba(0,0,0,0.9);">● TEMPO REAL</span>
       </div>
 
-      <div id="home-child-tabs" class="child-tabs"></div>
+      <!-- Cards das crianças sob responsabilidade: nome + tempo real abaixo -->
+      <div id="home-child-roster" class="children-roster"></div>
 
       <div class="home-grid">
         <div class="stream-box">
@@ -653,10 +750,10 @@
 
       <div class="timer-box">
         <div>
-          <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Tempo Informado</div>
+          <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Tempo Restante</div>
           <div id="home-kid-pkg" style="font-size:0.82rem; font-weight:800; color:var(--primary-neon);"></div>
         </div>
-        <div class="timer-value" id="home-countdown">60:00</div>
+        <div class="timer-value" id="home-countdown">00:00</div>
       </div>
 
       <div style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.22); font-size:0.78rem; color:var(--text-muted); display:flex; justify-content:space-between; text-shadow:0 1px 4px rgba(0,0,0,0.9);">
@@ -722,8 +819,7 @@
     children: [],
     currentChildPhoto: "",
     activeChildIndex: 0,
-    countdownSeconds: 3600,
-    timerInterval: null
+    realtimeInterval: null
   };
 
   function setupChips(containerId) {
@@ -796,6 +892,14 @@
     window.scrollTo(0, 0);
   }
 
+  function startQuickRegister() {
+    if (sessionState.parent.name && sessionState.parent.cpf) {
+      showScreen("screen-child");
+    } else {
+      showScreen("screen-parent");
+    }
+  }
+
   function goToChildStep() {
     const whatsapp = document.getElementById("p-whatsapp").value.trim();
     const name = document.getElementById("p-name").value.trim();
@@ -829,6 +933,18 @@
     return Math.max(1, Math.round(num));
   }
 
+  function formatSecondsMMSS(totalSeconds) {
+    const safeSec = Math.max(0, Math.floor(totalSeconds));
+    const mins = String(Math.floor(safeSec / 60)).padStart(2, "0");
+    const secs = String(safeSec % 60).padStart(2, "0");
+    return `${mins}:${secs}`;
+  }
+
+  function getRemainingSeconds(child) {
+    if (!child || !child.endTimestamp) return 0;
+    return Math.max(0, Math.floor((child.endTimestamp - Date.now()) / 1000));
+  }
+
   function submitChildStep() {
     const cName = document.getElementById("c-name").value.trim();
     const cAge = document.getElementById("c-age").value.trim();
@@ -850,11 +966,13 @@
       return;
     }
 
-    const now = new Date();
+    const nowMs = Date.now();
+    const now = new Date(nowMs);
     const horaFormatada = now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-    const childId = "CRIANCA_" + (sessionState.children.length + 1) + "_" + Date.now();
+    const childId = "CRIANCA_" + (sessionState.children.length + 1) + "_" + nowMs;
     const health = getSelectedChips("health-chips");
     const food = getSelectedChips("food-chips");
+    const duracaoMinutos = parseMinutesFromText(cPackage);
 
     const alerts = [];
     health.forEach(h => { if (h !== "Nenhuma") alerts.push(h); });
@@ -868,7 +986,9 @@
       restricaoAlimentar: food,
       autorizadoRetirada: cPickup || "Apenas responsável cadastrado",
       pacote: cPackage,
-      duracaoMinutos: parseMinutesFromText(cPackage),
+      duracaoMinutos,
+      startTimestamp: nowMs,
+      endTimestamp: nowMs + duracaoMinutos * 60 * 1000,
       alertsText: alerts.length ? alerts.join(" • ") : "Sem restrições",
       fotoBase64: sessionState.currentChildPhoto,
       entradaHora: horaFormatada,
@@ -876,6 +996,7 @@
     };
 
     sessionState.children.push(childRecord);
+    document.getElementById("btn-go-active-home").style.display = "block";
 
     document.getElementById("loop-kid-title").innerText = `${childRecord.nome} • ${childRecord.idade}`;
     document.getElementById("loop-kid-meta").innerText = `Tempo: ${childRecord.pacote} • Entrada: ${childRecord.entradaHora}`;
@@ -916,22 +1037,38 @@
     showScreen("screen-child");
   }
 
+  function renderChildRoster() {
+    const roster = document.getElementById("home-child-roster");
+    roster.innerHTML = "";
+
+    sessionState.children.forEach((child, idx) => {
+      const card = document.createElement("div");
+      card.className = "child-roster-card" + (idx === sessionState.activeChildIndex ? " active" : "");
+      card.onclick = () => selectHomeChild(idx);
+
+      const firstName = child.nome.split(" ")[0];
+      const remTime = formatSecondsMMSS(getRemainingSeconds(child));
+
+      card.innerHTML = `
+        <span class="roster-name">${firstName}</span>
+        <span class="roster-live-time" id="roster-time-${child.id}">${remTime}</span>
+      `;
+      roster.appendChild(card);
+    });
+  }
+
   function openHomeScreen() {
+    if (!sessionState.children.length) {
+      showScreen("screen-welcome");
+      return;
+    }
+
     document.getElementById("home-parent-name").innerText = sessionState.parent.name;
     document.getElementById("home-parent-wa").innerText = sessionState.parent.whatsapp;
 
-    const tabs = document.getElementById("home-child-tabs");
-    tabs.innerHTML = "";
-
-    sessionState.children.forEach((child, idx) => {
-      const btn = document.createElement("div");
-      btn.className = "child-tab" + (idx === sessionState.activeChildIndex ? " active" : "");
-      btn.innerText = child.nome.split(" ")[0];
-      btn.onclick = () => selectHomeChild(idx);
-      tabs.appendChild(btn);
-    });
-
+    renderChildRoster();
     selectHomeChild(sessionState.activeChildIndex);
+    startRealtimeSync();
     showScreen("screen-home");
   }
 
@@ -940,7 +1077,7 @@
     const child = sessionState.children[idx];
     if (!child) return;
 
-    document.querySelectorAll(".child-tab").forEach((el, i) => {
+    document.querySelectorAll(".child-roster-card").forEach((el, i) => {
       el.classList.toggle("active", i === idx);
     });
 
@@ -951,26 +1088,29 @@
       child.alertsText !== "Sem restrições" ? "⚠ " + child.alertsText : "";
     document.getElementById("home-kid-pkg").innerText = `Tempo: ${child.pacote}`;
 
-    sessionState.countdownSeconds = child.duracaoMinutos * 60;
-    startCountdown();
+    refreshAllTimers();
   }
 
-  function startCountdown() {
-    if (sessionState.timerInterval) clearInterval(sessionState.timerInterval);
-    updateCountdownDisplay();
-    sessionState.timerInterval = setInterval(() => {
-      if (sessionState.countdownSeconds > 0) {
-        sessionState.countdownSeconds--;
+  function refreshAllTimers() {
+    sessionState.children.forEach((child) => {
+      const remSec = getRemainingSeconds(child);
+      const rosterTimerEl = document.getElementById(`roster-time-${child.id}`);
+      if (rosterTimerEl) {
+        rosterTimerEl.innerText = formatSecondsMMSS(remSec);
       }
-      updateCountdownDisplay();
-    }, 1000);
+    });
+
+    const activeChild = sessionState.children[sessionState.activeChildIndex];
+    const mainTimerEl = document.getElementById("home-countdown");
+    if (activeChild && mainTimerEl) {
+      mainTimerEl.innerText = formatSecondsMMSS(getRemainingSeconds(activeChild));
+    }
   }
 
-  function updateCountdownDisplay() {
-    const mins = String(Math.floor(sessionState.countdownSeconds / 60)).padStart(2, "0");
-    const secs = String(sessionState.countdownSeconds % 60).padStart(2, "0");
-    const el = document.getElementById("home-countdown");
-    if (el) el.innerText = `${mins}:${secs}`;
+  function startRealtimeSync() {
+    if (sessionState.realtimeInterval) clearInterval(sessionState.realtimeInterval);
+    refreshAllTimers();
+    sessionState.realtimeInterval = setInterval(refreshAllTimers, 1000);
   }
 </script>
 </body>
