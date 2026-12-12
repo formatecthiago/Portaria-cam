@@ -8,14 +8,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,600;0,800;0,900;1,800&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 
   <style>
     :root {
       --primary-neon: #ff16e4;
       --primary-orange: #ff5722;
       --accent-yellow: #ffd15c;
+      --accent-green: #22c55e;
       --neon-green: #84ff00;
       --bg-dark: #0e091d;
       --glass-card: rgba(18, 12, 38, 0.44);
@@ -488,15 +489,19 @@
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #ffffff;
+      background-color: #fbbf24;
       display: inline-block;
+    }
+
+    .status-dot.online {
+      background-color: #10b981;
     }
 
     .status-txt {
       display: block;
       margin-top: 6px;
       font-size: 0.65rem;
-      color: var(--text-muted);
+      color: #fbbf24;
       text-align: center;
       font-weight: 700;
     }
@@ -641,10 +646,6 @@
     <div class="card welcome-card">
       <button type="button" class="btn btn-primary" onclick="startQuickRegister()">
         Cadastro Rápido
-      </button>
-
-      <button type="button" class="btn btn-cam" onclick="openCameraTestScreen()">
-        📹 Ver Câmera Agora
       </button>
 
       <button type="button" id="btn-go-session" class="btn btn-session-locked" disabled onclick="handleGoToSession()">
@@ -801,7 +802,7 @@
     </div>
   </section>
 
-  <!-- TELA 4: HOME DE ACOMPANHAMENTO (STREAMING FIREBASE PORTARIA-CAM) -->
+  <!-- TELA 4: HOME DE ACOMPANHAMENTO -->
   <section id="screen-home" class="screen">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -814,13 +815,12 @@
       <div class="home-grid">
         <div class="stream-box" id="firebase-camera-box">
           <span class="live-badge"><span class="status-dot" id="statusDot"></span> CÂMERA 01</span>
-          <img id="frameImg" alt="Streaming da Câmera" />
-          <canvas id="canvasFlexRgb565" style="display:none;"></canvas>
+          <img id="frameImg" src="" alt="Aguardando sinal da câmera..." />
           <div id="stream-placeholder">
             <div class="cam-scan-line"></div>
             <div style="font-size:1.8rem;">📹</div>
             <div style="font-size:0.8rem; font-weight:800; margin-top:6px; color:var(--accent-yellow);">ÁREA PRINCIPAL</div>
-            <span class="status-txt" id="statusTxt">Aguardando transmissão...</span>
+            <span class="status-txt" id="statusTxt">Aguardando sinal da câmera...</span>
           </div>
         </div>
 
@@ -856,214 +856,199 @@
       <button type="button" class="btn btn-outline" onclick="addAnotherChild()">
         + Adicionar Outra Criança
       </button>
-
-      <button type="button" class="btn btn-outline" onclick="showScreen('screen-welcome')">
-        ← Voltar ao Início
-      </button>
     </div>
   </section>
 
 </div>
 
+<canvas id="canvasFlexRgb565" style="display:none;"></canvas>
+
 <script>
-  // =========================================================================
-  // STREAMING DA CÂMERA DO PORTARIA-CAM VIA FIREBASE REALTIME DATABASE
-  // =========================================================================
-  const FIREBASE_DB_URL = "https://portaria-cam-default-rtdb.firebaseio.com";
-  const STREAM_NODE_PATH = "camera/stream";
+  const firebaseConfig = {
+    databaseURL: "https://portaria-cam-default-rtdb.firebaseio.com"
+  };
 
   let database = null;
-  let ultimoFrameId = null;
   let ultimoFrameValido = "";
+  let ultimoFrameId = null;
   let renderEmAndamento = false;
-  let framePendente = null;
 
   function ehImagemValida(src) {
-    if (typeof src !== "string") return false;
-    const trimmed = src.trim();
-    if (!trimmed) return false;
-    if (/^http:\/\/localhost/i.test(trimmed)) return false;
-    return trimmed.startsWith("data:image/") || trimmed.startsWith("https://");
+    if (!src || typeof src !== "string") return false;
+    const limpa = src.trim();
+    if (!limpa || limpa === "http://localhost/" || limpa.startsWith("http://localhost")) return false;
+    return limpa.startsWith("data:image/") || limpa.startsWith("https://");
   }
 
-  function extrairAlvoStream(raw) {
-    if (!raw || typeof raw !== "object") return null;
-    if (raw.latest && typeof raw.latest === "object") {
-      return {
-        ...raw.latest,
-        imagem: raw.latest.imagem || raw.imagem || ""
-      };
+  function extrairAlvoStream(data) {
+    if (!data || typeof data !== "object") return null;
+    if (data.latest && typeof data.latest === "object") return data.latest;
+    return data;
+  }
+
+  function montarBase64DeBlocos(data) {
+    if (!data || !data.meta || !data.blocos) return null;
+    const meta = data.meta;
+    if (meta.formato !== "rgb565") return null;
+
+    const w = parseInt(meta.w, 10);
+    const h = parseInt(meta.h, 10);
+    const totalBlocos = parseInt(meta.blocos, 10);
+    if (!w || !h || !totalBlocos || w <= 0 || h <= 0 || totalBlocos <= 0) return null;
+
+    const listaBlocos = Array.isArray(data.blocos)
+      ? data.blocos
+      : Object.keys(data.blocos)
+          .sort((a, b) => Number(a) - Number(b))
+          .map((k) => data.blocos[k]);
+
+    if (listaBlocos.length < totalBlocos) return null;
+
+    let b64Concat = "";
+    for (let i = 0; i < totalBlocos; i++) {
+      const blk = listaBlocos[i];
+      if (!blk || typeof blk.d !== "string" || blk.d.length === 0) return null;
+      b64Concat += blk.d.trim();
     }
-    return raw;
+
+    return { w, h, b64: b64Concat };
   }
 
-  function montarBase64DeBlocos(blocos) {
-    if (!blocos || typeof blocos !== "object") return "";
-    const chavesOrdenadas = Object.keys(blocos).sort((a, b) => Number(a) - Number(b));
-    let concatenado = "";
-    for (const key of chavesOrdenadas) {
-      const blk = blocos[key];
-      if (blk && typeof blk.d === "string") {
-        concatenado += blk.d;
-      } else if (typeof blk === "string") {
-        concatenado += blk;
-      }
+  function converterRgb565ParaDataUrl(alvo) {
+    let w = 0;
+    let h = 0;
+    let b64Str = "";
+
+    const deBlocos = montarBase64DeBlocos(alvo);
+    if (deBlocos) {
+      w = deBlocos.w;
+      h = deBlocos.h;
+      b64Str = deBlocos.b64;
+    } else if (alvo && alvo.formato === "rgb565" && typeof alvo.dados === "string") {
+      w = parseInt(alvo.w, 10);
+      h = parseInt(alvo.h, 10);
+      b64Str = alvo.dados.trim();
     }
-    return concatenado;
-  }
 
-  function converterRgb565ParaDataUrl(base64Rgb565, largura, altura) {
-    if (!base64Rgb565 || !largura || !altura) return "";
-    const canvas = document.getElementById("canvasFlexRgb565");
-    if (!canvas) return "";
+    if (!w || !h || w <= 0 || h <= 0 || !b64Str) return "";
 
-    const binaryStr = atob(base64Rgb565.replace(/\s+/g, ""));
-    const totalPixels = Math.min(largura * altura, Math.floor(binaryStr.length / 2));
+    const binStr = atob(b64Str);
+    const totalBytes = binStr.length;
+    const bytes = new Uint8Array(totalBytes);
+    for (let i = 0; i < totalBytes; i++) {
+      bytes[i] = binStr.charCodeAt(i);
+    }
+
+    const totalPixels = Math.min(w * h, Math.floor(totalBytes / 2));
     if (totalPixels <= 0) return "";
 
-    canvas.width = largura;
-    canvas.height = altura;
-    const ctx = canvas.getContext("2d");
-    const imgData = ctx.createImageData(largura, altura);
-    const dst = imgData.data;
+    const canvas = document.getElementById("canvasFlexRgb565");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d", { willReadFrequently: false });
+    const imgData = ctx.createImageData(w, h);
+    const out = imgData.data;
 
-    let byteIdx = 0;
-    let dstIdx = 0;
     for (let i = 0; i < totalPixels; i++) {
-      const b0 = binaryStr.charCodeAt(byteIdx++);
-      const b1 = binaryStr.charCodeAt(byteIdx++);
-      const pixel = (b0 << 8) | b1;
+      const b0 = bytes[i * 2];
+      const b1 = bytes[i * 2 + 1];
+      const p = (b0 << 8) | b1;
 
-      const r5 = (pixel >> 11) & 0x1f;
-      const g6 = (pixel >> 5) & 0x3f;
-      const b5 = pixel & 0x1f;
+      const r = ((p >> 11) & 0x1f) * 255 / 31;
+      const g = ((p >> 5) & 0x3f) * 255 / 63;
+      const bVal = (p & 0x1f) * 255 / 31;
 
-      dst[dstIdx++] = (r5 * 255) / 31;
-      dst[dstIdx++] = (g6 * 255) / 63;
-      dst[dstIdx++] = (b5 * 255) / 31;
-      dst[dstIdx++] = 255;
+      const o = i * 4;
+      out[o] = r;
+      out[o + 1] = g;
+      out[o + 2] = bVal;
+      out[o + 3] = 255;
     }
 
     ctx.putImageData(imgData, 0, 0);
     return canvas.toDataURL("image/jpeg", 0.75);
   }
 
-  function resolverImagemDoNo(alvo) {
-    if (!alvo || typeof alvo !== "object") return "";
-
-    if (ehImagemValida(alvo.imagem)) {
+  function resolverImagemDoNo(data) {
+    const alvo = extrairAlvoStream(data);
+    if (!alvo) return "";
+    if (alvo.imagem && ehImagemValida(alvo.imagem)) {
       return alvo.imagem.trim();
     }
-
-    if (alvo.formato === "jpeg" && typeof alvo.dados === "string" && alvo.dados.trim()) {
-      const d = alvo.dados.trim();
-      return d.startsWith("data:image/") ? d : `data:image/jpeg;base64,${d}`;
+    if (alvo.formato === "jpeg" && typeof alvo.dados === "string" && alvo.dados.trim().length > 0) {
+      const limpaDados = alvo.dados.trim();
+      return limpaDados.startsWith("data:image/")
+        ? limpaDados
+        : "data:image/jpeg;base64," + limpaDados;
     }
-
-    if (alvo.meta && alvo.meta.formato === "rgb565" && alvo.blocos) {
-      const base64Blocos = montarBase64DeBlocos(alvo.blocos);
-      const w = Number(alvo.meta.w || alvo.w || 0);
-      const h = Number(alvo.meta.h || alvo.h || 0);
-      return converterRgb565ParaDataUrl(base64Blocos, w, h);
+    if ((alvo.meta && alvo.meta.formato === "rgb565") || alvo.formato === "rgb565") {
+      return converterRgb565ParaDataUrl(alvo);
     }
-
-    if (alvo.formato === "rgb565" && typeof alvo.dados === "string" && alvo.dados.trim()) {
-      const w = Number(alvo.w || (alvo.meta && alvo.meta.w) || 0);
-      const h = Number(alvo.h || (alvo.meta && alvo.meta.h) || 0);
-      return converterRgb565ParaDataUrl(alvo.dados.trim(), w, h);
-    }
-
-    if (typeof alvo.dados === "string" && alvo.dados.trim()) {
-      const d = alvo.dados.trim();
-      if (d.startsWith("data:image/")) return d;
-      return `data:image/jpeg;base64,${d}`;
-    }
-
     return "";
-  }
-
-  function atualizarIndicadorStream(ativo, texto) {
-    const statusTxt = document.getElementById("statusTxt");
-    const statusDot = document.getElementById("statusDot");
-    if (statusTxt) statusTxt.innerText = texto;
-    if (statusDot) statusDot.style.background = ativo ? "#84ff00" : "#ffffff";
-  }
-
-  function pintarQuadro(dataUrl) {
-    const frameImg = document.getElementById("frameImg");
-    const placeholder = document.getElementById("stream-placeholder");
-    if (!frameImg || !dataUrl) {
-      renderEmAndamento = false;
-      return;
-    }
-
-    ultimoFrameValido = dataUrl;
-    frameImg.src = ultimoFrameValido;
-    frameImg.style.display = "block";
-    if (placeholder) placeholder.style.display = "none";
-    atualizarIndicadorStream(true, "Transmissão Ativa (Ao Vivo)");
-
-    renderEmAndamento = false;
-    if (framePendente) {
-      const proximo = framePendente;
-      framePendente = null;
-      agendarPintura(proximo);
-    }
-  }
-
-  function agendarPintura(dataUrl) {
-    if (!dataUrl) return;
-    if (renderEmAndamento) {
-      framePendente = dataUrl;
-      return;
-    }
-    renderEmAndamento = true;
-    requestAnimationFrame(() => pintarQuadro(dataUrl));
   }
 
   function iniciarEscutaFirebase() {
     if (!database) return;
-    const ref = database.ref(STREAM_NODE_PATH);
-    ref.off();
-    ref.on("value", (snapshot) => {
+
+    const frameImg = document.getElementById("frameImg");
+    const placeholder = document.getElementById("stream-placeholder");
+    const statusTxt = document.getElementById("statusTxt");
+    const statusDot = document.getElementById("statusDot");
+
+    database.ref("camera/stream").off();
+    database.ref("camera/stream").on("value", (snapshot) => {
+      if (renderEmAndamento) return;
+
       const raw = snapshot.val();
       const alvo = extrairAlvoStream(raw);
-      if (!alvo) return;
+      const frameId = alvo && (alvo.frame !== undefined ? `${alvo.frame}_${alvo.ts || ""}` : (alvo.ts || null));
 
-      const ts = alvo.ts !== undefined ? alvo.ts : alvo.timestamp;
-      const frameId = alvo.frame !== undefined && ts !== undefined
-        ? `${alvo.frame}_${ts}`
-        : (ts !== undefined ? String(ts) : (alvo.frame !== undefined ? String(alvo.frame) : null));
-
-      if (frameId && frameId === ultimoFrameId && ultimoFrameValido) {
+      if (frameId && frameId === ultimoFrameId && ehImagemValida(ultimoFrameValido)) {
         return;
       }
 
-      const imagemResolvida = resolverImagemDoNo(alvo);
-      if (imagemResolvida) {
-        if (frameId) ultimoFrameId = frameId;
-        agendarPintura(imagemResolvida);
-      }
+      renderEmAndamento = true;
+      requestAnimationFrame(() => {
+        try {
+          const resolvida = resolverImagemDoNo(raw);
+          if (resolvida && ehImagemValida(resolvida)) {
+            ultimoFrameId = frameId || Date.now();
+            ultimoFrameValido = resolvida;
+            frameImg.src = ultimoFrameValido;
+            frameImg.style.display = "block";
+            if (placeholder) placeholder.style.display = "none";
+            statusTxt.textContent = "Transmissão Ativa (Ao Vivo)";
+            statusTxt.style.color = "#10b981";
+            statusDot.className = "status-dot online";
+          } else if (!ehImagemValida(ultimoFrameValido)) {
+            statusTxt.textContent = "Aguardando sinal da câmera...";
+            statusTxt.style.color = "#fbbf24";
+            statusDot.className = "status-dot";
+          }
+        } finally {
+          renderEmAndamento = false;
+        }
+      });
     }, () => {
-      atualizarIndicadorStream(false, "Erro ao conectar ao stream");
+      renderEmAndamento = false;
+      statusTxt.textContent = "Erro ao conectar ao stream";
+      statusTxt.style.color = "#fb7185";
+      statusDot.className = "status-dot";
     });
   }
 
   try {
     if (typeof firebase !== "undefined") {
-      const appName = "vilaTrampolimCamApp";
-      const existingApp = firebase.apps.find(a => a.name === appName);
-      const app = existingApp || firebase.initializeApp({ databaseURL: FIREBASE_DB_URL }, appName);
-      database = app.database();
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      database = firebase.database();
       iniciarEscutaFirebase();
     }
-  } catch (err) {
-    console.warn("Erro ao iniciar Firebase:", err);
+  } catch (e) {
+    console.warn("Erro ao iniciar Firebase:", e);
   }
 
-  // =========================================================================
-  // FLUXO LOCAL DE TELA E TESTE DO STREAMING
-  // =========================================================================
   function randInt(min, max) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
   }
@@ -1116,23 +1101,6 @@
     activeChildIndex: 0,
     realtimeInterval: null
   };
-
-  function openCameraTestScreen() {
-    if (!sessionState.children.length) {
-      document.getElementById("home-parent-name").innerText = "Teste de Câmera";
-      document.getElementById("home-parent-wa").innerText = "Portaria-cam";
-      document.getElementById("home-kid-name").innerText = "Área 01";
-      document.getElementById("home-kid-time").innerText = "Monitor";
-      document.getElementById("home-kid-alert-mini").innerText = "";
-      document.getElementById("home-kid-pkg").innerText = "Modo de teste da câmera";
-      document.getElementById("home-countdown").innerText = "AO VIVO";
-    }
-    iniciarEscutaFirebase();
-    if (ultimoFrameValido) {
-      agendarPintura(ultimoFrameValido);
-    }
-    showScreen("screen-home");
-  }
 
   function updateSessionButtonState() {
     const btn = document.getElementById("btn-go-session");
@@ -1328,6 +1296,11 @@
     sessionState.hasActiveSession = true;
     updateSessionButtonState();
 
+    if (database) {
+      database.ref(`vila_trampolim/sessoes/${sessionState.sessionId}/responsavel`).set(sessionState.parent).catch(() => {});
+      database.ref(`vila_trampolim/sessoes/${sessionState.sessionId}/criancas/${childId}`).set(childRecord).catch(() => {});
+    }
+
     document.getElementById("loop-kid-title").innerText = `${childRecord.nome} • ${childRecord.idade}`;
     document.getElementById("loop-kid-meta").innerText = `Tempo: ${childRecord.pacote} • Entrada: ${childRecord.entradaHora}`;
     document.getElementById("tag-kid-name").innerText = childRecord.nome;
@@ -1346,12 +1319,12 @@
 
     const pill = document.getElementById("print-status-pill");
     pill.className = "status-pill status-printing";
-    pill.innerText = "🖨️ Preparando adesivo...";
+    pill.innerText = "🖨️ Enviando dados e imprimindo adesivo...";
 
     setTimeout(() => {
       pill.className = "status-pill status-done";
-      pill.innerText = "✓ Cadastro concluído e adesivo gerado!";
-    }, 600);
+      pill.innerText = "✓ Cadastro concluído e adesivo impresso!";
+    }, 800);
 
     showScreen("screen-loop");
   }
@@ -1435,6 +1408,19 @@
 
     const statusEl = document.getElementById(`call-status-${child.id}`);
     if (statusEl) statusEl.innerText = child.chamadoMsg;
+
+    if (database) {
+      database.ref(`vila_trampolim/chamados/${child.id}`).set({
+        sessaoId: sessionState.sessionId,
+        criancaId: child.id,
+        nomeCrianca: child.nome,
+        responsavel: respNome,
+        whatsappResponsavel: sessionState.parent.whatsapp,
+        tipo,
+        mensagem: child.chamadoMsg,
+        timestamp: Date.now()
+      }).catch(() => {});
+    }
 
     refreshAllTimers();
   }
