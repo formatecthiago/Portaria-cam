@@ -19,8 +19,8 @@
       --accent-green: #22c55e;
       --neon-green: #84ff00;
       --bg-dark: #0e091d;
-      --glass-card: rgba(18, 12, 38, 0.44);
-      --glass-field: rgba(14, 9, 29, 0.36);
+      --glass-card: rgba(18, 12, 38, 0.56);
+      --glass-field: rgba(14, 9, 29, 0.45);
       --glass-border: rgba(255, 22, 228, 0.38);
       --text-white: #ffffff;
       --text-muted: #f1f5f9;
@@ -34,25 +34,25 @@
     body {
       margin: 0;
       color: var(--text-white);
-      padding-bottom: 40px;
+      padding-bottom: 50px;
       min-height: 100vh;
       background:
-        linear-gradient(rgba(14, 9, 29, 0.36), rgba(14, 9, 29, 0.44)),
+        linear-gradient(rgba(14, 9, 29, 0.42), rgba(14, 9, 29, 0.52)),
         url('Fullbackground.jpg') no-repeat center center scroll;
       background-size: cover;
     }
 
     header {
-      background: rgba(14, 9, 29, 0.48);
+      background: rgba(14, 9, 29, 0.72);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       padding: 12px 16px;
       text-align: center;
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
       border-bottom: 2px solid var(--primary-neon);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
     }
 
     .brand-header {
@@ -65,8 +65,8 @@
 
     .brand-logo-img {
       width: 100%;
-      max-width: 340px;
-      max-height: 78px;
+      max-width: 320px;
+      max-height: 70px;
       height: auto;
       object-fit: contain;
       display: block;
@@ -83,30 +83,30 @@
     }
 
     .container {
-      max-width: 480px;
+      max-width: 540px;
       margin: 16px auto;
       padding: 0 14px;
     }
 
     .card {
       background: var(--glass-card);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border-radius: 20px;
       padding: 20px;
       border: 1px solid var(--glass-border);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
       margin-bottom: 16px;
     }
 
     .welcome-card {
-      background: rgba(18, 12, 38, 0.22);
-      backdrop-filter: blur(3px);
-      -webkit-backdrop-filter: blur(3px);
+      background: rgba(18, 12, 38, 0.34);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       border: 1px solid rgba(255, 255, 255, 0.28);
       text-align: center;
       padding: 28px 20px;
-      min-height: 68vh;
+      min-height: 62vh;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -114,11 +114,30 @@
 
     .welcome-slogan {
       margin-top: 24px;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 900;
       line-height: 1.25;
       color: var(--accent-yellow);
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95), 0 0 18px rgba(0, 0, 0, 0.85);
+    }
+
+    .staff-login-footer {
+      margin-top: 14px;
+      text-align: center;
+    }
+
+    .btn-staff-entry {
+      background: rgba(14, 9, 29, 0.72);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      width: 100%;
     }
 
     .step-badge {
@@ -133,46 +152,50 @@
       margin-bottom: 10px;
       letter-spacing: 1px;
       text-transform: uppercase;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
     }
 
     h2 {
       margin: 0 0 14px 0;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 900;
       color: #ffffff;
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
     }
 
-    label {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 800;
-      margin: 13px 0 6px;
+    h3 {
+      margin: 0 0 10px 0;
+      font-size: 1rem;
+      font-weight: 900;
       color: var(--accent-yellow);
       text-transform: uppercase;
       letter-spacing: 0.5px;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin: 12px 0 6px;
+      color: var(--accent-yellow);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
 
     input,
     select {
       width: 100%;
-      padding: 13px 14px;
-      border: 2px solid rgba(255, 255, 255, 0.32);
+      padding: 12px 14px;
+      border: 2px solid rgba(255, 255, 255, 0.28);
       border-radius: 12px;
-      font-size: 0.98rem;
+      font-size: 0.95rem;
       font-weight: 700;
       background: var(--glass-field);
-      backdrop-filter: blur(5px);
-      -webkit-backdrop-filter: blur(5px);
       color: #ffffff;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
       transition: all 0.2s ease;
     }
 
     input::placeholder {
-      color: rgba(255, 255, 255, 0.72);
+      color: rgba(255, 255, 255, 0.65);
       font-weight: 600;
     }
 
@@ -180,36 +203,39 @@
     select:focus {
       outline: none;
       border-color: var(--primary-neon);
-      box-shadow: 0 0 14px rgba(255, 22, 228, 0.5);
-      background: rgba(14, 9, 29, 0.45);
+      box-shadow: 0 0 12px rgba(255, 22, 228, 0.45);
     }
 
-    .chip-group {
+    /* Banner Vermelho Retangular de Aviso Alimentar */
+    .red-bucket-banner {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 6px;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(135deg, #b91c1c, #dc2626);
+      border: 2px solid #fca5a5;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 12px 0 14px;
+      box-shadow: 0 6px 20px rgba(220, 38, 38, 0.45);
+      color: #ffffff;
     }
 
-    .chip {
-      padding: 8px 13px;
-      border: 2px solid rgba(255, 255, 255, 0.28);
-      border-radius: 20px;
-      font-size: 0.8rem;
-      font-weight: 800;
-      cursor: pointer;
-      background: rgba(14, 9, 29, 0.36);
-      backdrop-filter: blur(4px);
-      color: #ffffff;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-      transition: all 0.2s;
+    .red-bucket-icon {
+      width: 38px;
+      height: 44px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .chip.active {
-      background: rgba(255, 22, 228, 0.55);
+    .red-bucket-text {
+      font-size: 0.82rem;
+      font-weight: 900;
+      line-height: 1.35;
+      text-transform: uppercase;
       color: #ffffff;
-      border-color: #ff9ef3;
-      box-shadow: 0 0 14px rgba(255, 22, 228, 0.45);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
     }
 
     .photo-box {
@@ -218,20 +244,18 @@
       padding: 15px;
       text-align: center;
       margin-top: 8px;
-      background: rgba(14, 9, 29, 0.36);
-      backdrop-filter: blur(5px);
+      background: rgba(14, 9, 29, 0.42);
     }
 
     .avatar-preview {
-      width: 100px;
-      height: 100px;
+      width: 96px;
+      height: 96px;
       object-fit: cover;
       border-radius: 50%;
       border: 3px solid var(--accent-yellow);
       margin: 0 auto 12px;
       display: none;
-      background: rgba(30, 27, 48, 0.45);
-      box-shadow: 0 0 16px rgba(255, 209, 92, 0.4);
+      background: rgba(30, 27, 48, 0.55);
     }
 
     .privacy-notice {
@@ -244,20 +268,18 @@
       margin-top: 10px;
       line-height: 1.4;
       text-align: left;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
     }
 
     .checkbox-row {
       display: flex;
       align-items: flex-start;
       gap: 10px;
-      margin-top: 14px;
+      margin-top: 12px;
       padding: 10px;
       border-radius: 12px;
-      background: rgba(14, 9, 29, 0.36);
+      background: rgba(14, 9, 29, 0.42);
       font-size: 0.8rem;
       line-height: 1.4;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
     }
 
     .checkbox-row input {
@@ -270,13 +292,13 @@
 
     .btn {
       width: 100%;
-      padding: 15px;
+      padding: 14px;
       border: none;
       border-radius: 14px;
-      font-size: 1rem;
+      font-size: 0.95rem;
       font-weight: 900;
       cursor: pointer;
-      margin-top: 14px;
+      margin-top: 12px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
       transition: all 0.2s ease;
@@ -288,17 +310,11 @@
       box-shadow: 0 6px 20px rgba(255, 209, 92, 0.35);
     }
 
-    .btn-primary:active {
-      transform: scale(0.98);
-    }
-
     .btn-session-locked {
       background: rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(4px);
       color: rgba(255, 255, 255, 0.45);
       border: 2px solid rgba(255, 255, 255, 0.2);
       cursor: not-allowed;
-      box-shadow: none;
     }
 
     .btn-session-active {
@@ -306,35 +322,44 @@
       color: #ffffff;
       border: 2px solid #86efac;
       cursor: pointer;
-      box-shadow: 0 6px 22px rgba(34, 197, 94, 0.55);
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
     }
 
     .btn-outline {
-      background: rgba(14, 9, 29, 0.36);
+      background: rgba(14, 9, 29, 0.45);
       color: var(--accent-yellow);
       border: 2px solid var(--accent-yellow);
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
     }
 
     .btn-call-action {
       background: linear-gradient(135deg, var(--primary-neon), var(--primary-orange));
       color: #ffffff;
-      box-shadow: 0 4px 16px rgba(255, 22, 228, 0.35);
     }
 
     .btn-cam {
       background: linear-gradient(135deg, rgba(255, 22, 228, 0.88), rgba(255, 87, 34, 0.88));
       color: #fff;
-      padding: 11px 16px;
-      font-size: 0.85rem;
+      padding: 10px 14px;
+      font-size: 0.82rem;
       margin-top: 4px;
-      box-shadow: 0 4px 14px rgba(255, 22, 228, 0.35);
+    }
+
+    .link-register {
+      display: block;
+      margin-top: 14px;
+      text-align: center;
+      color: var(--accent-yellow);
+      font-weight: 800;
+      font-size: 0.86rem;
+      text-decoration: underline;
+      cursor: pointer;
+      background: none;
+      border: none;
+      width: 100%;
     }
 
     .screen {
       display: none;
-      animation: fadeIn 0.25s ease-out;
+      animation: fadeIn 0.2s ease-out;
     }
 
     .screen.active {
@@ -350,8 +375,7 @@
       border: 2px dashed var(--accent-yellow);
       border-radius: 14px;
       padding: 16px;
-      background: rgba(30, 23, 56, 0.42);
-      backdrop-filter: blur(6px);
+      background: rgba(30, 23, 56, 0.55);
       margin: 16px 0;
       text-align: left;
     }
@@ -364,7 +388,7 @@
     }
 
     .qr-box {
-      background: rgba(255, 255, 255, 0.95);
+      background: #ffffff;
       padding: 8px;
       border-radius: 10px;
       display: flex;
@@ -380,9 +404,7 @@
       font-weight: 800;
       margin-top: 8px;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
-      background: rgba(14, 9, 29, 0.45);
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+      background: rgba(14, 9, 29, 0.55);
     }
 
     .status-printing {
@@ -397,61 +419,55 @@
 
     .children-roster {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .child-roster-card {
-      background: rgba(14, 9, 29, 0.42);
-      backdrop-filter: blur(5px);
+      background: rgba(14, 9, 29, 0.5);
       border: 2px solid rgba(255, 255, 255, 0.24);
-      border-radius: 14px;
-      padding: 9px 10px;
+      border-radius: 12px;
+      padding: 8px;
       text-align: center;
       cursor: pointer;
-      transition: all 0.2s ease;
     }
 
     .child-roster-card.active {
       background: rgba(255, 22, 228, 0.36);
       border-color: var(--accent-yellow);
-      box-shadow: 0 0 14px rgba(255, 22, 228, 0.45);
     }
 
     .roster-name {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 900;
       color: #ffffff;
       display: block;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
     }
 
     .roster-live-time {
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 900;
       color: var(--neon-green);
       display: block;
-      margin-top: 3px;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
+      margin-top: 2px;
     }
 
     .home-grid {
       display: grid;
-      grid-template-columns: 1fr 122px;
+      grid-template-columns: 1fr 118px;
       gap: 12px;
       align-items: stretch;
     }
 
     @media (max-width: 420px) {
-      .home-grid { grid-template-columns: 1fr 108px; }
+      .home-grid { grid-template-columns: 1fr 104px; }
     }
 
     .stream-box {
-      background: rgba(0, 0, 0, 0.42);
-      backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.5);
       border-radius: 14px;
-      min-height: 195px;
+      min-height: 190px;
       position: relative;
       overflow: hidden;
       display: flex;
@@ -464,7 +480,7 @@
     .stream-box img#frameImg {
       width: 100%;
       height: 100%;
-      min-height: 195px;
+      min-height: 190px;
       object-fit: cover;
       display: none;
     }
@@ -522,8 +538,7 @@
     }
 
     .kid-mini-card {
-      background: rgba(14, 9, 29, 0.42);
-      backdrop-filter: blur(6px);
+      background: rgba(14, 9, 29, 0.52);
       border-radius: 14px;
       padding: 10px;
       text-align: center;
@@ -535,18 +550,17 @@
     }
 
     .kid-mini-card img {
-      width: 76px;
-      height: 76px;
+      width: 72px;
+      height: 72px;
       border-radius: 50%;
       object-fit: cover;
       border: 3px solid var(--primary-neon);
       margin-bottom: 6px;
-      background: rgba(30, 27, 48, 0.45);
+      background: rgba(30, 27, 48, 0.55);
     }
 
     .timer-box {
-      background: rgba(14, 9, 29, 0.42);
-      backdrop-filter: blur(6px);
+      background: rgba(14, 9, 29, 0.5);
       border-radius: 12px;
       padding: 12px 14px;
       margin-top: 14px;
@@ -560,15 +574,13 @@
       font-weight: 900;
       color: var(--neon-green);
       font-size: 1.2rem;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
     }
 
     .call-panel {
-      margin-top: 14px;
-      padding: 14px;
+      margin-top: 12px;
+      padding: 12px;
       border-radius: 14px;
-      background: rgba(14, 9, 29, 0.48);
-      backdrop-filter: blur(6px);
+      background: rgba(14, 9, 29, 0.58);
       border: 1px solid var(--primary-neon);
       display: none;
     }
@@ -583,24 +595,9 @@
       justify-content: space-between;
       gap: 8px;
       padding: 10px;
-      border-radius: 12px;
+      border-radius: 10px;
       background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.16);
       margin-bottom: 8px;
-    }
-
-    .call-child-info strong {
-      display: block;
-      font-size: 0.9rem;
-      color: #fff;
-    }
-
-    .call-child-info span {
-      display: block;
-      font-size: 0.72rem;
-      color: var(--accent-yellow);
-      font-weight: 700;
-      margin-top: 2px;
     }
 
     .call-btns {
@@ -628,6 +625,232 @@
       background: #ef4444;
       color: #ffffff;
     }
+
+    /* Estilos Monitor e Admin em Texto Compacto */
+    .staff-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      margin-bottom: 14px;
+    }
+
+    .staff-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-top: 4px;
+    }
+
+    .btn-logout-small {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border: 1px solid #ef4444;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .monitor-urgent-banner {
+      display: none;
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.92), rgba(153, 27, 27, 0.95));
+      border: 2px solid var(--accent-yellow);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(220, 38, 38, 0.5);
+    }
+
+    .monitor-urgent-banner.active {
+      display: block;
+    }
+
+    .urgent-title {
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: var(--accent-yellow);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 8px;
+    }
+
+    .urgent-item-text {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #ffffff;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.28);
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+
+    .section-box {
+      background: rgba(14, 9, 29, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .text-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .text-row {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1.38;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .text-row:hover {
+      background: rgba(255, 22, 228, 0.16);
+      border-color: var(--primary-neon);
+    }
+
+    .status-verde {
+      color: #4ade80;
+      border-left: 4px solid #22c55e;
+    }
+
+    .status-amarela {
+      color: #fde047;
+      border-left: 4px solid #eab308;
+    }
+
+    .status-cinza {
+      color: #cbd5e1;
+      border-left: 4px solid #94a3b8;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 8px 0 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .filter-chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 6px 10px;
+      border-radius: 10px;
+    }
+
+    .filter-chk input {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+    }
+
+    .empty-msg {
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.65);
+      padding: 8px 4px;
+    }
+
+    /* Overlay Detalhe em Tela Cheia ao Clicar na Linha de Texto */
+    .detail-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 5, 18, 0.92);
+      backdrop-filter: blur(8px);
+      z-index: 60;
+      overflow-y: auto;
+      padding: 18px 14px 40px;
+    }
+
+    .detail-overlay.active {
+      display: block;
+    }
+
+    .detail-card {
+      max-width: 500px;
+      margin: 0 auto;
+      background: rgba(24, 16, 48, 0.96);
+      border: 2px solid var(--accent-yellow);
+      border-radius: 18px;
+      padding: 20px;
+      position: relative;
+    }
+
+    .btn-close-x {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid #fca5a5;
+      background: rgba(239, 68, 68, 0.25);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .detail-photos {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 14px 0;
+    }
+
+    .detail-photo-item {
+      text-align: center;
+    }
+
+    .detail-photo-item img {
+      width: 110px;
+      height: 110px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 2px solid var(--primary-neon);
+      display: block;
+      margin: 0 auto 6px;
+    }
+
+    .detail-photo-item span {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--accent-yellow);
+    }
+
+    .detail-info-line {
+      font-size: 0.86rem;
+      line-height: 1.5;
+      margin-bottom: 8px;
+      color: #f8fafc;
+    }
+
+    .action-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
   </style>
 </head>
 <body>
@@ -635,7 +858,7 @@
 <header>
   <div class="brand-header">
     <img src="trampolim.png" alt="Logo Vila Trampolim" class="brand-logo-img" />
-    <div class="subtitle">Check-in Digital • Pulseira QR • Monitoramento</div>
+    <div class="subtitle" id="header-subtitle">Check-in Digital • Pulseira QR • Monitoramento</div>
   </div>
 </header>
 
@@ -655,6 +878,88 @@
       <div class="welcome-slogan">
         Aqui sua criança brinca com segurança
       </div>
+    </div>
+
+    <div class="staff-login-footer">
+      <button type="button" class="btn-staff-entry" onclick="openStaffLoginScreen()">
+        🔐 Login Administração / Monitor
+      </button>
+    </div>
+  </section>
+
+  <!-- TELA LOGIN EQUIPE (ADMIN / MONITOR) -->
+  <section id="screen-staff-login" class="screen">
+    <div class="card">
+      <span class="step-badge">ACESSO DA EQUIPE</span>
+      <h2>Login Administração / Monitor</h2>
+
+      <label for="login-cpf-user">CPF (Monitor) ou Usuário Admin *</label>
+      <input type="text" id="login-cpf-user" placeholder="Digite seu CPF ou usuário admin" />
+
+      <label for="login-password">Senha *</label>
+      <input type="password" id="login-password" placeholder="Digite sua senha" />
+
+      <label for="login-turno">Turno de Atuação (Monitor)</label>
+      <select id="login-turno">
+        <option value="Manhã">Manhã</option>
+        <option value="Tarde">Tarde</option>
+        <option value="Noite">Noite</option>
+      </select>
+
+      <button type="button" class="btn btn-primary" onclick="handleStaffLogin()">
+        Entrar →
+      </button>
+
+      <button type="button" class="link-register" onclick="openMonitorRegisterScreen()">
+        Cadastre-se aqui (Novo Monitor)
+      </button>
+
+      <button type="button" class="btn btn-outline" onclick="showScreen('screen-welcome')">
+        ← Voltar para Início
+      </button>
+    </div>
+  </section>
+
+  <!-- TELA CADASTRO DO MONITOR -->
+  <section id="screen-monitor-register" class="screen">
+    <div class="card">
+      <span class="step-badge">CADASTRO DE MONITOR</span>
+      <h2>Cadastro de Monitor</h2>
+
+      <label>Selfie do Monitor *</label>
+      <div class="photo-box">
+        <img id="preview-monitor-photo" class="avatar-preview" src="" alt="Selfie do Monitor" />
+        <input type="file" id="input-monitor-photo" accept="image/*" capture="user" hidden />
+        <button type="button" class="btn btn-cam" onclick="document.getElementById('input-monitor-photo').click()">
+          📷 Tirar Selfie do Monitor
+        </button>
+      </div>
+
+      <label for="m-name">Nome Completo *</label>
+      <input type="text" id="m-name" placeholder="Ex: Rafael Mendes de Souza Costa" />
+
+      <label for="m-cpf">CPF (Será o seu login) *</label>
+      <input type="text" id="m-cpf" placeholder="Ex: 032 2016 4006 9" />
+
+      <label for="m-phone">Número de Contato *</label>
+      <input type="tel" id="m-phone" placeholder="Ex: (84) 99999-9999" />
+
+      <label for="m-shift">Turno (Opcional)</label>
+      <input type="text" id="m-shift" placeholder="Ex: Manhã, Tarde, Noite (opcional)" />
+
+      <label for="m-pass1">Crie uma Senha *</label>
+      <input type="password" id="m-pass1" placeholder="Crie sua senha de acesso" />
+
+      <label for="m-pass2">Repita a Senha *</label>
+      <input type="password" id="m-pass2" placeholder="Repita a mesma senha" />
+
+      <button type="button" class="btn btn-primary" onclick="submitMonitorRegister()">
+        Enviar Cadastro para Aprovação ✓
+      </button>
+
+      <button type="button" class="btn btn-outline" onclick="openStaffLoginScreen()">
+        ← Voltar ao Login
+      </button>
     </div>
   </section>
 
@@ -700,29 +1005,24 @@
       <span class="step-badge">PASSO 2 DE 2 • CRIANÇA</span>
       <h2 id="child-form-title">Dados da Criança</h2>
 
+      <div class="red-bucket-banner" role="alert">
+        <div class="red-bucket-icon" aria-hidden="true">
+          <svg width="34" height="40" viewBox="0 0 36 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8 6C8 2.5 28 2.5 28 6" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M5 10H31L27.5 37C27.2 38.8 25.6 40 23.8 40H12.2C10.4 40 8.8 38.8 8.5 37L5 10Z" fill="#7F1D1D" stroke="#FFFFFF" stroke-width="2.5"/>
+            <line x1="6" y1="15" x2="30" y2="15" stroke="#FCA5A5" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="red-bucket-text">
+          Crianças não podem se alimentar e entrar no parque, se sair para se alimentar não volta mais, risco de vômito.
+        </div>
+      </div>
+
       <label for="c-name">Nome da Criança *</label>
       <input type="text" id="c-name" required />
 
       <label for="c-age">Idade / Data de Nascimento *</label>
       <input type="text" id="c-age" required />
-
-      <label>Condição de Saúde / Atenção Especial</label>
-      <div class="chip-group" id="health-chips">
-        <div class="chip active" data-val="Nenhuma">Nenhuma</div>
-        <div class="chip" data-val="TEA (Autismo)">TEA (Autismo)</div>
-        <div class="chip" data-val="TDAH">TDAH</div>
-        <div class="chip" data-val="Asma">Asma</div>
-        <div class="chip" data-val="Alergia Severa">Alergia Severa</div>
-      </div>
-
-      <label>Restrição Alimentar</label>
-      <div class="chip-group" id="food-chips">
-        <div class="chip active" data-val="Nenhuma">Nenhuma</div>
-        <div class="chip" data-val="APLV / Lactose">APLV / Lactose</div>
-        <div class="chip" data-val="Glúten">Glúten</div>
-        <div class="chip" data-val="Amendoim">Amendoim</div>
-        <div class="chip" data-val="Corantes">Corantes</div>
-      </div>
 
       <label for="c-pickup">Outra pessoa autorizada a retirar?</label>
       <input type="text" id="c-pickup" placeholder="Ex: Avó Helena (ou deixe vazio)" />
@@ -769,7 +1069,7 @@
         CADASTRO CONCLUÍDO
       </span>
       <h2 id="loop-kid-title" style="color:var(--accent-yellow);"></h2>
-      <p id="loop-kid-meta" style="color:var(--text-muted); font-size:0.86rem; margin:0; text-shadow:0 1px 4px rgba(0,0,0,0.9);"></p>
+      <p id="loop-kid-meta" style="color:var(--text-muted); font-size:0.86rem; margin:0;"></p>
 
       <div id="print-status-pill" class="status-pill status-printing">
         🖨️ Enviando dados e imprimindo adesivo...
@@ -783,7 +1083,6 @@
           <div>
             <strong id="tag-kid-name" style="font-size:1.1rem; display:block; color:#fff;"></strong>
             <span id="tag-kid-info" style="font-size:0.82rem; color:var(--accent-yellow); display:block; font-weight: 700; margin-top:2px;"></span>
-            <span id="tag-kid-alert" style="font-size:0.75rem; font-weight:800; color:#ff7b7b; display:block; margin-top:5px;"></span>
           </div>
           <div class="qr-box" id="qr-container"></div>
         </div>
@@ -802,12 +1101,25 @@
     </div>
   </section>
 
-  <!-- TELA 4: HOME DE ACOMPANHAMENTO -->
+  <!-- TELA 4: HOME DE ACOMPANHAMENTO DOS PAIS -->
   <section id="screen-home" class="screen">
     <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <h2 style="margin:0; font-size:1.15rem; color: #fff;">Acompanhamento</h2>
-        <span style="font-size:0.72rem; color:var(--neon-green); font-weight:900; letter-spacing:1px; text-shadow:0 1px 4px rgba(0,0,0,0.9);">● TEMPO REAL</span>
+        <span style="font-size:0.72rem; color:var(--neon-green); font-weight:900; letter-spacing:1px;">● TEMPO REAL</span>
+      </div>
+
+      <div class="red-bucket-banner" role="alert">
+        <div class="red-bucket-icon" aria-hidden="true">
+          <svg width="34" height="40" viewBox="0 0 36 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8 6C8 2.5 28 2.5 28 6" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M5 10H31L27.5 37C27.2 38.8 25.6 40 23.8 40H12.2C10.4 40 8.8 38.8 8.5 37L5 10Z" fill="#7F1D1D" stroke="#FFFFFF" stroke-width="2.5"/>
+            <line x1="6" y1="15" x2="30" y2="15" stroke="#FCA5A5" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="red-bucket-text">
+          Crianças não podem se alimentar e entrar no parque, se sair para se alimentar não volta mais, risco de vômito.
+        </div>
       </div>
 
       <div id="home-child-roster" class="children-roster"></div>
@@ -828,7 +1140,6 @@
           <img id="home-kid-photo" src="" alt="Criança" />
           <strong id="home-kid-name" style="color:var(--accent-yellow);"></strong>
           <span id="home-kid-time" style="font-size:0.7rem; color:var(--text-white); font-weight:600;"></span>
-          <span id="home-kid-alert-mini" style="margin-top:4px; font-size:0.65rem; font-weight:800; color:#ff7b7b;"></span>
         </div>
       </div>
 
@@ -840,7 +1151,7 @@
         <div class="timer-value" id="home-countdown">00:00</div>
       </div>
 
-      <div style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.22); font-size:0.78rem; color:var(--text-muted); display:flex; justify-content:space-between; text-shadow:0 1px 4px rgba(0,0,0,0.9);">
+      <div style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.22); font-size:0.78rem; color:var(--text-muted); display:flex; justify-content:space-between;">
         <span>Responsável: <strong id="home-parent-name" style="color:#fff;"></strong></span>
         <span id="home-parent-wa" style="color:var(--accent-yellow); font-weight:700;"></span>
       </div>
@@ -859,6 +1170,97 @@
     </div>
   </section>
 
+  <!-- TELA MONITOR -->
+  <section id="screen-monitor" class="screen">
+    <div class="card">
+      <div class="staff-topbar">
+        <div>
+          <span class="step-badge">ÁREA DO MONITOR</span>
+          <h2 id="monitor-title-name" style="margin:0 0 4px;">Monitor</h2>
+          <div class="staff-meta" id="monitor-shift-clock">Turno • Data e Hora</div>
+        </div>
+        <button type="button" class="btn-logout-small" onclick="logoutStaff()">Sair</button>
+      </div>
+
+      <!-- Banner Urgente de Encerramento Solicitado pelo Responsável -->
+      <div id="monitor-urgent-banner" class="monitor-urgent-banner" role="alert">
+        <div class="urgent-title">🚨 ALERTA: ENCERRAMENTO SOLICITADO PELO RESPONSÁVEL</div>
+        <div id="monitor-urgent-list"></div>
+      </div>
+
+      <!-- Últimas 10 Crianças Próximas dos 5 Minutos Finais -->
+      <div class="section-box">
+        <h3>⏱ Últimas 10 (Até 5 Minutos Finais)</h3>
+        <div id="monitor-last10-list" class="text-list"></div>
+      </div>
+
+      <!-- Busca no Dia (Inclui Inativas do Dia ao Pesquisar) + Ativas do Dia -->
+      <div class="section-box">
+        <h3>🔎 Pesquisar Criança (Dia Atual)</h3>
+        <input type="text" id="monitor-search-input" placeholder="Digite o nome da criança..." oninput="renderMonitorLists()" />
+
+        <h3 style="margin-top:14px;">🟢 Crianças Ativas no Momento</h3>
+        <div id="monitor-active-list" class="text-list"></div>
+
+        <div id="monitor-search-inactive-wrap" style="display:none; margin-top:12px;">
+          <h3>⚪ Encontradas na Busca (Inativas Hoje)</h3>
+          <div id="monitor-search-inactive-list" class="text-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TELA ADMINISTRADOR -->
+  <section id="screen-admin" class="screen">
+    <div class="card">
+      <div class="staff-topbar">
+        <div>
+          <span class="step-badge">CABEÇALHO ADMINISTRADOR</span>
+          <h2 style="margin:0;">Painel do Administrador</h2>
+        </div>
+        <button type="button" class="btn-logout-small" onclick="logoutStaff()">Sair</button>
+      </div>
+
+      <!-- Busca Global (Em Andamento + Histórico) -->
+      <div class="section-box">
+        <h3>🔎 Pesquisa Global de Criança</h3>
+        <input type="text" id="admin-search-input" placeholder="Pesquisar nome da criança (em andamento ou já saiu)..." oninput="renderAdminLists()" />
+        <div id="admin-search-results" class="text-list"></div>
+      </div>
+
+      <!-- Lista de Crianças com Filtros Verde / Amarela / Cinza -->
+      <div class="section-box">
+        <h3>📋 Crianças (Verde Ativas • Amarela Finalizando • Cinza Inativas)</h3>
+        <div class="filter-bar">
+          <label class="filter-chk">
+            <input type="checkbox" id="chk-filter-verde" checked onchange="renderAdminLists()" />
+            <span style="color:#4ade80;">Verde (Ativas)</span>
+          </label>
+          <label class="filter-chk">
+            <input type="checkbox" id="chk-filter-amarela" checked onchange="renderAdminLists()" />
+            <span style="color:#fde047;">Amarela (Finalizando)</span>
+          </label>
+          <label class="filter-chk">
+            <input type="checkbox" id="chk-filter-cinza" onchange="renderAdminLists()" />
+            <span style="color:#cbd5e1;">Cinza (Inativas)</span>
+          </label>
+        </div>
+        <div id="admin-children-list" class="text-list"></div>
+      </div>
+
+      <!-- Monitores Cadastrados / Pendentes (Linha em Texto Clicável) -->
+      <div class="section-box">
+        <h3>👮 Monitores (Clique no nome para abrir e editar senha/status)</h3>
+        <div id="admin-monitors-list" class="text-list"></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- OVERLAY DE DETALHE COMPLETO AO CLICAR EM TEXTO -->
+<div id="detail-overlay" class="detail-overlay" onclick="handleOverlayBackdropClick(event)">
+  <div class="detail-card" id="detail-card-content"></div>
 </div>
 
 <canvas id="canvasFlexRgb565" style="display:none;"></canvas>
@@ -867,6 +1269,8 @@
   const firebaseConfig = {
     databaseURL: "https://portaria-cam-default-rtdb.firebaseio.com"
   };
+
+  const ADMIN_MASTER_PASS = "17 28 12@#";
 
   let database = null;
   let ultimoFrameValido = "";
@@ -1014,16 +1418,22 @@
           if (resolvida && ehImagemValida(resolvida)) {
             ultimoFrameId = frameId || Date.now();
             ultimoFrameValido = resolvida;
-            frameImg.src = ultimoFrameValido;
-            frameImg.style.display = "block";
+            if (frameImg) {
+              frameImg.src = ultimoFrameValido;
+              frameImg.style.display = "block";
+            }
             if (placeholder) placeholder.style.display = "none";
-            statusTxt.textContent = "Transmissão Ativa (Ao Vivo)";
-            statusTxt.style.color = "#10b981";
-            statusDot.className = "status-dot online";
+            if (statusTxt) {
+              statusTxt.textContent = "Transmissão Ativa (Ao Vivo)";
+              statusTxt.style.color = "#10b981";
+            }
+            if (statusDot) statusDot.className = "status-dot online";
           } else if (!ehImagemValida(ultimoFrameValido)) {
-            statusTxt.textContent = "Aguardando sinal da câmera...";
-            statusTxt.style.color = "#fbbf24";
-            statusDot.className = "status-dot";
+            if (statusTxt) {
+              statusTxt.textContent = "Aguardando sinal da câmera...";
+              statusTxt.style.color = "#fbbf24";
+            }
+            if (statusDot) statusDot.className = "status-dot";
           }
         } finally {
           renderEmAndamento = false;
@@ -1031,22 +1441,12 @@
       });
     }, () => {
       renderEmAndamento = false;
-      statusTxt.textContent = "Erro ao conectar ao stream";
-      statusTxt.style.color = "#fb7185";
-      statusDot.className = "status-dot";
-    });
-  }
-
-  try {
-    if (typeof firebase !== "undefined") {
-      if (!firebase.apps.length) {
-        firebase.initializeApp(firebaseConfig);
+      if (statusTxt) {
+        statusTxt.textContent = "Erro ao conectar ao stream";
+        statusTxt.style.color = "#fb7185";
       }
-      database = firebase.database();
-      iniciarEscutaFirebase();
-    }
-  } catch (e) {
-    console.warn("Erro ao iniciar Firebase:", e);
+      if (statusDot) statusDot.className = "status-dot";
+    });
   }
 
   function randInt(min, max) {
@@ -1086,6 +1486,18 @@
   fillRandomParentDefaults();
   fillRandomChildDefaults(0);
 
+  function getTodayKey() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function normalizeCpf(val) {
+    return String(val || "").replace(/\D+/g, "");
+  }
+
   const sessionState = {
     hasActiveSession: false,
     sessionId: "SESSAO_" + Date.now(),
@@ -1099,8 +1511,104 @@
     children: [],
     currentChildPhoto: "",
     activeChildIndex: 0,
-    realtimeInterval: null
+    realtimeInterval: null,
+    staffRole: null, // "monitor" | "admin"
+    currentMonitor: null,
+    monitorShift: "Manhã",
+    monitorPhotoDraft: "",
+    allChildrenRecords: [],
+    monitorsList: []
   };
+
+  function seedDefaultMonitorExample() {
+    const cpfKey = normalizeCpf("032 2016 4006 9");
+    if (!sessionState.monitorsList.some(m => m.cpfKey === cpfKey)) {
+      sessionState.monitorsList.push({
+        id: "MON_" + cpfKey,
+        cpfKey,
+        cpfDisplay: "032 2016 4006 9",
+        nome: "Rafael Mendes de Souza Costa",
+        contato: "(84) 99812-3456",
+        turno: "Manhã",
+        senha: "123",
+        status: "ATIVO",
+        photoBase64: ""
+      });
+    }
+  }
+  seedDefaultMonitorExample();
+
+  function upsertLocalChildRecord(rec) {
+    const idx = sessionState.allChildrenRecords.findIndex(r => r.id === rec.id);
+    if (idx >= 0) {
+      sessionState.allChildrenRecords[idx] = { ...sessionState.allChildrenRecords[idx], ...rec };
+    } else {
+      sessionState.allChildrenRecords.push(rec);
+    }
+  }
+
+  function syncChildToCloud(rec) {
+    upsertLocalChildRecord(rec);
+    if (!database || !rec.id) return;
+    const dia = rec.diaKey || getTodayKey();
+    database.ref(`vila_trampolim/registros_diarios/${dia}/${rec.id}`).set(rec).catch(() => {});
+    database.ref(`vila_trampolim/todos_registros/${rec.id}`).set(rec).catch(() => {});
+  }
+
+  function syncMonitorToCloud(mon) {
+    const idx = sessionState.monitorsList.findIndex(m => m.cpfKey === mon.cpfKey);
+    if (idx >= 0) {
+      sessionState.monitorsList[idx] = { ...sessionState.monitorsList[idx], ...mon };
+    } else {
+      sessionState.monitorsList.push(mon);
+    }
+    if (!database || !mon.cpfKey) return;
+    database.ref(`vila_trampolim/monitores/${mon.cpfKey}`).set(mon).catch(() => {});
+  }
+
+  function iniciarEscutaGestaoFirebase() {
+    if (!database) return;
+
+    database.ref("vila_trampolim/todos_registros").off();
+    database.ref("vila_trampolim/todos_registros").on("value", (snap) => {
+      const val = snap.val();
+      if (val && typeof val === "object") {
+        Object.values(val).forEach(rec => {
+          if (rec && rec.id) upsertLocalChildRecord(rec);
+        });
+        renderMonitorLists();
+        renderAdminLists();
+      }
+    });
+
+    database.ref("vila_trampolim/monitores").off();
+    database.ref("vila_trampolim/monitores").on("value", (snap) => {
+      const val = snap.val();
+      if (val && typeof val === "object") {
+        const list = Object.values(val).filter(m => m && m.cpfKey);
+        seedDefaultMonitorExample();
+        list.forEach(m => {
+          const i = sessionState.monitorsList.findIndex(x => x.cpfKey === m.cpfKey);
+          if (i >= 0) sessionState.monitorsList[i] = m;
+          else sessionState.monitorsList.push(m);
+        });
+        renderAdminLists();
+      }
+    });
+  }
+
+  try {
+    if (typeof firebase !== "undefined") {
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      database = firebase.database();
+      iniciarEscutaFirebase();
+      iniciarEscutaGestaoFirebase();
+    }
+  } catch (e) {
+    console.warn("Erro ao iniciar Firebase:", e);
+  }
 
   function updateSessionButtonState() {
     const btn = document.getElementById("btn-go-session");
@@ -1116,30 +1624,6 @@
   function handleGoToSession() {
     if (!sessionState.hasActiveSession || !sessionState.children.length) return;
     openHomeScreen();
-  }
-
-  function setupChips(containerId) {
-    const box = document.getElementById(containerId);
-    box.querySelectorAll(".chip").forEach(chip => {
-      chip.addEventListener("click", () => {
-        if (chip.dataset.val === "Nenhuma") {
-          box.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-          chip.classList.add("active");
-        } else {
-          box.querySelector('[data-val="Nenhuma"]')?.classList.remove("active");
-          chip.classList.toggle("active");
-          if (!box.querySelector(".chip.active")) {
-            box.querySelector('[data-val="Nenhuma"]')?.classList.add("active");
-          }
-        }
-      });
-    });
-  }
-  setupChips("health-chips");
-  setupChips("food-chips");
-
-  function getSelectedChips(containerId) {
-    return Array.from(document.querySelectorAll(`#${containerId} .chip.active`)).map(c => c.dataset.val);
   }
 
   function compressImage(file, maxWidth = 320, quality = 0.65) {
@@ -1182,10 +1666,139 @@
     }
   });
 
+  document.getElementById("input-monitor-photo").addEventListener("change", async (e) => {
+    if (e.target.files[0]) {
+      const compressed = await compressImage(e.target.files[0]);
+      sessionState.monitorPhotoDraft = compressed;
+      const preview = document.getElementById("preview-monitor-photo");
+      preview.src = compressed;
+      preview.style.display = "block";
+    }
+  });
+
   function showScreen(id) {
     document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
     document.getElementById(id).classList.add("active");
+    const sub = document.getElementById("header-subtitle");
+    if (id === "screen-monitor") {
+      sub.innerText = "Área do Monitor • Turno em Tempo Real";
+    } else if (id === "screen-admin") {
+      sub.innerText = "Painel Administrador • Gestão Completa";
+    } else {
+      sub.innerText = "Check-in Digital • Pulseira QR • Monitoramento";
+    }
     window.scrollTo(0, 0);
+  }
+
+  function openStaffLoginScreen() {
+    document.getElementById("login-cpf-user").value = "";
+    document.getElementById("login-password").value = "";
+    showScreen("screen-staff-login");
+  }
+
+  function openMonitorRegisterScreen() {
+    sessionState.monitorPhotoDraft = "";
+    const preview = document.getElementById("preview-monitor-photo");
+    preview.src = "";
+    preview.style.display = "none";
+    document.getElementById("m-name").value = "";
+    document.getElementById("m-cpf").value = "";
+    document.getElementById("m-phone").value = "";
+    document.getElementById("m-shift").value = "";
+    document.getElementById("m-pass1").value = "";
+    document.getElementById("m-pass2").value = "";
+    showScreen("screen-monitor-register");
+  }
+
+  function submitMonitorRegister() {
+    const nome = document.getElementById("m-name").value.trim();
+    const cpfRaw = document.getElementById("m-cpf").value.trim();
+    const cpfKey = normalizeCpf(cpfRaw);
+    const contato = document.getElementById("m-phone").value.trim();
+    const turno = document.getElementById("m-shift").value.trim() || "Não informado";
+    const pass1 = document.getElementById("m-pass1").value;
+    const pass2 = document.getElementById("m-pass2").value;
+
+    if (!sessionState.monitorPhotoDraft) {
+      alert("Tire a selfie do monitor para concluir o cadastro.");
+      return;
+    }
+    if (!nome || !cpfKey || !contato || !pass1 || !pass2) {
+      alert("Preencha nome, CPF, contato e crie/repita a senha.");
+      return;
+    }
+    if (pass1 !== pass2) {
+      alert("As senhas digitadas não coincidem.");
+      return;
+    }
+
+    const monRecord = {
+      id: "MON_" + cpfKey,
+      cpfKey,
+      cpfDisplay: cpfRaw,
+      nome,
+      contato,
+      turno,
+      senha: pass1,
+      status: "PENDENTE",
+      photoBase64: sessionState.monitorPhotoDraft,
+      criadoEm: Date.now()
+    };
+
+    syncMonitorToCloud(monRecord);
+    alert("Cadastro enviado! Aguarde a aprovação do administrador para realizar o login.");
+    openStaffLoginScreen();
+  }
+
+  function handleStaffLogin() {
+    const userInput = document.getElementById("login-cpf-user").value.trim();
+    const passInput = document.getElementById("login-password").value;
+    const turnoEscolhido = document.getElementById("login-turno").value;
+
+    if (!userInput || !passInput) {
+      alert("Informe o CPF/usuário e a senha.");
+      return;
+    }
+
+    if (passInput === ADMIN_MASTER_PASS && (userInput.toLowerCase() === "admin" || userInput === "172812" || normalizeCpf(userInput).length > 0)) {
+      sessionState.staffRole = "admin";
+      sessionState.currentMonitor = null;
+      startRealtimeSync();
+      renderAdminLists();
+      showScreen("screen-admin");
+      return;
+    }
+
+    const cpfKey = normalizeCpf(userInput);
+    const found = sessionState.monitorsList.find(m => m.cpfKey === cpfKey);
+
+    if (!found) {
+      alert("Monitor não encontrado. Use 'Cadastre-se aqui' para solicitar acesso.");
+      return;
+    }
+    if (found.status !== "ATIVO") {
+      alert(`Seu cadastro está com status: ${found.status}. Aguarde a aprovação do administrador.`);
+      return;
+    }
+    if (found.senha !== passInput) {
+      alert("Senha incorreta.");
+      return;
+    }
+
+    sessionState.staffRole = "monitor";
+    sessionState.currentMonitor = found;
+    sessionState.monitorShift = turnoEscolhido || found.turno || "Turno Atual";
+    document.getElementById("monitor-title-name").innerText = `Área do Monitor • ${found.nome}`;
+    startRealtimeSync();
+    renderMonitorLists();
+    showScreen("screen-monitor");
+  }
+
+  function logoutStaff() {
+    sessionState.staffRole = null;
+    sessionState.currentMonitor = null;
+    closeDetailOverlay();
+    showScreen("screen-welcome");
   }
 
   function startQuickRegister() {
@@ -1236,8 +1849,15 @@
     return `${mins}:${secs}`;
   }
 
+  function formatElapsedMMSS(child) {
+    if (!child || !child.startTimestamp) return "00:00";
+    const endRef = child.saiuEm || Date.now();
+    return formatSecondsMMSS(Math.max(0, Math.floor((endRef - child.startTimestamp) / 1000)));
+  }
+
   function getRemainingSeconds(child) {
-    if (!child || !child.endTimestamp || child.chamadoStatus === "ENCERRANDO") return 0;
+    if (!child || !child.endTimestamp) return 0;
+    if (child.statusParque === "INATIVA" || child.chamadoStatus === "ENCERRANDO") return 0;
     return Math.max(0, Math.floor((child.endTimestamp - Date.now()) / 1000));
   }
 
@@ -1266,35 +1886,36 @@
     const now = new Date(nowMs);
     const horaFormatada = now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
     const childId = "CRIANCA_" + (sessionState.children.length + 1) + "_" + nowMs;
-    const health = getSelectedChips("health-chips");
-    const food = getSelectedChips("food-chips");
     const duracaoMinutos = parseMinutesFromText(cPackage);
-
-    const alerts = [];
-    health.forEach(h => { if (h !== "Nenhuma") alerts.push(h); });
-    food.forEach(f => { if (f !== "Nenhuma") alerts.push("Restrição: " + f); });
 
     const childRecord = {
       id: childId,
+      diaKey: getTodayKey(),
       nome: cName,
       idade: cAge,
-      saude: health,
-      restricaoAlimentar: food,
       autorizadoRetirada: cPickup || "Apenas responsável cadastrado",
       pacote: cPackage,
       duracaoMinutos,
       startTimestamp: nowMs,
       endTimestamp: nowMs + duracaoMinutos * 60 * 1000,
-      alertsText: alerts.length ? alerts.join(" • ") : "Sem restrições",
       fotoBase64: sessionState.currentChildPhoto,
+      responsavelNome: sessionState.parent.name,
+      responsavelWhatsapp: sessionState.parent.whatsapp,
+      responsavelCpf: sessionState.parent.cpf,
+      responsavelEmergencia: sessionState.parent.emergency,
+      responsavelFotoBase64: sessionState.parent.photoBase64,
       entradaHora: horaFormatada,
+      statusParque: "ATIVA", // ATIVA (Verde) | FINALIZANDO (Amarela) | INATIVA (Cinza)
       chamadoStatus: "ATIVO",
-      chamadoMsg: "Brincando normalmente"
+      chamadoMsg: "Brincando normalmente",
+      encerramentoSolicitado: false,
+      saiuEm: null
     };
 
     sessionState.children.push(childRecord);
     sessionState.hasActiveSession = true;
     updateSessionButtonState();
+    syncChildToCloud(childRecord);
 
     if (database) {
       database.ref(`vila_trampolim/sessoes/${sessionState.sessionId}/responsavel`).set(sessionState.parent).catch(() => {});
@@ -1305,8 +1926,6 @@
     document.getElementById("loop-kid-meta").innerText = `Tempo: ${childRecord.pacote} • Entrada: ${childRecord.entradaHora}`;
     document.getElementById("tag-kid-name").innerText = childRecord.nome;
     document.getElementById("tag-kid-info").innerText = `${childRecord.idade} • ${childRecord.pacote}`;
-    document.getElementById("tag-kid-alert").innerText =
-      childRecord.alertsText !== "Sem restrições" ? "⚠ " + childRecord.alertsText : "";
 
     const qrBox = document.getElementById("qr-container");
     qrBox.innerHTML = "";
@@ -1350,7 +1969,7 @@
       card.onclick = () => selectHomeChild(idx);
 
       const firstName = child.nome.split(" ")[0];
-      const remTime = child.chamadoStatus === "ENCERRANDO"
+      const remTime = (child.statusParque === "INATIVA" || child.chamadoStatus === "ENCERRANDO")
         ? "ENCERRADO"
         : formatSecondsMMSS(getRemainingSeconds(child));
 
@@ -1403,11 +2022,18 @@
       child.chamadoMsg = `Responsável (${respNome}) chamando ${primeiroNome} para o monitor`;
     } else {
       child.chamadoStatus = "ENCERRANDO";
-      child.chamadoMsg = `Responsável (${respNome}) encerrando antes do tempo`;
+      child.encerramentoSolicitado = true;
+      child.endTimestamp = Date.now();
+      if (child.statusParque === "ATIVA") {
+        child.statusParque = "FINALIZANDO";
+      }
+      child.chamadoMsg = `Responsável (${respNome}) solicitou encerramento imediato de ${primeiroNome}`;
     }
 
     const statusEl = document.getElementById(`call-status-${child.id}`);
     if (statusEl) statusEl.innerText = child.chamadoMsg;
+
+    syncChildToCloud(child);
 
     if (database) {
       database.ref(`vila_trampolim/chamados/${child.id}`).set({
@@ -1423,6 +2049,8 @@
     }
 
     refreshAllTimers();
+    renderMonitorLists();
+    renderAdminLists();
   }
 
   function openHomeScreen() {
@@ -1453,11 +2081,309 @@
     document.getElementById("home-kid-photo").src = child.fotoBase64;
     document.getElementById("home-kid-name").innerText = child.nome.split(" ")[0];
     document.getElementById("home-kid-time").innerText = `Entrada: ${child.entradaHora}`;
-    document.getElementById("home-kid-alert-mini").innerText =
-      child.alertsText !== "Sem restrições" ? "⚠ " + child.alertsText : "";
     document.getElementById("home-kid-pkg").innerText = `Tempo: ${child.pacote}`;
 
     refreshAllTimers();
+  }
+
+  function updateMonitorClock() {
+    const clockEl = document.getElementById("monitor-shift-clock");
+    if (!clockEl) return;
+    const agora = new Date();
+    clockEl.innerText = `Turno: ${sessionState.monitorShift} • ${agora.toLocaleDateString("pt-BR")} às ${agora.toLocaleTimeString("pt-BR")}`;
+  }
+
+  function renderMonitorLists() {
+    const hoje = getTodayKey();
+    const query = (document.getElementById("monitor-search-input")?.value || "").trim().toLowerCase();
+
+    const registrosHoje = sessionState.allChildrenRecords.filter(c => (c.diaKey || hoje) === hoje);
+    const ativasHoje = registrosHoje.filter(c => c.statusParque === "ATIVA" && c.chamadoStatus !== "ENCERRANDO");
+    const encerramentoSolicitado = registrosHoje.filter(c =>
+      c.encerramentoSolicitado || (c.chamadoStatus === "ENCERRANDO" && c.statusParque !== "INATIVA")
+    );
+
+    // Banner urgente de encerramento solicitado pelo responsável
+    const urgentBanner = document.getElementById("monitor-urgent-banner");
+    const urgentList = document.getElementById("monitor-urgent-list");
+    if (urgentBanner && urgentList) {
+      if (encerramentoSolicitado.length > 0) {
+        urgentBanner.classList.add("active");
+        urgentList.innerHTML = encerramentoSolicitado.map(c => `
+          <div class="urgent-item-text" onclick="openChildDetailModal('${c.id}')">
+            ${c.nome} • Responsável: ${c.responsavelNome || "-"} • Entrada: ${c.entradaHora || "-"} (Toque p/ ficha)
+          </div>
+        `).join("");
+      } else {
+        urgentBanner.classList.remove("active");
+        urgentList.innerHTML = "";
+      }
+    }
+
+    // Últimas 10 crianças que estão se aproximando de 5 minutos finais (<= 300s)
+    const last10El = document.getElementById("monitor-last10-list");
+    if (last10El) {
+      const proximas5Min = ativasHoje
+        .map(c => ({ child: c, rem: getRemainingSeconds(c) }))
+        .filter(item => item.rem <= 300)
+        .sort((a, b) => a.rem - b.rem)
+        .slice(0, 10);
+
+      if (!proximas5Min.length) {
+        last10El.innerHTML = `<div class="empty-msg">Nenhuma criança ativa nos últimos 5 minutos no momento.</div>`;
+      } else {
+        last10El.innerHTML = proximas5Min.map(({ child, rem }) => `
+          <div class="text-row status-verde" onclick="openChildDetailModal('${child.id}')">
+            ${child.nome} • Restante: ${formatSecondsMMSS(rem)} • Cadastro: ${formatElapsedMMSS(child)}
+          </div>
+        `).join("");
+      }
+    }
+
+    // Crianças ativas no momento (filtradas pela busca se houver texto)
+    const activeEl = document.getElementById("monitor-active-list");
+    if (activeEl) {
+      const filtradasAtivas = query
+        ? ativasHoje.filter(c => (c.nome || "").toLowerCase().includes(query))
+        : ativasHoje;
+
+      if (!filtradasAtivas.length) {
+        activeEl.innerHTML = `<div class="empty-msg">Nenhuma criança ativa no momento.</div>`;
+      } else {
+        activeEl.innerHTML = filtradasAtivas.map(c => `
+          <div class="text-row status-verde" onclick="openChildDetailModal('${c.id}')">
+            ${c.nome} • ${c.idade || "-"} • Restante: ${formatSecondsMMSS(getRemainingSeconds(c))} • Cadastro: ${formatElapsedMMSS(c)}
+          </div>
+        `).join("");
+      }
+    }
+
+    // Inativas do dia aparecem apenas quando pesquisadas no campo de busca
+    const inactiveWrap = document.getElementById("monitor-search-inactive-wrap");
+    const inactiveList = document.getElementById("monitor-search-inactive-list");
+    if (inactiveWrap && inactiveList) {
+      if (!query) {
+        inactiveWrap.style.display = "none";
+        inactiveList.innerHTML = "";
+      } else {
+        const inativasHoje = registrosHoje.filter(c =>
+          (c.statusParque === "INATIVA" || c.statusParque === "FINALIZANDO") &&
+          (c.nome || "").toLowerCase().includes(query)
+        );
+        inactiveWrap.style.display = "block";
+        if (!inativasHoje.length) {
+          inactiveList.innerHTML = `<div class="empty-msg">Nenhuma criança finalizada/inativa encontrada hoje com esse nome.</div>`;
+        } else {
+          inactiveList.innerHTML = inativasHoje.map(c => {
+            const cls = c.statusParque === "FINALIZANDO" ? "status-amarela" : "status-cinza";
+            const rotulo = c.statusParque === "FINALIZANDO" ? "FINALIZANDO" : "INATIVA";
+            return `
+              <div class="text-row ${cls}" onclick="openChildDetailModal('${c.id}')">
+                ${c.nome} • ${rotulo} • Cadastro: ${formatElapsedMMSS(c)}
+              </div>
+            `;
+          }).join("");
+        }
+      }
+    }
+  }
+
+  function formatChildRowForAdmin(c) {
+    const status = c.statusParque || "ATIVA";
+    let cls = "status-verde";
+    let label = "ATIVA";
+    let tempoInfo = `Restante: ${formatSecondsMMSS(getRemainingSeconds(c))} • Tempo de cadastro: ${formatElapsedMMSS(c)}`;
+
+    if (status === "FINALIZANDO") {
+      cls = "status-amarela";
+      label = "FINALIZANDO";
+      tempoInfo = `Restante: ${formatSecondsMMSS(getRemainingSeconds(c))} • Tempo de cadastro: ${formatElapsedMMSS(c)}`;
+    } else if (status === "INATIVA") {
+      cls = "status-cinza";
+      label = "INATIVA";
+      tempoInfo = `Tempo de cadastro: ${formatElapsedMMSS(c)} • Já saiu`;
+    }
+
+    return `<div class="text-row ${cls}" onclick="openChildDetailModal('${c.id}')">${c.nome} • ${label} • ${tempoInfo}</div>`;
+  }
+
+  function renderAdminLists() {
+    const searchEl = document.getElementById("admin-search-results");
+    const query = (document.getElementById("admin-search-input")?.value || "").trim().toLowerCase();
+
+    if (searchEl) {
+      if (!query) {
+        searchEl.innerHTML = `<div class="empty-msg">Digite um nome para buscar em crianças ativas e já encerradas.</div>`;
+      } else {
+        const matches = sessionState.allChildrenRecords.filter(c => (c.nome || "").toLowerCase().includes(query));
+        searchEl.innerHTML = matches.length
+          ? matches.map(formatChildRowForAdmin).join("")
+          : `<div class="empty-msg">Nenhuma criança encontrada.</div>`;
+      }
+    }
+
+    const showVerde = Boolean(document.getElementById("chk-filter-verde")?.checked);
+    const showAmarela = Boolean(document.getElementById("chk-filter-amarela")?.checked);
+    const showCinza = Boolean(document.getElementById("chk-filter-cinza")?.checked);
+
+    const adminListEl = document.getElementById("admin-children-list");
+    if (adminListEl) {
+      const filtradas = sessionState.allChildrenRecords.filter(c => {
+        const st = c.statusParque || "ATIVA";
+        if (st === "ATIVA" && showVerde) return true;
+        if (st === "FINALIZANDO" && showAmarela) return true;
+        if (st === "INATIVA" && showCinza) return true;
+        return false;
+      });
+
+      adminListEl.innerHTML = filtradas.length
+        ? filtradas.map(formatChildRowForAdmin).join("")
+        : `<div class="empty-msg">Nenhuma criança corresponde aos filtros selecionados.</div>`;
+    }
+
+    const monListEl = document.getElementById("admin-monitors-list");
+    if (monListEl) {
+      monListEl.innerHTML = sessionState.monitorsList.length
+        ? sessionState.monitorsList.map(m => `
+            <div class="text-row" onclick="openMonitorDetailModal('${m.cpfKey}')">
+              Monitor ${m.nome} • CPF ${m.cpfDisplay || m.cpfKey} • Status: ${m.status}
+            </div>
+          `).join("")
+        : `<div class="empty-msg">Nenhum monitor cadastrado.</div>`;
+    }
+  }
+
+  function openChildDetailModal(childId) {
+    const child = sessionState.allChildrenRecords.find(c => c.id === childId);
+    if (!child) return;
+
+    const overlay = document.getElementById("detail-overlay");
+    const card = document.getElementById("detail-card-content");
+
+    const kidPhotoHtml = ehImagemValida(child.fotoBase64)
+      ? `<div class="detail-photo-item"><img src="${child.fotoBase64}" alt="Criança"><span>Criança</span></div>`
+      : "";
+    const parentPhotoHtml = ehImagemValida(child.responsavelFotoBase64)
+      ? `<div class="detail-photo-item"><img src="${child.responsavelFotoBase64}" alt="Responsável"><span>Responsável</span></div>`
+      : "";
+
+    card.innerHTML = `
+      <button type="button" class="btn-close-x" onclick="closeDetailOverlay()">✕</button>
+      <h3>${child.nome}</h3>
+      <div class="detail-photos">${kidPhotoHtml}${parentPhotoHtml}</div>
+      <div class="detail-info-line"><strong>Idade:</strong> ${child.idade || "-"}</div>
+      <div class="detail-info-line"><strong>Status:</strong> ${child.statusParque || "ATIVA"}</div>
+      <div class="detail-info-line"><strong>Entrada:</strong> ${child.entradaHora || "-"} • <strong>Pacote:</strong> ${child.pacote || "-"}</div>
+      <div class="detail-info-line"><strong>Tempo Restante:</strong> ${formatSecondsMMSS(getRemainingSeconds(child))} • <strong>Tempo de Cadastro:</strong> ${formatElapsedMMSS(child)}</div>
+      <div class="detail-info-line"><strong>Responsável:</strong> ${child.responsavelNome || "-"} (${child.responsavelWhatsapp || "-"})</div>
+      <div class="detail-info-line"><strong>Autorizado Retirada:</strong> ${child.autorizadoRetirada || "-"}</div>
+      <div class="detail-info-line"><strong>Ocorrência / Chamado:</strong> ${child.chamadoMsg || "Normal"}</div>
+
+      <div class="action-row-2">
+        <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="changeChildParqueStatus('${child.id}', 'FINALIZANDO')">
+          Marcar Finalizando
+        </button>
+        <button type="button" class="btn btn-call-action" style="margin-top:0;" onclick="changeChildParqueStatus('${child.id}', 'INATIVA')">
+          Confirmar Saída (Inativa)
+        </button>
+      </div>
+    `;
+
+    overlay.classList.add("active");
+  }
+
+  function changeChildParqueStatus(childId, novoStatus) {
+    const child = sessionState.allChildrenRecords.find(c => c.id === childId);
+    if (!child) return;
+
+    child.statusParque = novoStatus;
+    if (novoStatus === "INATIVA") {
+      child.saiuEm = Date.now();
+      child.chamadoStatus = "ENCERRANDO";
+      child.chamadoMsg = "Saída confirmada (Inativa)";
+    } else if (novoStatus === "FINALIZANDO") {
+      child.chamadoMsg = "Finalizando no caixa";
+    }
+
+    const localChild = sessionState.children.find(c => c.id === childId);
+    if (localChild) Object.assign(localChild, child);
+
+    syncChildToCloud(child);
+    renderMonitorLists();
+    renderAdminLists();
+    openChildDetailModal(childId);
+  }
+
+  function openMonitorDetailModal(cpfKey) {
+    const mon = sessionState.monitorsList.find(m => m.cpfKey === cpfKey);
+    if (!mon) return;
+
+    const overlay = document.getElementById("detail-overlay");
+    const card = document.getElementById("detail-card-content");
+
+    const photoHtml = ehImagemValida(mon.photoBase64)
+      ? `<div class="detail-photos"><div class="detail-photo-item"><img src="${mon.photoBase64}" alt="Selfie Monitor"><span>Selfie do Monitor</span></div></div>`
+      : "";
+
+    card.innerHTML = `
+      <button type="button" class="btn-close-x" onclick="closeDetailOverlay()">✕</button>
+      <h3>Monitor • ${mon.nome}</h3>
+      ${photoHtml}
+      <div class="detail-info-line"><strong>CPF (Login):</strong> ${mon.cpfDisplay || mon.cpfKey}</div>
+      <div class="detail-info-line"><strong>Contato:</strong> ${mon.contato}</div>
+      <div class="detail-info-line"><strong>Turno no Cadastro:</strong> ${mon.turno || "Não informado"}</div>
+      <div class="detail-info-line"><strong>Status Atual:</strong> ${mon.status}</div>
+      <div class="detail-info-line"><strong>Senha Atual:</strong> ${mon.senha}</div>
+
+      <div class="action-row-2">
+        <button type="button" class="btn btn-primary" style="margin-top:0;" onclick="setMonitorApproval('${mon.cpfKey}', 'ATIVO')">
+          Aprovar Monitor
+        </button>
+        <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="setMonitorApproval('${mon.cpfKey}', 'BLOQUEADO')">
+          Bloquear / Pendente
+        </button>
+      </div>
+
+      <label for="admin-edit-mon-pass">Editar / Redefinir Senha do Monitor</label>
+      <input type="text" id="admin-edit-mon-pass" value="${mon.senha}" />
+      <button type="button" class="btn btn-call-action" onclick="saveEditedMonitorPass('${mon.cpfKey}')">
+        Salvar Nova Senha e Informar Monitor
+      </button>
+    `;
+
+    overlay.classList.add("active");
+  }
+
+  function setMonitorApproval(cpfKey, novoStatus) {
+    const mon = sessionState.monitorsList.find(m => m.cpfKey === cpfKey);
+    if (!mon) return;
+    mon.status = novoStatus;
+    syncMonitorToCloud(mon);
+    renderAdminLists();
+    openMonitorDetailModal(cpfKey);
+  }
+
+  function saveEditedMonitorPass(cpfKey) {
+    const mon = sessionState.monitorsList.find(m => m.cpfKey === cpfKey);
+    const novaSenha = (document.getElementById("admin-edit-mon-pass")?.value || "").trim();
+    if (!mon || !novaSenha) {
+      alert("Digite a nova senha do monitor.");
+      return;
+    }
+    mon.senha = novaSenha;
+    syncMonitorToCloud(mon);
+    alert(`Nova senha salva para ${mon.nome}: ${novaSenha}`);
+    openMonitorDetailModal(cpfKey);
+  }
+
+  function closeDetailOverlay() {
+    document.getElementById("detail-overlay").classList.remove("active");
+  }
+
+  function handleOverlayBackdropClick(e) {
+    if (e.target && e.target.id === "detail-overlay") {
+      closeDetailOverlay();
+    }
   }
 
   function refreshAllTimers() {
@@ -1465,16 +2391,25 @@
       const remSec = getRemainingSeconds(child);
       const rosterTimerEl = document.getElementById(`roster-time-${child.id}`);
       if (rosterTimerEl) {
-        rosterTimerEl.innerText = child.chamadoStatus === "ENCERRANDO" ? "ENCERRADO" : formatSecondsMMSS(remSec);
+        rosterTimerEl.innerText = (child.statusParque === "INATIVA" || child.chamadoStatus === "ENCERRANDO")
+          ? "ENCERRADO"
+          : formatSecondsMMSS(remSec);
       }
     });
 
     const activeChild = sessionState.children[sessionState.activeChildIndex];
     const mainTimerEl = document.getElementById("home-countdown");
     if (activeChild && mainTimerEl) {
-      mainTimerEl.innerText = activeChild.chamadoStatus === "ENCERRANDO"
+      mainTimerEl.innerText = (activeChild.statusParque === "INATIVA" || activeChild.chamadoStatus === "ENCERRANDO")
         ? "ENCERRADO"
         : formatSecondsMMSS(getRemainingSeconds(activeChild));
+    }
+
+    updateMonitorClock();
+    if (sessionState.staffRole === "monitor") {
+      renderMonitorLists();
+    } else if (sessionState.staffRole === "admin") {
+      renderAdminLists();
     }
   }
 
