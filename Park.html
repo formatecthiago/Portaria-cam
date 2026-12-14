@@ -206,23 +206,23 @@
       box-shadow: 0 0 12px rgba(255, 22, 228, 0.45);
     }
 
-    /* Banner Vermelho Retangular de Aviso Alimentar */
+    /* Banner Vermelho Retangular de Aviso Alimentar (Compacto) */
     .red-bucket-banner {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 9px;
       background: linear-gradient(135deg, #b91c1c, #dc2626);
-      border: 2px solid #fca5a5;
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin: 12px 0 14px;
-      box-shadow: 0 6px 20px rgba(220, 38, 38, 0.45);
+      border: 1.5px solid #fca5a5;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin: 8px 0 10px;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35);
       color: #ffffff;
     }
 
     .red-bucket-icon {
-      width: 38px;
-      height: 44px;
+      width: 24px;
+      height: 28px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -230,12 +230,73 @@
     }
 
     .red-bucket-text {
-      font-size: 0.82rem;
-      font-weight: 900;
-      line-height: 1.35;
+      font-size: 0.68rem;
+      font-weight: 800;
+      line-height: 1.25;
       text-transform: uppercase;
       color: #ffffff;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Mini Cards de Crianças Já Cadastradas */
+    .saved-kids-box {
+      background: rgba(14, 9, 29, 0.48);
+      border: 1px solid rgba(255, 209, 92, 0.42);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .saved-kids-title {
+      font-size: 0.74rem;
+      font-weight: 900;
+      color: var(--accent-yellow);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .saved-kids-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: 8px;
+    }
+
+    .saved-kid-mini {
+      background: rgba(255, 255, 255, 0.06);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .saved-kid-mini.selected {
+      background: rgba(34, 197, 94, 0.24);
+      border-color: var(--neon-green);
+      box-shadow: 0 0 12px rgba(132, 255, 0, 0.35);
+    }
+
+    .saved-kid-mini img {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--accent-yellow);
+      display: block;
+      margin: 0 auto 5px;
+      background: rgba(30, 27, 48, 0.55);
+    }
+
+    .saved-kid-mini span {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .photo-box {
@@ -1006,7 +1067,7 @@
 
       <div class="red-bucket-banner" role="alert">
         <div class="red-bucket-icon" aria-hidden="true">
-          <svg width="34" height="40" viewBox="0 0 36 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg width="22" height="26" viewBox="0 0 36 42" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M8 6C8 2.5 28 2.5 28 6" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
             <path d="M5 10H31L27.5 37C27.2 38.8 25.6 40 23.8 40H12.2C10.4 40 8.8 38.8 8.5 37L5 10Z" fill="#7F1D1D" stroke="#FFFFFF" stroke-width="2.5"/>
             <line x1="6" y1="15" x2="30" y2="15" stroke="#FCA5A5" stroke-width="2"/>
@@ -1015,6 +1076,15 @@
         <div class="red-bucket-text">
           Crianças não podem se alimentar e entrar no parque, se sair para se alimentar não volta mais, risco de vômito.
         </div>
+      </div>
+
+      <!-- Mini Cards de Crianças Já Cadastradas para Conferência e Check-in Rápido -->
+      <div id="saved-kids-section" class="saved-kids-box" style="display:none;">
+        <div class="saved-kids-title">Crianças Já Cadastradas (Toque p/ selecionar e fazer Check-in)</div>
+        <div id="saved-kids-grid" class="saved-kids-grid"></div>
+        <button type="button" class="btn btn-primary" style="margin-top:10px; padding:11px; font-size:0.84rem;" onclick="checkinSelectedSavedChild()">
+          ✓ Check-in da Criança Selecionada
+        </button>
       </div>
 
       <label for="c-name">Nome da Criança *</label>
@@ -1110,7 +1180,7 @@
 
       <div class="red-bucket-banner" role="alert">
         <div class="red-bucket-icon" aria-hidden="true">
-          <svg width="34" height="40" viewBox="0 0 36 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg width="22" height="26" viewBox="0 0 36 42" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M8 6C8 2.5 28 2.5 28 6" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
             <path d="M5 10H31L27.5 37C27.2 38.8 25.6 40 23.8 40H12.2C10.4 40 8.8 38.8 8.5 37L5 10Z" fill="#7F1D1D" stroke="#FFFFFF" stroke-width="2.5"/>
             <line x1="6" y1="15" x2="30" y2="15" stroke="#FCA5A5" stroke-width="2"/>
@@ -1165,10 +1235,6 @@
 
       <button type="button" class="btn btn-outline" onclick="addAnotherChild()">
         + Adicionar Outra Criança
-      </button>
-
-      <button type="button" class="btn btn-outline" onclick="showScreen('screen-welcome')">
-        ← Voltar para Início
       </button>
     </div>
   </section>
@@ -1511,6 +1577,8 @@
       photoBase64: ""
     },
     children: [],
+    registeredKidsCatalog: [],
+    selectedSavedKidIndex: null,
     currentChildPhoto: "",
     activeChildIndex: 0,
     realtimeInterval: null,
@@ -1522,6 +1590,25 @@
     monitorsList: []
   };
 
+  function rememberKidInCatalog(childRec) {
+    if (!childRec || !childRec.nome) return;
+    const idx = sessionState.registeredKidsCatalog.findIndex(
+      k => k.nome.trim().toLowerCase() === childRec.nome.trim().toLowerCase()
+    );
+    const entry = {
+      nome: childRec.nome,
+      idade: childRec.idade || "",
+      autorizadoRetirada: childRec.autorizadoRetirada || "",
+      pacote: childRec.pacote || "60 min",
+      fotoBase64: childRec.fotoBase64 || ""
+    };
+    if (idx >= 0) {
+      sessionState.registeredKidsCatalog[idx] = { ...sessionState.registeredKidsCatalog[idx], ...entry };
+    } else {
+      sessionState.registeredKidsCatalog.push(entry);
+    }
+  }
+
   function persistLocalSessionSnapshot() {
     try {
       const snapshot = {
@@ -1529,11 +1616,12 @@
         sessionId: sessionState.sessionId,
         parent: sessionState.parent,
         children: sessionState.children,
+        registeredKidsCatalog: sessionState.registeredKidsCatalog,
         activeChildIndex: sessionState.activeChildIndex
       };
       sessionStorage.setItem("vila_trampolim_session_snap", JSON.stringify(snapshot));
     } catch (e) {
-      // ignora erro de armazenamento em modo privado
+      // ignora erro de armazenamento
     }
   }
 
@@ -1542,13 +1630,20 @@
       const raw = sessionStorage.getItem("vila_trampolim_session_snap");
       if (!raw) return;
       const snap = JSON.parse(raw);
-      if (snap && Array.isArray(snap.children) && snap.children.length > 0) {
-        sessionState.hasActiveSession = true;
-        sessionState.sessionId = snap.sessionId || sessionState.sessionId;
-        sessionState.parent = { ...sessionState.parent, ...(snap.parent || {}) };
+      if (!snap) return;
+      sessionState.sessionId = snap.sessionId || sessionState.sessionId;
+      sessionState.parent = { ...sessionState.parent, ...(snap.parent || {}) };
+      sessionState.registeredKidsCatalog = Array.isArray(snap.registeredKidsCatalog) ? snap.registeredKidsCatalog : [];
+      if (Array.isArray(snap.children) && snap.children.length > 0) {
         sessionState.children = snap.children;
         sessionState.activeChildIndex = snap.activeChildIndex || 0;
-        sessionState.children.forEach(c => upsertLocalChildRecord(c));
+        sessionState.hasActiveSession = snap.children.some(
+          c => c.statusParque !== "INATIVA" && c.chamadoStatus !== "ENCERRANDO"
+        );
+        sessionState.children.forEach(c => {
+          upsertLocalChildRecord(c);
+          rememberKidInCatalog(c);
+        });
       }
     } catch (e) {
       // ignora erro de parse
@@ -1583,6 +1678,7 @@
   }
 
   function syncChildToCloud(rec) {
+    rememberKidInCatalog(rec);
     upsertLocalChildRecord(rec);
     persistLocalSessionSnapshot();
     updateSessionButtonState();
@@ -1615,7 +1711,7 @@
             upsertLocalChildRecord(rec);
             if (rec.sessaoId === sessionState.sessionId && !sessionState.children.some(c => c.id === rec.id)) {
               sessionState.children.push(rec);
-              sessionState.hasActiveSession = true;
+              rememberKidInCatalog(rec);
             }
           }
         });
@@ -1656,16 +1752,25 @@
     console.warn("Erro ao iniciar Firebase:", e);
   }
 
+  function hasOpenActiveSession() {
+    return sessionState.children.some(
+      c => c.statusParque !== "INATIVA" && c.chamadoStatus !== "ENCERRANDO"
+    );
+  }
+
+  function isParentAlreadyRegistered() {
+    return Boolean(sessionState.parent && sessionState.parent.name && sessionState.parent.cpf);
+  }
+
   function updateSessionButtonState() {
     const btn = document.getElementById("btn-go-session");
     if (!btn) return;
-    const temSessaoComCrianca = sessionState.children.length > 0;
-    if (temSessaoComCrianca) {
-      sessionState.hasActiveSession = true;
+    const openSession = hasOpenActiveSession();
+    sessionState.hasActiveSession = openSession;
+    if (openSession) {
       btn.disabled = false;
       btn.className = "btn btn-session-active";
     } else {
-      sessionState.hasActiveSession = false;
       btn.disabled = true;
       btn.className = "btn btn-session-locked";
     }
@@ -1675,8 +1780,59 @@
 
   function handleGoToSession() {
     updateSessionButtonState();
-    if (!sessionState.children.length) return;
+    if (!hasOpenActiveSession()) return;
     openHomeScreen();
+  }
+
+  function renderSavedKidsMiniCards() {
+    const section = document.getElementById("saved-kids-section");
+    const grid = document.getElementById("saved-kids-grid");
+    if (!section || !grid) return;
+
+    if (!sessionState.registeredKidsCatalog.length) {
+      section.style.display = "none";
+      grid.innerHTML = "";
+      return;
+    }
+
+    section.style.display = "block";
+    grid.innerHTML = sessionState.registeredKidsCatalog.map((kid, idx) => {
+      const isSel = sessionState.selectedSavedKidIndex === idx;
+      const imgSrc = ehImagemValida(kid.fotoBase64) ? kid.fotoBase64 : "";
+      const imgTag = imgSrc
+        ? `<img src="${imgSrc}" alt="${kid.nome}">`
+        : `<img src="" alt="${kid.nome}">`;
+      return `
+        <div class="saved-kid-mini ${isSel ? "selected" : ""}" onclick="selectSavedKidMini(${idx})">
+          ${imgTag}
+          <span>${kid.nome}</span>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function selectSavedKidMini(idx) {
+    const kid = sessionState.registeredKidsCatalog[idx];
+    if (!kid) return;
+    sessionState.selectedSavedKidIndex = idx;
+    document.getElementById("c-name").value = kid.nome;
+    document.getElementById("c-age").value = kid.idade || "";
+    document.getElementById("c-pickup").value = kid.autorizadoRetirada || "";
+    document.getElementById("c-package").value = kid.pacote || "60 min";
+    if (ehImagemValida(kid.fotoBase64)) {
+      sessionState.currentChildPhoto = kid.fotoBase64;
+      const preview = document.getElementById("preview-child-photo");
+      preview.src = kid.fotoBase64;
+      preview.style.display = "block";
+    }
+    renderSavedKidsMiniCards();
+  }
+
+  function checkinSelectedSavedChild() {
+    if (sessionState.selectedSavedKidIndex === null) {
+      selectSavedKidMini(0);
+    }
+    submitChildStep();
   }
 
   function compressImage(file, maxWidth = 320, quality = 0.65) {
@@ -1734,6 +1890,8 @@
     document.getElementById(id).classList.add("active");
     if (id === "screen-welcome") {
       updateSessionButtonState();
+    } else if (id === "screen-child") {
+      renderSavedKidsMiniCards();
     }
     const sub = document.getElementById("header-subtitle");
     if (id === "screen-monitor") {
@@ -1861,7 +2019,12 @@
   }
 
   function startQuickRegister() {
-    if (sessionState.parent.name && sessionState.parent.cpf) {
+    if (hasOpenActiveSession()) {
+      openHomeScreen();
+      return;
+    }
+    if (isParentAlreadyRegistered()) {
+      sessionState.selectedSavedKidIndex = null;
       showScreen("screen-child");
     } else {
       showScreen("screen-parent");
@@ -1869,6 +2032,10 @@
   }
 
   function goToChildStep() {
+    if (hasOpenActiveSession()) {
+      openHomeScreen();
+      return;
+    }
     const whatsapp = document.getElementById("p-whatsapp").value.trim();
     const name = document.getElementById("p-name").value.trim();
     const cpf = document.getElementById("p-cpf").value.trim();
@@ -1887,6 +2054,7 @@
     sessionState.parent.name = name;
     sessionState.parent.cpf = cpf;
     sessionState.parent.emergency = emergency;
+    persistLocalSessionSnapshot();
 
     showScreen("screen-child");
   }
@@ -1973,6 +2141,7 @@
     };
 
     sessionState.children.push(childRecord);
+    sessionState.activeChildIndex = sessionState.children.length - 1;
     sessionState.hasActiveSession = true;
     updateSessionButtonState();
     syncChildToCloud(childRecord);
@@ -2010,6 +2179,7 @@
 
   function addAnotherChild() {
     const nextIdx = sessionState.children.length;
+    sessionState.selectedSavedKidIndex = null;
     fillRandomChildDefaults(nextIdx);
     sessionState.currentChildPhoto = "";
     const preview = document.getElementById("preview-child-photo");
@@ -2444,6 +2614,8 @@
   }
 
   function refreshAllTimers() {
+    updateSessionButtonState();
+
     sessionState.children.forEach((child) => {
       const remSec = getRemainingSeconds(child);
       const rosterTimerEl = document.getElementById(`roster-time-${child.id}`);
