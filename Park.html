@@ -322,6 +322,7 @@
       color: #ffffff;
       border: 2px solid #86efac;
       cursor: pointer;
+      box-shadow: 0 6px 22px rgba(34, 197, 94, 0.5);
     }
 
     .btn-outline {
@@ -626,7 +627,6 @@
       color: #ffffff;
     }
 
-    /* Estilos Monitor e Admin em Texto Compacto */
     .staff-topbar {
       display: flex;
       justify-content: space-between;
@@ -769,7 +769,6 @@
       padding: 8px 4px;
     }
 
-    /* Overlay Detalhe em Tela Cheia ao Clicar na Linha de Texto */
     .detail-overlay {
       display: none;
       position: fixed;
@@ -893,8 +892,8 @@
       <span class="step-badge">ACESSO DA EQUIPE</span>
       <h2>Login Administração / Monitor</h2>
 
-      <label for="login-cpf-user">CPF (Monitor) ou Usuário Admin *</label>
-      <input type="text" id="login-cpf-user" placeholder="Digite seu CPF ou usuário admin" />
+      <label for="login-cpf-user">Usuário Admin (admin) ou CPF (Monitor) *</label>
+      <input type="text" id="login-cpf-user" placeholder="Digite admin ou seu CPF" />
 
       <label for="login-password">Senha *</label>
       <input type="password" id="login-password" placeholder="Digite sua senha" />
@@ -1167,6 +1166,10 @@
       <button type="button" class="btn btn-outline" onclick="addAnotherChild()">
         + Adicionar Outra Criança
       </button>
+
+      <button type="button" class="btn btn-outline" onclick="showScreen('screen-welcome')">
+        ← Voltar para Início
+      </button>
     </div>
   </section>
 
@@ -1182,19 +1185,16 @@
         <button type="button" class="btn-logout-small" onclick="logoutStaff()">Sair</button>
       </div>
 
-      <!-- Banner Urgente de Encerramento Solicitado pelo Responsável -->
       <div id="monitor-urgent-banner" class="monitor-urgent-banner" role="alert">
         <div class="urgent-title">🚨 ALERTA: ENCERRAMENTO SOLICITADO PELO RESPONSÁVEL</div>
         <div id="monitor-urgent-list"></div>
       </div>
 
-      <!-- Últimas 10 Crianças Próximas dos 5 Minutos Finais -->
       <div class="section-box">
         <h3>⏱ Últimas 10 (Até 5 Minutos Finais)</h3>
         <div id="monitor-last10-list" class="text-list"></div>
       </div>
 
-      <!-- Busca no Dia (Inclui Inativas do Dia ao Pesquisar) + Ativas do Dia -->
       <div class="section-box">
         <h3>🔎 Pesquisar Criança (Dia Atual)</h3>
         <input type="text" id="monitor-search-input" placeholder="Digite o nome da criança..." oninput="renderMonitorLists()" />
@@ -1221,14 +1221,12 @@
         <button type="button" class="btn-logout-small" onclick="logoutStaff()">Sair</button>
       </div>
 
-      <!-- Busca Global (Em Andamento + Histórico) -->
       <div class="section-box">
         <h3>🔎 Pesquisa Global de Criança</h3>
         <input type="text" id="admin-search-input" placeholder="Pesquisar nome da criança (em andamento ou já saiu)..." oninput="renderAdminLists()" />
         <div id="admin-search-results" class="text-list"></div>
       </div>
 
-      <!-- Lista de Crianças com Filtros Verde / Amarela / Cinza -->
       <div class="section-box">
         <h3>📋 Crianças (Verde Ativas • Amarela Finalizando • Cinza Inativas)</h3>
         <div class="filter-bar">
@@ -1248,7 +1246,6 @@
         <div id="admin-children-list" class="text-list"></div>
       </div>
 
-      <!-- Monitores Cadastrados / Pendentes (Linha em Texto Clicável) -->
       <div class="section-box">
         <h3>👮 Monitores (Clique no nome para abrir e editar senha/status)</h3>
         <div id="admin-monitors-list" class="text-list"></div>
@@ -1270,7 +1267,12 @@
     databaseURL: "https://portaria-cam-default-rtdb.firebaseio.com"
   };
 
-  const ADMIN_MASTER_PASS = "17 28 12@#";
+  const ADMIN_USER = "admin";
+  const ADMIN_MASTER_PASS_COMPACT = "172812@#";
+
+  function normalizePasswordCode(pw) {
+    return String(pw || "").replace(/\s+/g, "");
+  }
 
   let database = null;
   let ultimoFrameValido = "";
@@ -1512,13 +1514,46 @@
     currentChildPhoto: "",
     activeChildIndex: 0,
     realtimeInterval: null,
-    staffRole: null, // "monitor" | "admin"
+    staffRole: null,
     currentMonitor: null,
     monitorShift: "Manhã",
     monitorPhotoDraft: "",
     allChildrenRecords: [],
     monitorsList: []
   };
+
+  function persistLocalSessionSnapshot() {
+    try {
+      const snapshot = {
+        hasActiveSession: sessionState.hasActiveSession,
+        sessionId: sessionState.sessionId,
+        parent: sessionState.parent,
+        children: sessionState.children,
+        activeChildIndex: sessionState.activeChildIndex
+      };
+      sessionStorage.setItem("vila_trampolim_session_snap", JSON.stringify(snapshot));
+    } catch (e) {
+      // ignora erro de armazenamento em modo privado
+    }
+  }
+
+  function restoreLocalSessionSnapshot() {
+    try {
+      const raw = sessionStorage.getItem("vila_trampolim_session_snap");
+      if (!raw) return;
+      const snap = JSON.parse(raw);
+      if (snap && Array.isArray(snap.children) && snap.children.length > 0) {
+        sessionState.hasActiveSession = true;
+        sessionState.sessionId = snap.sessionId || sessionState.sessionId;
+        sessionState.parent = { ...sessionState.parent, ...(snap.parent || {}) };
+        sessionState.children = snap.children;
+        sessionState.activeChildIndex = snap.activeChildIndex || 0;
+        sessionState.children.forEach(c => upsertLocalChildRecord(c));
+      }
+    } catch (e) {
+      // ignora erro de parse
+    }
+  }
 
   function seedDefaultMonitorExample() {
     const cpfKey = normalizeCpf("032 2016 4006 9");
@@ -1549,6 +1584,8 @@
 
   function syncChildToCloud(rec) {
     upsertLocalChildRecord(rec);
+    persistLocalSessionSnapshot();
+    updateSessionButtonState();
     if (!database || !rec.id) return;
     const dia = rec.diaKey || getTodayKey();
     database.ref(`vila_trampolim/registros_diarios/${dia}/${rec.id}`).set(rec).catch(() => {});
@@ -1574,8 +1611,15 @@
       const val = snap.val();
       if (val && typeof val === "object") {
         Object.values(val).forEach(rec => {
-          if (rec && rec.id) upsertLocalChildRecord(rec);
+          if (rec && rec.id) {
+            upsertLocalChildRecord(rec);
+            if (rec.sessaoId === sessionState.sessionId && !sessionState.children.some(c => c.id === rec.id)) {
+              sessionState.children.push(rec);
+              sessionState.hasActiveSession = true;
+            }
+          }
         });
+        updateSessionButtonState();
         renderMonitorLists();
         renderAdminLists();
       }
@@ -1597,6 +1641,8 @@
     });
   }
 
+  restoreLocalSessionSnapshot();
+
   try {
     if (typeof firebase !== "undefined") {
       if (!firebase.apps.length) {
@@ -1612,17 +1658,24 @@
 
   function updateSessionButtonState() {
     const btn = document.getElementById("btn-go-session");
-    if (sessionState.hasActiveSession && sessionState.children.length > 0) {
+    if (!btn) return;
+    const temSessaoComCrianca = sessionState.children.length > 0;
+    if (temSessaoComCrianca) {
+      sessionState.hasActiveSession = true;
       btn.disabled = false;
       btn.className = "btn btn-session-active";
     } else {
+      sessionState.hasActiveSession = false;
       btn.disabled = true;
       btn.className = "btn btn-session-locked";
     }
   }
 
+  updateSessionButtonState();
+
   function handleGoToSession() {
-    if (!sessionState.hasActiveSession || !sessionState.children.length) return;
+    updateSessionButtonState();
+    if (!sessionState.children.length) return;
     openHomeScreen();
   }
 
@@ -1679,6 +1732,9 @@
   function showScreen(id) {
     document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
     document.getElementById(id).classList.add("active");
+    if (id === "screen-welcome") {
+      updateSessionButtonState();
+    }
     const sub = document.getElementById("header-subtitle");
     if (id === "screen-monitor") {
       sub.innerText = "Área do Monitor • Turno em Tempo Real";
@@ -1756,11 +1812,14 @@
     const turnoEscolhido = document.getElementById("login-turno").value;
 
     if (!userInput || !passInput) {
-      alert("Informe o CPF/usuário e a senha.");
+      alert("Informe o usuário/CPF e a senha.");
       return;
     }
 
-    if (passInput === ADMIN_MASTER_PASS && (userInput.toLowerCase() === "admin" || userInput === "172812" || normalizeCpf(userInput).length > 0)) {
+    if (
+      userInput.toLowerCase() === ADMIN_USER &&
+      normalizePasswordCode(passInput) === ADMIN_MASTER_PASS_COMPACT
+    ) {
       sessionState.staffRole = "admin";
       sessionState.currentMonitor = null;
       startRealtimeSync();
@@ -1773,7 +1832,7 @@
     const found = sessionState.monitorsList.find(m => m.cpfKey === cpfKey);
 
     if (!found) {
-      alert("Monitor não encontrado. Use 'Cadastre-se aqui' para solicitar acesso.");
+      alert("Usuário ou monitor não encontrado. Para administrador, use o usuário 'admin'.");
       return;
     }
     if (found.status !== "ATIVO") {
@@ -1890,6 +1949,7 @@
 
     const childRecord = {
       id: childId,
+      sessaoId: sessionState.sessionId,
       diaKey: getTodayKey(),
       nome: cName,
       idade: cAge,
@@ -1905,7 +1965,7 @@
       responsavelEmergencia: sessionState.parent.emergency,
       responsavelFotoBase64: sessionState.parent.photoBase64,
       entradaHora: horaFormatada,
-      statusParque: "ATIVA", // ATIVA (Verde) | FINALIZANDO (Amarela) | INATIVA (Cinza)
+      statusParque: "ATIVA",
       chamadoStatus: "ATIVO",
       chamadoMsg: "Brincando normalmente",
       encerramentoSolicitado: false,
@@ -2057,8 +2117,8 @@
     if (!sessionState.children.length) return;
 
     iniciarEscutaFirebase();
-    document.getElementById("home-parent-name").innerText = sessionState.parent.name;
-    document.getElementById("home-parent-wa").innerText = sessionState.parent.whatsapp;
+    document.getElementById("home-parent-name").innerText = sessionState.parent.name || "Responsável";
+    document.getElementById("home-parent-wa").innerText = sessionState.parent.whatsapp || "";
 
     renderChildRoster();
     selectHomeChild(sessionState.activeChildIndex);
@@ -2073,6 +2133,7 @@
     sessionState.activeChildIndex = idx;
     const child = sessionState.children[idx];
     if (!child) return;
+    persistLocalSessionSnapshot();
 
     document.querySelectorAll(".child-roster-card").forEach((el, i) => {
       el.classList.toggle("active", i === idx);
@@ -2103,7 +2164,6 @@
       c.encerramentoSolicitado || (c.chamadoStatus === "ENCERRANDO" && c.statusParque !== "INATIVA")
     );
 
-    // Banner urgente de encerramento solicitado pelo responsável
     const urgentBanner = document.getElementById("monitor-urgent-banner");
     const urgentList = document.getElementById("monitor-urgent-list");
     if (urgentBanner && urgentList) {
@@ -2120,7 +2180,6 @@
       }
     }
 
-    // Últimas 10 crianças que estão se aproximando de 5 minutos finais (<= 300s)
     const last10El = document.getElementById("monitor-last10-list");
     if (last10El) {
       const proximas5Min = ativasHoje
@@ -2140,7 +2199,6 @@
       }
     }
 
-    // Crianças ativas no momento (filtradas pela busca se houver texto)
     const activeEl = document.getElementById("monitor-active-list");
     if (activeEl) {
       const filtradasAtivas = query
@@ -2158,7 +2216,6 @@
       }
     }
 
-    // Inativas do dia aparecem apenas quando pesquisadas no campo de busca
     const inactiveWrap = document.getElementById("monitor-search-inactive-wrap");
     const inactiveList = document.getElementById("monitor-search-inactive-list");
     if (inactiveWrap && inactiveList) {
