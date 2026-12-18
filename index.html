@@ -1050,7 +1050,7 @@
 
         <div class="status-bar">
             <div id="statusDot" class="status-dot"></div>
-            <span id="statusTxt" style="color: #fbbf24;">Aguardando sinal da câmera...</span>
+            <span id="statusTxt" style="color: #fbbf24;">Standby — aguardando chamada...</span>
         </div>
 
         <button type="button" class="btn-redefinir" onclick="redefinirConfiguracao()">⚙️ Redefinir Configurações</button>
@@ -1155,6 +1155,9 @@
         }
         const database = firebase.database();
 
+        // Caminho sincronizado com o firmware do ESP32-S3-WROOM-1 para alternar Standby / Chamada Ativa
+        const CAMINHO_CHAMADA_ATIVA = "camera/call/active";
+
         const TEMPO_POS_CHAMADA_SEGUNDOS = 120;
         const TEMPO_ESPORADICA_SEGUNDOS = 60;
         const ATRASO_CHAMADA_MS = 4000;
@@ -1168,6 +1171,7 @@
         let chamadaDelayTimeout = null;
         let botaoEncerramentoTimeout = null;
         let chamadaAtivaEmCurso = false;
+        let ultimoEstadoChamadaEnviado = null;
         let tempoRestante = TEMPO_ESPORADICA_SEGUNDOS;
         let ultimoFrameValido = "";
         let ultimoFrameId = null;
@@ -1195,6 +1199,23 @@
 
         function chaveCasaOriginal(unidade) {
             return String(unidade || "").trim().replace(/[.#$[\]]/g, "_");
+        }
+
+        // Controla o estado da chamada no Firebase para o ESP32-S3 sair/entrar em standby
+        async function definirEstadoChamadaFirebase(ativa) {
+            const valorBooleano = Boolean(ativa);
+            chamadaAtivaEmCurso = valorBooleano;
+
+            if (ultimoEstadoChamadaEnviado === valorBooleano) {
+                return;
+            }
+            ultimoEstadoChamadaEnviado = valorBooleano;
+
+            try {
+                await database.ref(CAMINHO_CHAMADA_ATIVA).set(valorBooleano);
+            } catch (e) {
+                console.error("Erro ao atualizar estado da chamada no Firebase:", e);
+            }
         }
 
         window.addEventListener("DOMContentLoaded", async () => {
@@ -1452,14 +1473,13 @@
             }, ATRASO_BOTAO_ENCERRAMENTO_MS);
         }
 
-        function retornarParaCameraAoVivo() {
+        async function retornarParaCameraAoVivo() {
             limparTelaEncerrada();
             fecharBannerSobreposto();
+            await definirEstadoChamadaFirebase(true);
             const tel = localStorage.getItem("telefoneAlvo") || "Chamada";
-            abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
-            if (chamadaAtivaEmCurso) {
-                registrarVisitaHistorico(tel, true);
-            }
+            abrirTelaLimpaComTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
+            registrarVisitaHistorico(tel, true);
         }
 
         function configurarEventosAudio() {
@@ -1606,13 +1626,14 @@
             if (banner) banner.classList.remove("ativo");
         }
 
-        function aoClicarBannerSobreposto() {
+        async function aoClicarBannerSobreposto() {
             fecharBannerSobreposto();
             if (destinoBannerAtual === "alertas") {
                 abrirPaginaAlertas();
             } else {
+                await definirEstadoChamadaFirebase(true);
                 const tel = localStorage.getItem("telefoneAlvo") || "Chamada";
-                abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
+                abrirTelaLimpaComTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
                 registrarVisitaHistorico(tel, true);
             }
         }
@@ -2053,7 +2074,7 @@
         }
 
         async function processarFrameParaCapturaChamada(frameDataUrl) {
-            if (!capturaChamadaAtiva || capturaChamadaAtiva.finalizada || !ehImagemValida(frameDataUrl)) {
+            if (!chamadaAtivaEmCurso || !capturaChamadaAtiva || capturaChamadaAtiva.finalizada || !ehImagemValida(frameDataUrl)) {
                 return;
             }
             if (Date.now() > capturaChamadaAtiva.expiraEmMs) {
@@ -2227,10 +2248,11 @@
                         await localNotif.requestPermissions();
                     }
                     if (typeof localNotif.addListener === "function") {
-                        localNotif.addListener("localNotificationActionPerformed", () => {
+                        localNotif.addListener("localNotificationActionPerformed", async () => {
                             fecharBannerSobreposto();
+                            await definirEstadoChamadaFirebase(true);
                             const tel = localStorage.getItem("telefoneAlvo") || "Chamada";
-                            abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
+                            abrirTelaLimpaComTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
                             registrarVisitaHistorico(tel, true);
                         });
                     }
@@ -2306,10 +2328,11 @@
                     requireInteraction: true,
                     silent: !somPortariaAtivo
                 });
-                notif.onclick = () => {
+                notif.onclick = async () => {
                     window.focus();
                     fecharBannerSobreposto();
-                    abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
+                    await definirEstadoChamadaFirebase(true);
+                    abrirTelaLimpaComTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
                     registrarVisitaHistorico(numeroChamada, true);
                     notif.close();
                 };
@@ -2346,12 +2369,18 @@
             } catch (e) {}
         }
 
-        function verificarEstadoInicial() {
+        async function verificarEstadoInicial() {
             const unidadeSalva = localStorage.getItem("unidadeAlvo");
             const telSalvo = localStorage.getItem("telefoneAlvo");
 
             if (unidadeSalva && telSalvo) {
-                abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
+                // Inicia em standby sem disparar envio contínuo até haver chamada ativa
+                await definirEstadoChamadaFirebase(false);
+                abrirTelaLimpaComTimer(TEMPO_ESPORADICA_SEGUNDOS);
+                const statusTxt = document.getElementById("statusTxt");
+                if (statusTxt && !ehImagemValida(ultimoFrameValido)) {
+                    statusTxt.textContent = "Standby — aguardando chamada...";
+                }
             } else {
                 exibirEtapaCadastro("telaInicioCadastro");
             }
@@ -2417,7 +2446,7 @@
                 }
 
                 await registrarVisitaHistorico(telefone, true, { forcarNovoRegistro: true, apenasRegistroInicial: true });
-                verificarEstadoInicial();
+                await verificarEstadoInicial();
             } catch (e) {
                 console.error("Erro ao salvar cadastro:", e);
                 alert("Erro ao finalizar cadastro. Verifique sua conexão e tente novamente.");
@@ -2435,7 +2464,7 @@
                     clearTimeout(chamadaDelayTimeout);
                     chamadaDelayTimeout = null;
                 }
-                chamadaAtivaEmCurso = false;
+                await definirEstadoChamadaFirebase(false);
                 if (timerInterval) clearInterval(timerInterval);
                 pararToqueUnicoPortariacam();
                 encerrarStreamSelfieCadastro();
@@ -2459,7 +2488,7 @@
                 clearTimeout(chamadaDelayTimeout);
                 chamadaDelayTimeout = null;
             }
-            chamadaAtivaEmCurso = false;
+            await definirEstadoChamadaFirebase(false);
             if (timerInterval) clearInterval(timerInterval);
             pararToqueUnicoPortariacam();
             encerrarStreamSelfieCadastro();
@@ -2507,7 +2536,8 @@
                 if (tempoRestante <= 0) {
                     clearInterval(timerInterval);
                     timerInterval = null;
-                    chamadaAtivaEmCurso = false;
+                    // Retorna o ESP32-S3 para o standby sem envio contínuo ao fim do tempo
+                    await definirEstadoChamadaFirebase(false);
                     pararToqueUnicoPortariacam();
                     await limparBannerMaximo();
                     alertaGigante.style.display = "none";
@@ -2542,13 +2572,13 @@
                             ultimoFrameValido = resolvida;
                             frameImg.src = ultimoFrameValido;
                             frameImg.style.display = "block";
-                            statusTxt.textContent = "Transmissão Ativa (Ao Vivo)";
+                            statusTxt.textContent = chamadaAtivaEmCurso ? "Transmissão Ativa (Ao Vivo)" : "Último quadro recebido";
                             statusTxt.style.color = "#10b981";
                             statusDot.className = "status-dot online";
 
                             processarFrameParaCapturaChamada(ultimoFrameValido);
                         } else if (!ehImagemValida(ultimoFrameValido)) {
-                            statusTxt.textContent = "Aguardando sinal da câmera...";
+                            statusTxt.textContent = chamadaAtivaEmCurso ? "Aguardando sinal da câmera..." : "Standby — aguardando chamada...";
                             statusTxt.style.color = "#fbbf24";
                             statusDot.className = "status-dot";
                         }
@@ -2645,12 +2675,13 @@
             }).catch(() => {});
         }
 
-        window.addEventListener("portariaChamando", (e) => {
+        window.addEventListener("portariaChamando", async (e) => {
             const numDetectado = (e.detail && e.detail.numero)
                 ? e.detail.numero
                 : (localStorage.getItem("telefoneAlvo") || "Chamada");
 
-            chamadaAtivaEmCurso = true;
+            // Ativa o envio de frames no ESP32-S3 via Firebase
+            await definirEstadoChamadaFirebase(true);
             abrirTelaLimpaComTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
             registrarVisitaHistorico(numDetectado, true);
 
