@@ -558,6 +558,36 @@
         }
         .btn-fechar-x:active { transform: scale(0.92); }
 
+        .btn-ver-camera-ao-vivo {
+            display: none;
+            width: 100%;
+            padding: 15px 16px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(16, 185, 129, 0.35);
+            animation: pulsarBotaoVivo 1.4s infinite alternate;
+        }
+
+        .btn-ver-camera-ao-vivo.visivel {
+            display: block;
+        }
+
+        .btn-ver-camera-ao-vivo:active {
+            transform: scale(0.98);
+        }
+
+        @keyframes pulsarBotaoVivo {
+            from { box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3); }
+            to { box-shadow: 0 14px 30px rgba(16, 185, 129, 0.6); }
+        }
+
         .video-card {
             width: 100%;
             background: rgba(30, 41, 59, 0.72);
@@ -773,36 +803,6 @@
             line-height: 1.4;
         }
 
-        .btn-ver-camera-ao-vivo {
-            display: none;
-            width: 100%;
-            padding: 15px 16px;
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            color: #ffffff;
-            border: none;
-            border-radius: 14px;
-            font-size: 1rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            cursor: pointer;
-            box-shadow: 0 10px 24px rgba(16, 185, 129, 0.35);
-            animation: pulsarBotaoVivo 1.4s infinite alternate;
-        }
-
-        .btn-ver-camera-ao-vivo.visivel {
-            display: block;
-        }
-
-        .btn-ver-camera-ao-vivo:active {
-            transform: scale(0.98);
-        }
-
-        @keyframes pulsarBotaoVivo {
-            from { box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3); }
-            to { box-shadow: 0 14px 30px rgba(16, 185, 129, 0.6); }
-        }
-
         .modal-alerta-overlay {
             display: none;
             position: fixed;
@@ -977,7 +977,7 @@
         </div>
     </div>
 
-    <!-- ETAPA 3 DO CADASTRO: DADOS DA UNIDADE + CONFERÊNCIA DO LIMITE DE 5 POR CASA -->
+    <!-- ETAPA 3 DO CADASTRO: DADOS DA UNIDADE + TOKEN DA CASA + LIMITE DE 5 POR CASA -->
     <div id="telaCadastro" class="card" style="display: none;">
         <h2>Dados do Morador</h2>
 
@@ -994,6 +994,9 @@
 
         <label for="inputUnidade">Número da Unidade / Casa:</label>
         <input type="text" id="inputUnidade" placeholder="Ex: Unidade 100">
+
+        <label for="inputTokenCasa">Token da Casa / Unidade:</label>
+        <input type="text" id="inputTokenCasa" placeholder="Ex: UNID10-A1B2C">
 
         <label for="inputCpf">CPF:</label>
         <input type="text" id="inputCpf" placeholder="Ex: 000.000.000-00">
@@ -1032,6 +1035,13 @@
             </div>
         </div>
 
+        <button
+            type="button"
+            id="btnVerCameraAoVivo"
+            class="btn-ver-camera-ao-vivo visivel"
+            onclick="retornarParaCameraAoVivo()"
+        >📹 Ver câmera ao vivo</button>
+
         <div class="video-card">
             <div class="video-wrapper">
                 <div class="selo-ao-vivo-video">● AO VIVO</div>
@@ -1050,7 +1060,7 @@
 
         <div class="status-bar">
             <div id="statusDot" class="status-dot"></div>
-            <span id="statusTxt" style="color: #fbbf24;">Standby — aguardando chamada...</span>
+            <span id="statusTxt" style="color: #fbbf24;">Aguardando sinal da câmera...</span>
         </div>
 
         <button type="button" class="btn-redefinir" onclick="redefinirConfiguracao()">⚙️ Redefinir Configurações</button>
@@ -1082,8 +1092,8 @@
             <div class="encerramento-sub" id="textoEncerramentoSub">Tempo de visualização concluído.</div>
             <button
                 type="button"
-                id="btnVerCameraAoVivo"
-                class="btn-ver-camera-ao-vivo"
+                id="btnVerCameraAoVivoEncerrada"
+                class="btn-ver-camera-ao-vivo visivel"
                 onclick="retornarParaCameraAoVivo()"
             >📹 Ver câmera ao vivo</button>
         </div>
@@ -1155,23 +1165,17 @@
         }
         const database = firebase.database();
 
-        // Caminho sincronizado com o firmware do ESP32-S3-WROOM-1 para alternar Standby / Chamada Ativa
-        const CAMINHO_CHAMADA_ATIVA = "camera/call/active";
-
         const TEMPO_POS_CHAMADA_SEGUNDOS = 120;
         const TEMPO_ESPORADICA_SEGUNDOS = 60;
         const ATRASO_CHAMADA_MS = 4000;
         const JANELA_HISTORICO_7_DIAS_MS = 7 * 24 * 60 * 60 * 1000;
-        const ATRASO_BOTAO_ENCERRAMENTO_MS = 1500;
         const JANELA_CAPTURA_ROSTO_MS = 60000;
         const LIMITE_MORADORES_POR_CASA = 5;
 
         let timerInterval = null;
         let notificacaoRenovacaoInterval = null;
         let chamadaDelayTimeout = null;
-        let botaoEncerramentoTimeout = null;
         let chamadaAtivaEmCurso = false;
-        let ultimoEstadoChamadaEnviado = null;
         let tempoRestante = TEMPO_ESPORADICA_SEGUNDOS;
         let ultimoFrameValido = "";
         let ultimoFrameId = null;
@@ -1199,23 +1203,6 @@
 
         function chaveCasaOriginal(unidade) {
             return String(unidade || "").trim().replace(/[.#$[\]]/g, "_");
-        }
-
-        // Controla o estado da chamada no Firebase para o ESP32-S3 sair/entrar em standby
-        async function definirEstadoChamadaFirebase(ativa) {
-            const valorBooleano = Boolean(ativa);
-            chamadaAtivaEmCurso = valorBooleano;
-
-            if (ultimoEstadoChamadaEnviado === valorBooleano) {
-                return;
-            }
-            ultimoEstadoChamadaEnviado = valorBooleano;
-
-            try {
-                await database.ref(CAMINHO_CHAMADA_ATIVA).set(valorBooleano);
-            } catch (e) {
-                console.error("Erro ao atualizar estado da chamada no Firebase:", e);
-            }
         }
 
         window.addEventListener("DOMContentLoaded", async () => {
@@ -1435,27 +1422,16 @@
         }
 
         function limparTelaEncerrada() {
-            if (botaoEncerramentoTimeout) {
-                clearTimeout(botaoEncerramentoTimeout);
-                botaoEncerramentoTimeout = null;
-            }
             const telaEncerrada = document.getElementById("telaEncerrada");
-            const btnVivo = document.getElementById("btnVerCameraAoVivo");
             const msgEl = document.getElementById("textoEncerramentoPrincipal");
             const subEl = document.getElementById("textoEncerramentoSub");
             if (telaEncerrada) telaEncerrada.style.display = "none";
-            if (btnVivo) btnVivo.classList.remove("visivel");
             if (msgEl) msgEl.textContent = "Vídeo encerrado";
             if (subEl) subEl.textContent = "Tempo de visualização concluído.";
         }
 
         function mostrarEncerramentoComBotaoAoVivo(tituloMsg, subMsg) {
-            if (botaoEncerramentoTimeout) {
-                clearTimeout(botaoEncerramentoTimeout);
-                botaoEncerramentoTimeout = null;
-            }
             const telaEncerrada = document.getElementById("telaEncerrada");
-            const btnVivo = document.getElementById("btnVerCameraAoVivo");
             const msgEl = document.getElementById("textoEncerramentoPrincipal");
             const subEl = document.getElementById("textoEncerramentoSub");
 
@@ -1464,22 +1440,18 @@
 
             if (msgEl) msgEl.textContent = tituloMsg || "Vídeo encerrado";
             if (subEl) subEl.textContent = subMsg || "Visualização encerrada. Toque abaixo para abrir a câmera ao vivo.";
-            if (btnVivo) btnVivo.classList.remove("visivel");
             if (telaEncerrada) telaEncerrada.style.display = "flex";
-
-            botaoEncerramentoTimeout = setTimeout(() => {
-                botaoEncerramentoTimeout = null;
-                if (btnVivo) btnVivo.classList.add("visivel");
-            }, ATRASO_BOTAO_ENCERRAMENTO_MS);
         }
 
-        async function retornarParaCameraAoVivo() {
+        function retornarParaCameraAoVivo() {
             limparTelaEncerrada();
             fecharBannerSobreposto();
-            await definirEstadoChamadaFirebase(true);
             const tel = localStorage.getItem("telefoneAlvo") || "Chamada";
-            abrirTelaLimpaComTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
-            registrarVisitaHistorico(tel, true);
+            abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
+            iniciarEscutaFirebase();
+            if (chamadaAtivaEmCurso) {
+                registrarVisitaHistorico(tel, true);
+            }
         }
 
         function configurarEventosAudio() {
@@ -1626,14 +1598,14 @@
             if (banner) banner.classList.remove("ativo");
         }
 
-        async function aoClicarBannerSobreposto() {
+        function aoClicarBannerSobreposto() {
             fecharBannerSobreposto();
             if (destinoBannerAtual === "alertas") {
                 abrirPaginaAlertas();
             } else {
-                await definirEstadoChamadaFirebase(true);
                 const tel = localStorage.getItem("telefoneAlvo") || "Chamada";
-                abrirTelaLimpaComTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
+                abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
+                iniciarEscutaFirebase();
                 registrarVisitaHistorico(tel, true);
             }
         }
@@ -2074,7 +2046,7 @@
         }
 
         async function processarFrameParaCapturaChamada(frameDataUrl) {
-            if (!chamadaAtivaEmCurso || !capturaChamadaAtiva || capturaChamadaAtiva.finalizada || !ehImagemValida(frameDataUrl)) {
+            if (!capturaChamadaAtiva || capturaChamadaAtiva.finalizada || !ehImagemValida(frameDataUrl)) {
                 return;
             }
             if (Date.now() > capturaChamadaAtiva.expiraEmMs) {
@@ -2248,11 +2220,12 @@
                         await localNotif.requestPermissions();
                     }
                     if (typeof localNotif.addListener === "function") {
-                        localNotif.addListener("localNotificationActionPerformed", async () => {
+                        localNotif.addListener("localNotificationActionPerformed", () => {
                             fecharBannerSobreposto();
-                            await definirEstadoChamadaFirebase(true);
                             const tel = localStorage.getItem("telefoneAlvo") || "Chamada";
+                            chamadaAtivaEmCurso = true;
                             abrirTelaLimpaComTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
+                            iniciarEscutaFirebase();
                             registrarVisitaHistorico(tel, true);
                         });
                     }
@@ -2328,11 +2301,11 @@
                     requireInteraction: true,
                     silent: !somPortariaAtivo
                 });
-                notif.onclick = async () => {
+                notif.onclick = () => {
                     window.focus();
                     fecharBannerSobreposto();
-                    await definirEstadoChamadaFirebase(true);
-                    abrirTelaLimpaComTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
+                    abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
+                    iniciarEscutaFirebase();
                     registrarVisitaHistorico(numeroChamada, true);
                     notif.close();
                 };
@@ -2369,25 +2342,44 @@
             } catch (e) {}
         }
 
-        async function verificarEstadoInicial() {
+        function verificarEstadoInicial() {
             const unidadeSalva = localStorage.getItem("unidadeAlvo");
             const telSalvo = localStorage.getItem("telefoneAlvo");
 
             if (unidadeSalva && telSalvo) {
-                // Inicia em standby sem disparar envio contínuo até haver chamada ativa
-                await definirEstadoChamadaFirebase(false);
-                abrirTelaLimpaComTimer(TEMPO_ESPORADICA_SEGUNDOS);
-                const statusTxt = document.getElementById("statusTxt");
-                if (statusTxt && !ehImagemValida(ultimoFrameValido)) {
-                    statusTxt.textContent = "Standby — aguardando chamada...";
-                }
+                abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
+                iniciarEscutaFirebase();
             } else {
                 exibirEtapaCadastro("telaInicioCadastro");
             }
         }
 
+        async function validarTokenDaCasa(chaveCasa, tokenInformado) {
+            const tokenLimpo = String(tokenInformado || "").trim().toUpperCase();
+            if (!tokenLimpo) {
+                return { valido: false, motivo: "Informe o token da casa / unidade fornecido pela administração." };
+            }
+
+            const snapToken = await database.ref(`tokens_casas/${chaveCasa}`).once("value");
+            const dadosToken = snapToken.val();
+            const tokenCadastrado = dadosToken && typeof dadosToken.token === "string"
+                ? dadosToken.token.trim().toUpperCase()
+                : "";
+
+            if (!tokenCadastrado) {
+                return { valido: false, motivo: "Nenhum token ativo foi gerado para esta unidade na administração." };
+            }
+
+            if (tokenLimpo !== tokenCadastrado) {
+                return { valido: false, motivo: "Token da casa inválido. Confira com a administração e tente novamente." };
+            }
+
+            return { valido: true, token: tokenCadastrado };
+        }
+
         async function salvarCadastro() {
             const unidade = document.getElementById("inputUnidade").value.trim();
+            const tokenInformado = document.getElementById("inputTokenCasa").value.trim();
             const cpf = document.getElementById("inputCpf").value.trim();
             const telefoneContato = document.getElementById("inputTelefoneContato").value.trim();
             const telefone = document.getElementById("inputTelefone").value.trim();
@@ -2406,11 +2398,17 @@
             const btnFinal = document.getElementById("btnSalvarCadastroFinal");
             if (btnFinal) {
                 btnFinal.disabled = true;
-                btnFinal.textContent = "Verificando unidade...";
+                btnFinal.textContent = "Validando token...";
             }
 
             try {
                 const chaveCasa = chaveCasaOriginal(unidade);
+                const validacaoToken = await validarTokenDaCasa(chaveCasa, tokenInformado);
+                if (!validacaoToken.valido) {
+                    alert(validacaoToken.motivo);
+                    return;
+                }
+
                 const refCasaMoradores = database.ref(`moradores_cadastrados/${chaveCasa}`);
                 const snapMoradores = await refCasaMoradores.once("value");
                 const totalExistentes = snapMoradores.numChildren();
@@ -2423,6 +2421,7 @@
                 const agora = new Date();
                 await refCasaMoradores.push({
                     unidade,
+                    tokenCasa: validacaoToken.token,
                     cpf,
                     telefoneContato: telefoneContato || telefone,
                     numeroTelefone: telefone,
@@ -2433,6 +2432,7 @@
                 });
 
                 localStorage.setItem("unidadeAlvo", unidade);
+                localStorage.setItem("tokenCasa", validacaoToken.token);
                 localStorage.setItem("cpfMorador", cpf);
                 localStorage.setItem("telefoneContatoMorador", telefoneContato || telefone);
                 localStorage.setItem("telefoneAlvo", telefone);
@@ -2446,7 +2446,7 @@
                 }
 
                 await registrarVisitaHistorico(telefone, true, { forcarNovoRegistro: true, apenasRegistroInicial: true });
-                await verificarEstadoInicial();
+                verificarEstadoInicial();
             } catch (e) {
                 console.error("Erro ao salvar cadastro:", e);
                 alert("Erro ao finalizar cadastro. Verifique sua conexão e tente novamente.");
@@ -2464,12 +2464,13 @@
                     clearTimeout(chamadaDelayTimeout);
                     chamadaDelayTimeout = null;
                 }
-                await definirEstadoChamadaFirebase(false);
+                chamadaAtivaEmCurso = false;
                 if (timerInterval) clearInterval(timerInterval);
                 pararToqueUnicoPortariacam();
                 encerrarStreamSelfieCadastro();
                 await limparBannerMaximo();
                 localStorage.removeItem("unidadeAlvo");
+                localStorage.removeItem("tokenCasa");
                 localStorage.removeItem("cpfMorador");
                 localStorage.removeItem("telefoneContatoMorador");
                 localStorage.removeItem("telefoneAlvo");
@@ -2488,7 +2489,7 @@
                 clearTimeout(chamadaDelayTimeout);
                 chamadaDelayTimeout = null;
             }
-            await definirEstadoChamadaFirebase(false);
+            chamadaAtivaEmCurso = false;
             if (timerInterval) clearInterval(timerInterval);
             pararToqueUnicoPortariacam();
             encerrarStreamSelfieCadastro();
@@ -2510,8 +2511,6 @@
             document.getElementById("telaPortaria").style.display = "none";
             document.getElementById("telaAlertasRecentes").style.display = "none";
             mostrarEncerramentoComBotaoAoVivo("Aplicativo Encerrado", "Toque abaixo para abrir a câmera ao vivo.");
-            const btnVivo = document.getElementById("btnVerCameraAoVivo");
-            if (btnVivo) btnVivo.classList.add("visivel");
         }
 
         function iniciarTimer(segundos) {
@@ -2536,8 +2535,7 @@
                 if (tempoRestante <= 0) {
                     clearInterval(timerInterval);
                     timerInterval = null;
-                    // Retorna o ESP32-S3 para o standby sem envio contínuo ao fim do tempo
-                    await definirEstadoChamadaFirebase(false);
+                    chamadaAtivaEmCurso = false;
                     pararToqueUnicoPortariacam();
                     await limparBannerMaximo();
                     alertaGigante.style.display = "none";
@@ -2572,13 +2570,13 @@
                             ultimoFrameValido = resolvida;
                             frameImg.src = ultimoFrameValido;
                             frameImg.style.display = "block";
-                            statusTxt.textContent = chamadaAtivaEmCurso ? "Transmissão Ativa (Ao Vivo)" : "Último quadro recebido";
+                            statusTxt.textContent = "Transmissão Ativa (Ao Vivo)";
                             statusTxt.style.color = "#10b981";
                             statusDot.className = "status-dot online";
 
                             processarFrameParaCapturaChamada(ultimoFrameValido);
                         } else if (!ehImagemValida(ultimoFrameValido)) {
-                            statusTxt.textContent = chamadaAtivaEmCurso ? "Aguardando sinal da câmera..." : "Standby — aguardando chamada...";
+                            statusTxt.textContent = "Aguardando sinal da câmera...";
                             statusTxt.style.color = "#fbbf24";
                             statusDot.className = "status-dot";
                         }
@@ -2675,14 +2673,14 @@
             }).catch(() => {});
         }
 
-        window.addEventListener("portariaChamando", async (e) => {
+        window.addEventListener("portariaChamando", (e) => {
             const numDetectado = (e.detail && e.detail.numero)
                 ? e.detail.numero
                 : (localStorage.getItem("telefoneAlvo") || "Chamada");
 
-            // Ativa o envio de frames no ESP32-S3 via Firebase
-            await definirEstadoChamadaFirebase(true);
+            chamadaAtivaEmCurso = true;
             abrirTelaLimpaComTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
+            iniciarEscutaFirebase();
             registrarVisitaHistorico(numDetectado, true);
 
             if (chamadaDelayTimeout) {
