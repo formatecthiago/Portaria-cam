@@ -1040,7 +1040,7 @@
         <h2>Portaria-cam</h2>
         <div class="entrada-unidade-pill" id="txtUnidadeEntrada">🏠 Unidade 100</div>
         <p class="subtitulo-etapa" id="txtSubtituloEntrada">
-            Toque em <strong>Ver câmera ao vivo</strong> para iniciar o streaming contínuo da portaria.
+            Toque em <strong>Ver câmera ao vivo</strong> para iniciar o streaming contínuo por 1 minuto.
         </p>
         <button
             type="button"
@@ -1054,7 +1054,7 @@
         </div>
     </div>
 
-    <!-- TELA COMPLETA DA PORTARIA: STREAMING CONTÍNUO ATIVO APENAS ENQUANTO O TIMER RODAR -->
+    <!-- TELA COMPLETA DA PORTARIA: STREAMING CONTÍNUO ATIVO POR 60s ATÉ ZERAR TIMER OU CLICAR EM X -->
     <div id="telaPortaria">
         <div class="topo-bar">
             <div class="info-unidade" id="txtIdentificacaoUnidade">
@@ -1127,7 +1127,7 @@
     <div id="telaEncerrada">
         <div class="encerramento-box">
             <div class="encerramento-msg" id="textoEncerramentoPrincipal">Vídeo encerrado</div>
-            <div class="encerramento-sub" id="textoEncerramentoSub">Tempo de visualização concluído.</div>
+            <div class="encerramento-sub" id="textoEncerramentoSub">Tempo de visualização concluído (1 minuto).</div>
             <button
                 type="button"
                 id="btnVerCameraAoVivoEncerrada"
@@ -1203,7 +1203,8 @@
         }
         const database = firebase.database();
 
-        const TEMPO_POS_CHAMADA_SEGUNDOS = 120;
+        /* 1 minuto (60s) em ambas as situações: chamada ativa ou clique avulso */
+        const TEMPO_POS_CHAMADA_SEGUNDOS = 60;
         const TEMPO_ESPORADICA_SEGUNDOS = 60;
         const ATRASO_CHAMADA_MS = 4000;
         const JANELA_HISTORICO_7_DIAS_MS = 7 * 24 * 60 * 60 * 1000;
@@ -1463,7 +1464,7 @@
             exibirEtapaCadastro("telaCadastro");
         }
 
-        /* FLUXO 2: Desliga imediatamente o streaming contínuo (.off) ao encerrar ou zerar timer */
+        /* Encerra imediatamente a assinatura contínua (.off) e o timer de 60s */
         function encerrarStreamingContinuo() {
             streamingContinuoAtivo = false;
             renderEmAndamento = false;
@@ -1493,7 +1494,7 @@
             const subEl = document.getElementById("textoEncerramentoSub");
             if (telaEncerrada) telaEncerrada.style.display = "none";
             if (msgEl) msgEl.textContent = "Vídeo encerrado";
-            if (subEl) subEl.textContent = "Tempo de visualização concluído.";
+            if (subEl) subEl.textContent = "Tempo de visualização concluído (1 minuto).";
         }
 
         function mostrarEncerramentoComBotaoAoVivo(tituloMsg, subMsg) {
@@ -1535,11 +1536,11 @@
 
             const sub = document.getElementById("txtSubtituloEntrada");
             if (sub) {
-                sub.innerHTML = mensagemSubtitulo || "Toque em <strong>Ver câmera ao vivo</strong> para iniciar o streaming contínuo da portaria.";
+                sub.innerHTML = mensagemSubtitulo || "Toque em <strong>Ver câmera ao vivo</strong> para iniciar o streaming contínuo por 1 minuto.";
             }
         }
 
-        /* FLUXO 2: Ativa o streaming contínuo apenas quando o usuário clica em "Ver câmera ao vivo" */
+        /* Ativa o streaming contínuo por 60s ao clicar em "Ver câmera ao vivo" (com ou sem chamada ativa) */
         function iniciarStreamingAoVivoPeloBotao() {
             fecharBannerSobreposto();
             numeroChamadaPendente = null;
@@ -1549,7 +1550,7 @@
         }
 
         function retornarParaTelaEntradaAoVivo() {
-            mostrarTelaEntradaAoVivo("Toque em <strong>Ver câmera ao vivo</strong> para iniciar o streaming contínuo da portaria.");
+            mostrarTelaEntradaAoVivo("Toque em <strong>Ver câmera ao vivo</strong> para iniciar o streaming contínuo por 1 minuto.");
         }
 
         function configurarEventosAudio() {
@@ -1701,7 +1702,7 @@
             if (destinoBannerAtual === "alertas") {
                 abrirPaginaAlertas();
             } else {
-                mostrarTelaEntradaAoVivo("Chamada recebida na portaria. Toque em <strong>Ver câmera ao vivo</strong> para iniciar o streaming contínuo.");
+                mostrarTelaEntradaAoVivo("Chamada recebida na portaria. Toque em <strong>Ver câmera ao vivo</strong> para iniciar o streaming contínuo por 1 minuto.");
             }
         }
 
@@ -2165,7 +2166,7 @@
             }
         }
 
-        /* FLUXO 1: Busca imagem única (.once) sem abrir assinatura contínua */
+        /* Leitura única (.once) sem abrir assinatura contínua */
         function buscarMiniaturaUnicaNoStream() {
             return new Promise((resolve) => {
                 let resolvido = false;
@@ -2319,7 +2320,7 @@
                             const extraNum = event && event.notification && event.notification.extra && event.notification.extra.numero;
                             numeroChamadaPendente = extraNum || localStorage.getItem("telefoneAlvo") || "Chamada";
                             chamadaAtivaEmCurso = true;
-                            mostrarTelaEntradaAoVivo("Chamada recebida! Toque em <strong>Ver câmera ao vivo</strong> para iniciar o streaming contínuo.");
+                            mostrarTelaEntradaAoVivo("Chamada recebida! Toque em <strong>Ver câmera ao vivo</strong> para iniciar o streaming contínuo por 1 minuto.");
                         });
                     }
                     return;
@@ -2398,7 +2399,7 @@
                     window.focus();
                     fecharBannerSobreposto();
                     numeroChamadaPendente = numeroChamada;
-                    mostrarTelaEntradaAoVivo("Chamada recebida! Toque em <strong>Ver câmera ao vivo</strong> para iniciar o streaming contínuo.");
+                    mostrarTelaEntradaAoVivo("Chamada recebida! Toque em <strong>Ver câmera ao vivo</strong> para iniciar o streaming contínuo por 1 minuto.");
                     notif.close();
                 };
             }
@@ -2632,12 +2633,12 @@
                     pararToqueUnicoPortariacam();
                     await limparBannerMaximo();
                     alertaGigante.style.display = "none";
-                    mostrarEncerramentoComBotaoAoVivo("Vídeo encerrado", "Tempo de visualização concluído.");
+                    mostrarEncerramentoComBotaoAoVivo("Vídeo encerrado", "Tempo de visualização concluído (1 minuto).");
                 }
             }, 1000);
         }
 
-        /* FLUXO 2: Assinatura contínua (.on) ativa somente após clique em "Ver câmera ao vivo" */
+        /* Assinatura contínua (.on) ativa por 60s após clique em "Ver câmera ao vivo" */
         function iniciarEscutaFirebaseContinuo() {
             const frameImg = document.getElementById("frameImg");
             const statusTxt = document.getElementById("statusTxt");
@@ -2678,7 +2679,7 @@
                                 frameImg.style.display = "block";
                             }
                             if (statusTxt) {
-                                statusTxt.textContent = "Transmissão Ativa (Ao Vivo)";
+                                statusTxt.textContent = "Transmissão Ativa (Ao Vivo - 60s)";
                                 statusTxt.style.color = "#10b981";
                             }
                             if (statusDot) {
@@ -2706,7 +2707,7 @@
             });
         }
 
-        /* FLUXO 1: Captura imagem única (.once) na chegada da chamada/notificação para validar rosto */
+        /* Na chegada da chamada no APK: imagem única (.once) para registrar chamada com avaliação de rosto */
         async function registrarVisitaHistorico(telefoneChegando, temChamadaAtiva, opcoes = {}) {
             if (!temChamadaAtiva) {
                 return;
@@ -2788,7 +2789,6 @@
             }).catch(() => {});
         }
 
-        /* FLUXO 1: Na chegada da chamada, registra chamada com imagem única e exibe gatilho sem abrir stream contínuo */
         window.addEventListener("portariaChamando", (e) => {
             const numDetectado = (e.detail && e.detail.numero)
                 ? e.detail.numero
@@ -2797,7 +2797,7 @@
             chamadaAtivaEmCurso = true;
             numeroChamadaPendente = numDetectado;
             registrarVisitaHistorico(numDetectado, true);
-            mostrarTelaEntradaAoVivo("Chamada recebida! Toque em <strong>Ver câmera ao vivo</strong> para iniciar o streaming contínuo.");
+            mostrarTelaEntradaAoVivo("Chamada recebida! Toque em <strong>Ver câmera ao vivo</strong> para iniciar o streaming contínuo por 1 minuto.");
 
             if (chamadaDelayTimeout) {
                 clearTimeout(chamadaDelayTimeout);
