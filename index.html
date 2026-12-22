@@ -1035,18 +1035,18 @@
         <button type="button" id="btnSalvarCadastroFinal" class="btn-principal" onclick="salvarCadastro()">Finalizar cadastro</button>
     </div>
 
-    <!-- TELA PRÉVIA DE ENTRADA: APARECE ANTES DO RESTANTE DA PORTARIA -->
+    <!-- TELA PRÉVIA DE ENTRADA: APARECE ANTES DO RESTANTE DA PORTARIA (SEM STREAMING CONTÍNUO AINDA) -->
     <div id="telaEntradaAoVivo" class="card">
         <h2>Portaria-cam</h2>
         <div class="entrada-unidade-pill" id="txtUnidadeEntrada">🏠 Unidade 100</div>
         <p class="subtitulo-etapa" id="txtSubtituloEntrada">
-            Toque em <strong>Ver câmera ao vivo</strong> para acessar o monitor da portaria e iniciar a visualização.
+            Toque em <strong>Ver câmera ao vivo</strong> para iniciar o streaming contínuo da portaria.
         </p>
         <button
             type="button"
             id="btnEntrarVerCameraAoVivo"
             class="btn-ver-camera-ao-vivo"
-            onclick="liberarAcessoPortariaPelaEntrada()"
+            onclick="iniciarStreamingAoVivoPeloBotao()"
         >📹 Ver câmera ao vivo</button>
         <div class="entrada-acoes-secundarias">
             <button type="button" class="btn-lista-alertas" onclick="abrirPaginaAlertas()">📋 Alertas recentes</button>
@@ -1054,7 +1054,7 @@
         </div>
     </div>
 
-    <!-- TELA COMPLETA DA PORTARIA: LIBERADA APÓS CLICAR EM "VER CÂMERA AO VIVO" -->
+    <!-- TELA COMPLETA DA PORTARIA: STREAMING CONTÍNUO ATIVO APENAS ENQUANTO O TIMER RODAR -->
     <div id="telaPortaria">
         <div class="topo-bar">
             <div class="info-unidade" id="txtIdentificacaoUnidade">
@@ -1215,6 +1215,7 @@
         let chamadaDelayTimeout = null;
         let chamadaAtivaEmCurso = false;
         let numeroChamadaPendente = null;
+        let streamingContinuoAtivo = false;
         let tempoRestante = TEMPO_ESPORADICA_SEGUNDOS;
         let ultimoFrameValido = "";
         let ultimoFrameId = null;
@@ -1270,6 +1271,7 @@
         });
 
         function exibirEtapaCadastro(idTela) {
+            encerrarStreamingContinuo();
             const etapas = ["telaInicioCadastro", "telaSelfieCadastro", "telaCadastro"];
             etapas.forEach((id) => {
                 const el = document.getElementById(id);
@@ -1461,6 +1463,30 @@
             exibirEtapaCadastro("telaCadastro");
         }
 
+        /* FLUXO 2: Desliga imediatamente o streaming contínuo (.off) ao encerrar ou zerar timer */
+        function encerrarStreamingContinuo() {
+            streamingContinuoAtivo = false;
+            renderEmAndamento = false;
+            try {
+                database.ref("camera/stream").off();
+            } catch (e) {}
+
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+
+            const statusTxt = document.getElementById("statusTxt");
+            const statusDot = document.getElementById("statusDot");
+            if (statusTxt) {
+                statusTxt.textContent = "Streaming encerrado";
+                statusTxt.style.color = "#94a3b8";
+            }
+            if (statusDot) {
+                statusDot.className = "status-dot";
+            }
+        }
+
         function limparTelaEncerrada() {
             const telaEncerrada = document.getElementById("telaEncerrada");
             const msgEl = document.getElementById("textoEncerramentoPrincipal");
@@ -1471,6 +1497,7 @@
         }
 
         function mostrarEncerramentoComBotaoAoVivo(tituloMsg, subMsg) {
+            encerrarStreamingContinuo();
             const telaEncerrada = document.getElementById("telaEncerrada");
             const msgEl = document.getElementById("textoEncerramentoPrincipal");
             const subEl = document.getElementById("textoEncerramentoSub");
@@ -1492,10 +1519,7 @@
                 return;
             }
 
-            if (timerInterval) {
-                clearInterval(timerInterval);
-                timerInterval = null;
-            }
+            encerrarStreamingContinuo();
             encerrarStreamSelfieCadastro();
             limparTelaEncerrada();
 
@@ -1511,25 +1535,21 @@
 
             const sub = document.getElementById("txtSubtituloEntrada");
             if (sub) {
-                sub.innerHTML = mensagemSubtitulo || "Toque em <strong>Ver câmera ao vivo</strong> para acessar o monitor da portaria e iniciar a visualização.";
+                sub.innerHTML = mensagemSubtitulo || "Toque em <strong>Ver câmera ao vivo</strong> para iniciar o streaming contínuo da portaria.";
             }
         }
 
-        function liberarAcessoPortariaPelaEntrada() {
+        /* FLUXO 2: Ativa o streaming contínuo apenas quando o usuário clica em "Ver câmera ao vivo" */
+        function iniciarStreamingAoVivoPeloBotao() {
             fecharBannerSobreposto();
-            const tel = numeroChamadaPendente || localStorage.getItem("telefoneAlvo") || "Chamada";
-            const foiChamada = chamadaAtivaEmCurso;
             numeroChamadaPendente = null;
-
-            abrirTelaLimpaComTimer(foiChamada ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
-            iniciarEscutaFirebase();
-            if (foiChamada) {
-                registrarVisitaHistorico(tel, true);
-            }
+            const duracao = chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS;
+            abrirTelaLimpaComTimer(duracao);
+            iniciarEscutaFirebaseContinuo();
         }
 
         function retornarParaTelaEntradaAoVivo() {
-            mostrarTelaEntradaAoVivo("Toque em <strong>Ver câmera ao vivo</strong> para abrir novamente a transmissão da portaria.");
+            mostrarTelaEntradaAoVivo("Toque em <strong>Ver câmera ao vivo</strong> para iniciar o streaming contínuo da portaria.");
         }
 
         function configurarEventosAudio() {
@@ -1681,7 +1701,7 @@
             if (destinoBannerAtual === "alertas") {
                 abrirPaginaAlertas();
             } else {
-                mostrarTelaEntradaAoVivo("Chamada recebida na portaria. Toque em <strong>Ver câmera ao vivo</strong> para acessar.");
+                mostrarTelaEntradaAoVivo("Chamada recebida na portaria. Toque em <strong>Ver câmera ao vivo</strong> para iniciar o streaming contínuo.");
             }
         }
 
@@ -1799,6 +1819,7 @@
         }
 
         function abrirPaginaAlertas() {
+            encerrarStreamingContinuo();
             limparTelaEncerrada();
             document.getElementById("telaInicioCadastro").style.display = "none";
             document.getElementById("telaSelfieCadastro").style.display = "none";
@@ -1924,7 +1945,7 @@
 
         function obterMiniaturaAtual() {
             const frameImg = document.getElementById("frameImg");
-            if (frameImg && ehImagemValida(frameImg.src)) {
+            if (streamingContinuoAtivo && frameImg && ehImagemValida(frameImg.src)) {
                 return frameImg.src.trim();
             }
             if (ehImagemValida(ultimoFrameValido)) {
@@ -2144,30 +2165,27 @@
             }
         }
 
-        function buscarMiniaturaNoStream() {
+        /* FLUXO 1: Busca imagem única (.once) sem abrir assinatura contínua */
+        function buscarMiniaturaUnicaNoStream() {
             return new Promise((resolve) => {
-                const atual = obterMiniaturaAtual();
-                if (atual) {
-                    resolve(atual);
-                    return;
-                }
-
                 let resolvido = false;
                 const timeout = setTimeout(() => {
                     if (!resolvido) {
                         resolvido = true;
                         resolve(obterMiniaturaAtual());
                     }
-                }, 2000);
+                }, 2500);
 
                 database.ref("camera/stream").once("value", (snapshot) => {
                     if (resolvido) return;
                     const resolvida = resolverImagemDoNo(snapshot.val());
+                    resolvido = true;
+                    clearTimeout(timeout);
                     if (resolvida && ehImagemValida(resolvida)) {
                         ultimoFrameValido = resolvida;
-                        resolvido = true;
-                        clearTimeout(timeout);
-                        resolve(ultimoFrameValido);
+                        resolve(resolvida);
+                    } else {
+                        resolve(obterMiniaturaAtual());
                     }
                 }).catch(() => {
                     if (!resolvido) {
@@ -2238,7 +2256,7 @@
                 const cpf = localStorage.getItem("cpfMorador") || "";
                 const telefone = localStorage.getItem("telefoneAlvo") || "";
                 const agora = new Date();
-                const imagemBruta = await buscarMiniaturaNoStream();
+                const imagemBruta = await buscarMiniaturaUnicaNoStream();
                 const imagemCompacta = await compactarImagemAlerta(imagemBruta);
 
                 const solicitacao = {
@@ -2301,7 +2319,7 @@
                             const extraNum = event && event.notification && event.notification.extra && event.notification.extra.numero;
                             numeroChamadaPendente = extraNum || localStorage.getItem("telefoneAlvo") || "Chamada";
                             chamadaAtivaEmCurso = true;
-                            mostrarTelaEntradaAoVivo("Chamada recebida! Toque em <strong>Ver câmera ao vivo</strong> para acessar a transmissão.");
+                            mostrarTelaEntradaAoVivo("Chamada recebida! Toque em <strong>Ver câmera ao vivo</strong> para iniciar o streaming contínuo.");
                         });
                     }
                     return;
@@ -2380,7 +2398,7 @@
                     window.focus();
                     fecharBannerSobreposto();
                     numeroChamadaPendente = numeroChamada;
-                    mostrarTelaEntradaAoVivo("Chamada recebida! Toque em <strong>Ver câmera ao vivo</strong> para acessar a transmissão.");
+                    mostrarTelaEntradaAoVivo("Chamada recebida! Toque em <strong>Ver câmera ao vivo</strong> para iniciar o streaming contínuo.");
                     notif.close();
                 };
             }
@@ -2539,7 +2557,7 @@
                 }
                 chamadaAtivaEmCurso = false;
                 numeroChamadaPendente = null;
-                if (timerInterval) clearInterval(timerInterval);
+                encerrarStreamingContinuo();
                 pararToqueUnicoPortariacam();
                 encerrarStreamSelfieCadastro();
                 await limparBannerMaximo();
@@ -2565,7 +2583,7 @@
             }
             chamadaAtivaEmCurso = false;
             numeroChamadaPendente = null;
-            if (timerInterval) clearInterval(timerInterval);
+            encerrarStreamingContinuo();
             pararToqueUnicoPortariacam();
             encerrarStreamSelfieCadastro();
             await limparBannerMaximo();
@@ -2609,8 +2627,7 @@
                 }
 
                 if (tempoRestante <= 0) {
-                    clearInterval(timerInterval);
-                    timerInterval = null;
+                    encerrarStreamingContinuo();
                     chamadaAtivaEmCurso = false;
                     pararToqueUnicoPortariacam();
                     await limparBannerMaximo();
@@ -2620,14 +2637,25 @@
             }, 1000);
         }
 
-        function iniciarEscutaFirebase() {
+        /* FLUXO 2: Assinatura contínua (.on) ativa somente após clique em "Ver câmera ao vivo" */
+        function iniciarEscutaFirebaseContinuo() {
             const frameImg = document.getElementById("frameImg");
             const statusTxt = document.getElementById("statusTxt");
             const statusDot = document.getElementById("statusDot");
 
-            database.ref("camera/stream").off();
+            encerrarStreamingContinuo();
+            streamingContinuoAtivo = true;
+
+            if (statusTxt) {
+                statusTxt.textContent = "Aguardando sinal da câmera...";
+                statusTxt.style.color = "#fbbf24";
+            }
+            if (statusDot) {
+                statusDot.className = "status-dot";
+            }
+
             database.ref("camera/stream").on("value", (snapshot) => {
-                if (renderEmAndamento) return;
+                if (!streamingContinuoAtivo || renderEmAndamento) return;
 
                 const raw = snapshot.val();
                 const alvo = extrairAlvoStream(raw);
@@ -2640,21 +2668,27 @@
                 renderEmAndamento = true;
                 requestAnimationFrame(() => {
                     try {
+                        if (!streamingContinuoAtivo) return;
                         const resolvida = resolverImagemDoNo(raw);
                         if (resolvida && ehImagemValida(resolvida)) {
                             ultimoFrameId = frameId || Date.now();
                             ultimoFrameValido = resolvida;
-                            frameImg.src = ultimoFrameValido;
-                            frameImg.style.display = "block";
-                            statusTxt.textContent = "Transmissão Ativa (Ao Vivo)";
-                            statusTxt.style.color = "#10b981";
-                            statusDot.className = "status-dot online";
+                            if (frameImg) {
+                                frameImg.src = ultimoFrameValido;
+                                frameImg.style.display = "block";
+                            }
+                            if (statusTxt) {
+                                statusTxt.textContent = "Transmissão Ativa (Ao Vivo)";
+                                statusTxt.style.color = "#10b981";
+                            }
+                            if (statusDot) {
+                                statusDot.className = "status-dot online";
+                            }
 
                             processarFrameParaCapturaChamada(ultimoFrameValido);
-                        } else if (!ehImagemValida(ultimoFrameValido)) {
+                        } else if (!ehImagemValida(ultimoFrameValido) && statusTxt) {
                             statusTxt.textContent = "Aguardando sinal da câmera...";
                             statusTxt.style.color = "#fbbf24";
-                            statusDot.className = "status-dot";
                         }
                     } finally {
                         renderEmAndamento = false;
@@ -2662,12 +2696,17 @@
                 });
             }, () => {
                 renderEmAndamento = false;
-                statusTxt.textContent = "Erro ao conectar ao stream";
-                statusTxt.style.color = "#fb7185";
-                statusDot.className = "status-dot";
+                if (statusTxt) {
+                    statusTxt.textContent = "Erro ao conectar ao stream";
+                    statusTxt.style.color = "#fb7185";
+                }
+                if (statusDot) {
+                    statusDot.className = "status-dot";
+                }
             });
         }
 
+        /* FLUXO 1: Captura imagem única (.once) na chegada da chamada/notificação para validar rosto */
         async function registrarVisitaHistorico(telefoneChegando, temChamadaAtiva, opcoes = {}) {
             if (!temChamadaAtiva) {
                 return;
@@ -2685,12 +2724,12 @@
             }
             ultimaChaveHistoricoChamada = { chave: chaveEvento, ts: agoraMs };
 
-            const imagemBruta = await buscarMiniaturaNoStream();
-            const avaliacaoInicial = ehImagemValida(imagemBruta)
-                ? await avaliarCandidatoRosto(imagemBruta)
+            const imagemUnica = await buscarMiniaturaUnicaNoStream();
+            const avaliacaoInicial = ehImagemValida(imagemUnica)
+                ? await avaliarCandidatoRosto(imagemUnica)
                 : { temRosto: false, pontuacao: 0 };
-            const miniaturaLimpa = ehImagemValida(imagemBruta)
-                ? await montarMiniaturaChamadaComRodape(imagemBruta, avaliacaoInicial.temRosto)
+            const miniaturaLimpa = ehImagemValida(imagemUnica)
+                ? await montarMiniaturaChamadaComRodape(imagemUnica, avaliacaoInicial.temRosto)
                 : "";
             const chaveCasa = chaveCasaOriginal(unidadeAlvo);
 
@@ -2749,6 +2788,7 @@
             }).catch(() => {});
         }
 
+        /* FLUXO 1: Na chegada da chamada, registra chamada com imagem única e exibe gatilho sem abrir stream contínuo */
         window.addEventListener("portariaChamando", (e) => {
             const numDetectado = (e.detail && e.detail.numero)
                 ? e.detail.numero
@@ -2756,7 +2796,8 @@
 
             chamadaAtivaEmCurso = true;
             numeroChamadaPendente = numDetectado;
-            mostrarTelaEntradaAoVivo("Chamada recebida! Toque em <strong>Ver câmera ao vivo</strong> para acessar a transmissão.");
+            registrarVisitaHistorico(numDetectado, true);
+            mostrarTelaEntradaAoVivo("Chamada recebida! Toque em <strong>Ver câmera ao vivo</strong> para iniciar o streaming contínuo.");
 
             if (chamadaDelayTimeout) {
                 clearTimeout(chamadaDelayTimeout);
