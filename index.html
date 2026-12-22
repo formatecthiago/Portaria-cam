@@ -293,6 +293,35 @@
 
         .btn-principal:active:not(:disabled) { transform: scale(0.98); }
 
+        #telaEntradaAoVivo {
+            display: none;
+            width: 100%;
+            max-width: 410px;
+        }
+
+        .entrada-unidade-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: #38bdf8;
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            margin-bottom: 14px;
+        }
+
+        .entrada-acoes-secundarias {
+            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
         #telaPortaria {
             display: none;
             width: 100%;
@@ -558,36 +587,6 @@
         }
         .btn-fechar-x:active { transform: scale(0.92); }
 
-        .btn-ver-camera-ao-vivo {
-            display: none;
-            width: 100%;
-            padding: 15px 16px;
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            color: #ffffff;
-            border: none;
-            border-radius: 14px;
-            font-size: 1rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            cursor: pointer;
-            box-shadow: 0 10px 24px rgba(16, 185, 129, 0.35);
-            animation: pulsarBotaoVivo 1.4s infinite alternate;
-        }
-
-        .btn-ver-camera-ao-vivo.visivel {
-            display: block;
-        }
-
-        .btn-ver-camera-ao-vivo:active {
-            transform: scale(0.98);
-        }
-
-        @keyframes pulsarBotaoVivo {
-            from { box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3); }
-            to { box-shadow: 0 14px 30px rgba(16, 185, 129, 0.6); }
-        }
-
         .video-card {
             width: 100%;
             background: rgba(30, 41, 59, 0.72);
@@ -803,6 +802,32 @@
             line-height: 1.4;
         }
 
+        .btn-ver-camera-ao-vivo {
+            display: block;
+            width: 100%;
+            padding: 15px 16px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(16, 185, 129, 0.35);
+            animation: pulsarBotaoVivo 1.4s infinite alternate;
+        }
+
+        .btn-ver-camera-ao-vivo:active {
+            transform: scale(0.98);
+        }
+
+        @keyframes pulsarBotaoVivo {
+            from { box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3); }
+            to { box-shadow: 0 14px 30px rgba(16, 185, 129, 0.6); }
+        }
+
         .modal-alerta-overlay {
             display: none;
             position: fixed;
@@ -1010,6 +1035,26 @@
         <button type="button" id="btnSalvarCadastroFinal" class="btn-principal" onclick="salvarCadastro()">Finalizar cadastro</button>
     </div>
 
+    <!-- TELA PRÉVIA DE ENTRADA: APARECE ANTES DO RESTANTE DA PORTARIA -->
+    <div id="telaEntradaAoVivo" class="card">
+        <h2>Portaria-cam</h2>
+        <div class="entrada-unidade-pill" id="txtUnidadeEntrada">🏠 Unidade 100</div>
+        <p class="subtitulo-etapa" id="txtSubtituloEntrada">
+            Toque em <strong>Ver câmera ao vivo</strong> para acessar o monitor da portaria e iniciar a visualização.
+        </p>
+        <button
+            type="button"
+            id="btnEntrarVerCameraAoVivo"
+            class="btn-ver-camera-ao-vivo"
+            onclick="liberarAcessoPortariaPelaEntrada()"
+        >📹 Ver câmera ao vivo</button>
+        <div class="entrada-acoes-secundarias">
+            <button type="button" class="btn-lista-alertas" onclick="abrirPaginaAlertas()">📋 Alertas recentes</button>
+            <button type="button" class="btn-redefinir" onclick="redefinirConfiguracao()">⚙️ Redefinir Configurações</button>
+        </div>
+    </div>
+
+    <!-- TELA COMPLETA DA PORTARIA: LIBERADA APÓS CLICAR EM "VER CÂMERA AO VIVO" -->
     <div id="telaPortaria">
         <div class="topo-bar">
             <div class="info-unidade" id="txtIdentificacaoUnidade">
@@ -1034,13 +1079,6 @@
                 >✕</button>
             </div>
         </div>
-
-        <button
-            type="button"
-            id="btnVerCameraAoVivo"
-            class="btn-ver-camera-ao-vivo visivel"
-            onclick="retornarParaCameraAoVivo()"
-        >📹 Ver câmera ao vivo</button>
 
         <div class="video-card">
             <div class="video-wrapper">
@@ -1093,8 +1131,8 @@
             <button
                 type="button"
                 id="btnVerCameraAoVivoEncerrada"
-                class="btn-ver-camera-ao-vivo visivel"
-                onclick="retornarParaCameraAoVivo()"
+                class="btn-ver-camera-ao-vivo"
+                onclick="retornarParaTelaEntradaAoVivo()"
             >📹 Ver câmera ao vivo</button>
         </div>
     </div>
@@ -1176,6 +1214,7 @@
         let notificacaoRenovacaoInterval = null;
         let chamadaDelayTimeout = null;
         let chamadaAtivaEmCurso = false;
+        let numeroChamadaPendente = null;
         let tempoRestante = TEMPO_ESPORADICA_SEGUNDOS;
         let ultimoFrameValido = "";
         let ultimoFrameId = null;
@@ -1236,6 +1275,7 @@
                 const el = document.getElementById(id);
                 if (el) el.style.display = (id === idTela) ? "block" : "none";
             });
+            document.getElementById("telaEntradaAoVivo").style.display = "none";
             document.getElementById("telaPortaria").style.display = "none";
             document.getElementById("telaAlertasRecentes").style.display = "none";
             limparTelaEncerrada();
@@ -1435,6 +1475,7 @@
             const msgEl = document.getElementById("textoEncerramentoPrincipal");
             const subEl = document.getElementById("textoEncerramentoSub");
 
+            document.getElementById("telaEntradaAoVivo").style.display = "none";
             document.getElementById("telaPortaria").style.display = "none";
             document.getElementById("telaAlertasRecentes").style.display = "none";
 
@@ -1443,15 +1484,52 @@
             if (telaEncerrada) telaEncerrada.style.display = "flex";
         }
 
-        function retornarParaCameraAoVivo() {
+        function mostrarTelaEntradaAoVivo(mensagemSubtitulo) {
+            const unidadeSalva = localStorage.getItem("unidadeAlvo");
+            const telSalvo = localStorage.getItem("telefoneAlvo");
+            if (!unidadeSalva || !telSalvo) {
+                exibirEtapaCadastro("telaInicioCadastro");
+                return;
+            }
+
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            encerrarStreamSelfieCadastro();
             limparTelaEncerrada();
+
+            document.getElementById("telaInicioCadastro").style.display = "none";
+            document.getElementById("telaSelfieCadastro").style.display = "none";
+            document.getElementById("telaCadastro").style.display = "none";
+            document.getElementById("telaPortaria").style.display = "none";
+            document.getElementById("telaAlertasRecentes").style.display = "none";
+            document.getElementById("telaEntradaAoVivo").style.display = "block";
+
+            const pill = document.getElementById("txtUnidadeEntrada");
+            if (pill) pill.textContent = `🏠 ${unidadeSalva}`;
+
+            const sub = document.getElementById("txtSubtituloEntrada");
+            if (sub) {
+                sub.innerHTML = mensagemSubtitulo || "Toque em <strong>Ver câmera ao vivo</strong> para acessar o monitor da portaria e iniciar a visualização.";
+            }
+        }
+
+        function liberarAcessoPortariaPelaEntrada() {
             fecharBannerSobreposto();
-            const tel = localStorage.getItem("telefoneAlvo") || "Chamada";
-            abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
+            const tel = numeroChamadaPendente || localStorage.getItem("telefoneAlvo") || "Chamada";
+            const foiChamada = chamadaAtivaEmCurso;
+            numeroChamadaPendente = null;
+
+            abrirTelaLimpaComTimer(foiChamada ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
             iniciarEscutaFirebase();
-            if (chamadaAtivaEmCurso) {
+            if (foiChamada) {
                 registrarVisitaHistorico(tel, true);
             }
+        }
+
+        function retornarParaTelaEntradaAoVivo() {
+            mostrarTelaEntradaAoVivo("Toque em <strong>Ver câmera ao vivo</strong> para abrir novamente a transmissão da portaria.");
         }
 
         function configurarEventosAudio() {
@@ -1603,10 +1681,7 @@
             if (destinoBannerAtual === "alertas") {
                 abrirPaginaAlertas();
             } else {
-                const tel = localStorage.getItem("telefoneAlvo") || "Chamada";
-                abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
-                iniciarEscutaFirebase();
-                registrarVisitaHistorico(tel, true);
+                mostrarTelaEntradaAoVivo("Chamada recebida na portaria. Toque em <strong>Ver câmera ao vivo</strong> para acessar.");
             }
         }
 
@@ -1728,6 +1803,7 @@
             document.getElementById("telaInicioCadastro").style.display = "none";
             document.getElementById("telaSelfieCadastro").style.display = "none";
             document.getElementById("telaCadastro").style.display = "none";
+            document.getElementById("telaEntradaAoVivo").style.display = "none";
             document.getElementById("telaPortaria").style.display = "none";
             document.getElementById("telaAlertasRecentes").style.display = "flex";
             iniciarEscutaAlertasPublicadosInternos();
@@ -1736,7 +1812,7 @@
 
         function voltarParaTelaPortaria() {
             document.getElementById("telaAlertasRecentes").style.display = "none";
-            mostrarTelaPortaria();
+            mostrarTelaEntradaAoVivo();
         }
 
         function extrairAlvoStream(data) {
@@ -2220,13 +2296,12 @@
                         await localNotif.requestPermissions();
                     }
                     if (typeof localNotif.addListener === "function") {
-                        localNotif.addListener("localNotificationActionPerformed", () => {
+                        localNotif.addListener("localNotificationActionPerformed", (event) => {
                             fecharBannerSobreposto();
-                            const tel = localStorage.getItem("telefoneAlvo") || "Chamada";
+                            const extraNum = event && event.notification && event.notification.extra && event.notification.extra.numero;
+                            numeroChamadaPendente = extraNum || localStorage.getItem("telefoneAlvo") || "Chamada";
                             chamadaAtivaEmCurso = true;
-                            abrirTelaLimpaComTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
-                            iniciarEscutaFirebase();
-                            registrarVisitaHistorico(tel, true);
+                            mostrarTelaEntradaAoVivo("Chamada recebida! Toque em <strong>Ver câmera ao vivo</strong> para acessar a transmissão.");
                         });
                     }
                     return;
@@ -2250,10 +2325,10 @@
             document.getElementById("telaInicioCadastro").style.display = "none";
             document.getElementById("telaSelfieCadastro").style.display = "none";
             document.getElementById("telaCadastro").style.display = "none";
+            document.getElementById("telaEntradaAoVivo").style.display = "none";
             document.getElementById("telaAlertasRecentes").style.display = "none";
             document.getElementById("telaPortaria").style.display = "flex";
             atualizarTituloUnidade(unidadeSalva);
-            iniciarEscutaFirebase();
         }
 
         function abrirTelaLimpaComTimer(segundos) {
@@ -2304,9 +2379,8 @@
                 notif.onclick = () => {
                     window.focus();
                     fecharBannerSobreposto();
-                    abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
-                    iniciarEscutaFirebase();
-                    registrarVisitaHistorico(numeroChamada, true);
+                    numeroChamadaPendente = numeroChamada;
+                    mostrarTelaEntradaAoVivo("Chamada recebida! Toque em <strong>Ver câmera ao vivo</strong> para acessar a transmissão.");
                     notif.close();
                 };
             }
@@ -2347,8 +2421,7 @@
             const telSalvo = localStorage.getItem("telefoneAlvo");
 
             if (unidadeSalva && telSalvo) {
-                abrirTelaLimpaComTimer(chamadaAtivaEmCurso ? TEMPO_POS_CHAMADA_SEGUNDOS : TEMPO_ESPORADICA_SEGUNDOS);
-                iniciarEscutaFirebase();
+                mostrarTelaEntradaAoVivo();
             } else {
                 exibirEtapaCadastro("telaInicioCadastro");
             }
@@ -2465,6 +2538,7 @@
                     chamadaDelayTimeout = null;
                 }
                 chamadaAtivaEmCurso = false;
+                numeroChamadaPendente = null;
                 if (timerInterval) clearInterval(timerInterval);
                 pararToqueUnicoPortariacam();
                 encerrarStreamSelfieCadastro();
@@ -2490,6 +2564,7 @@
                 chamadaDelayTimeout = null;
             }
             chamadaAtivaEmCurso = false;
+            numeroChamadaPendente = null;
             if (timerInterval) clearInterval(timerInterval);
             pararToqueUnicoPortariacam();
             encerrarStreamSelfieCadastro();
@@ -2508,6 +2583,7 @@
                 console.log("Erro ao fechar app:", e);
             }
 
+            document.getElementById("telaEntradaAoVivo").style.display = "none";
             document.getElementById("telaPortaria").style.display = "none";
             document.getElementById("telaAlertasRecentes").style.display = "none";
             mostrarEncerramentoComBotaoAoVivo("Aplicativo Encerrado", "Toque abaixo para abrir a câmera ao vivo.");
@@ -2679,9 +2755,8 @@
                 : (localStorage.getItem("telefoneAlvo") || "Chamada");
 
             chamadaAtivaEmCurso = true;
-            abrirTelaLimpaComTimer(TEMPO_POS_CHAMADA_SEGUNDOS);
-            iniciarEscutaFirebase();
-            registrarVisitaHistorico(numDetectado, true);
+            numeroChamadaPendente = numDetectado;
+            mostrarTelaEntradaAoVivo("Chamada recebida! Toque em <strong>Ver câmera ao vivo</strong> para acessar a transmissão.");
 
             if (chamadaDelayTimeout) {
                 clearTimeout(chamadaDelayTimeout);
