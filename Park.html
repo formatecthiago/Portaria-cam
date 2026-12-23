@@ -213,7 +213,6 @@
       box-shadow: 0 0 12px rgba(255, 22, 228, 0.45);
     }
 
-    /* Banner Vermelho Retangular de Aviso Alimentar (Compacto) */
     .red-bucket-banner {
       display: flex;
       align-items: center;
@@ -245,7 +244,6 @@
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
     }
 
-    /* Mini Cards de Crianças Já Cadastradas */
     .saved-kids-box {
       background: rgba(14, 9, 29, 0.48);
       border: 1px solid rgba(255, 209, 92, 0.42);
@@ -526,26 +524,68 @@
       margin-top: 2px;
     }
 
+    /* Card principal da criança selecionada na tela do responsável com foto ampliada */
     .session-kid-hero {
-      background: rgba(14, 9, 29, 0.52);
-      border-radius: 16px;
-      padding: 14px;
+      background: rgba(14, 9, 29, 0.56);
+      border-radius: 18px;
+      padding: clamp(16px, 4vw, 22px);
       text-align: center;
       border: 2px solid var(--accent-yellow);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .session-kid-hero.state-finalizando {
+      border-color: #fde047;
+      background: rgba(234, 179, 8, 0.16);
+    }
+
+    .session-kid-hero.state-finalizada {
+      border-color: #ffffff;
+      background: rgba(255, 255, 255, 0.14);
     }
 
     .session-kid-hero img {
-      width: clamp(82px, 24vw, 108px);
-      height: clamp(82px, 24vw, 108px);
+      width: clamp(132px, 42vw, 186px);
+      height: clamp(132px, 42vw, 186px);
       border-radius: 50%;
       object-fit: cover;
-      border: 3px solid var(--primary-neon);
-      margin-bottom: 8px;
+      border: 4px solid var(--primary-neon);
+      margin-bottom: 12px;
       background: rgba(30, 27, 48, 0.55);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .kid-status-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .badge-ativa {
+      background: rgba(34, 197, 94, 0.22);
+      color: #4ade80;
+      border: 1px solid #4ade80;
+    }
+
+    .badge-finalizando {
+      background: rgba(234, 179, 8, 0.28);
+      color: #fde047;
+      border: 1px solid #fde047;
+    }
+
+    .badge-finalizada {
+      background: rgba(255, 255, 255, 0.92);
+      color: #0e091d;
+      border: 1px solid #ffffff;
     }
 
     .timer-box {
@@ -565,89 +605,6 @@
       font-weight: 900;
       color: var(--neon-green);
       font-size: clamp(1.05rem, 3.2vw, 1.25rem);
-    }
-
-    .responsible-bar {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.22);
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .responsible-name-wrap {
-      min-width: 0;
-      flex: 1 1 auto;
-    }
-
-    .btn-contact-pill {
-      background: linear-gradient(135deg, #22c55e, #15803d);
-      color: #ffffff;
-      border: 1px solid #86efac;
-      border-radius: 10px;
-      padding: 8px 14px;
-      font-size: 0.76rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .call-panel {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 14px;
-      background: rgba(14, 9, 29, 0.58);
-      border: 1px solid var(--primary-neon);
-      display: none;
-    }
-
-    .call-panel.open {
-      display: block;
-    }
-
-    .call-child-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 10px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.06);
-      margin-bottom: 8px;
-    }
-
-    .call-btns {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .btn-mini {
-      padding: 8px 10px;
-      border: none;
-      border-radius: 10px;
-      font-size: 0.72rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-
-    .btn-call-kid {
-      background: var(--accent-yellow);
-      color: #0e091d;
-    }
-
-    .btn-end-kid {
-      background: #ef4444;
-      color: #ffffff;
     }
 
     .staff-topbar {
@@ -681,40 +638,6 @@
       flex-shrink: 0;
     }
 
-    .monitor-urgent-banner {
-      display: none;
-      background: linear-gradient(135deg, rgba(220, 38, 38, 0.92), rgba(153, 27, 27, 0.95));
-      border: 2px solid var(--accent-yellow);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 14px;
-      box-shadow: 0 8px 24px rgba(220, 38, 38, 0.5);
-    }
-
-    .monitor-urgent-banner.active {
-      display: block;
-    }
-
-    .urgent-title {
-      font-size: 0.85rem;
-      font-weight: 900;
-      color: var(--accent-yellow);
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      margin-bottom: 8px;
-    }
-
-    .urgent-item-text {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: #ffffff;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: rgba(0, 0, 0, 0.28);
-      margin-bottom: 6px;
-      cursor: pointer;
-    }
-
     .section-box {
       background: rgba(14, 9, 29, 0.48);
       border: 1px solid rgba(255, 255, 255, 0.16);
@@ -726,75 +649,52 @@
     .text-list {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
       margin-top: 8px;
     }
 
     .text-row {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: clamp(0.76rem, 2.2vw, 0.84rem);
-      font-weight: 700;
-      line-height: 1.38;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: clamp(0.76rem, 2.2vw, 0.85rem);
+      font-weight: 800;
+      line-height: 1.4;
       cursor: pointer;
       word-break: break-word;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
     .text-row:hover {
-      background: rgba(255, 22, 228, 0.16);
-      border-color: var(--primary-neon);
+      transform: translateY(-1px);
     }
 
-    .status-verde {
-      color: #4ade80;
-      border-left: 4px solid #22c55e;
+    /* Card / Linha Verde: Ativa */
+    .card-verde {
+      background: rgba(22, 101, 52, 0.42);
+      border: 1.5px solid #4ade80;
+      color: #dcfce7;
     }
 
-    .status-amarela {
-      color: #fde047;
-      border-left: 4px solid #eab308;
+    /* Card / Linha Amarela: Finalizando */
+    .card-amarela {
+      background: rgba(161, 98, 7, 0.46);
+      border: 1.5px solid #fde047;
+      color: #fef9c3;
     }
 
-    .status-cinza {
-      color: #cbd5e1;
-      border-left: 4px solid #94a3b8;
-    }
-
-    .filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 8px 0 10px;
-      font-size: 0.76rem;
-      font-weight: 800;
-    }
-
-    .filter-chk {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      background: rgba(255, 255, 255, 0.06);
-      padding: 6px 10px;
-      border-radius: 10px;
-    }
-
-    .filter-chk input {
-      width: 16px;
-      height: 16px;
-      margin: 0;
+    /* Card / Linha Branca: Finalizada (exibida apenas na pesquisa, sem timer) */
+    .card-branca {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      color: #0e091d;
     }
 
     .empty-msg {
       font-size: 0.78rem;
-      color: rgba(255, 255, 255, 0.65);
+      color: rgba(255, 255, 255, 0.68);
       padding: 8px 4px;
     }
 
-    /* Overlay Detalhe / Ações de Contato */
     .detail-overlay {
       display: none;
       position: fixed;
@@ -848,8 +748,8 @@
     }
 
     .detail-photo-item img {
-      width: clamp(92px, 26vw, 112px);
-      height: clamp(92px, 26vw, 112px);
+      width: clamp(92px, 26vw, 114px);
+      height: clamp(92px, 26vw, 114px);
       object-fit: cover;
       border-radius: 14px;
       border: 2px solid var(--primary-neon);
@@ -884,7 +784,7 @@
       text-decoration: none;
       padding: 13px 14px;
       border-radius: 12px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -1067,7 +967,6 @@
         </div>
       </div>
 
-      <!-- Mini Cards de Crianças Já Cadastradas para Conferência e Check-in Rápido -->
       <div id="saved-kids-section" class="saved-kids-box" style="display:none;">
         <div class="saved-kids-title">Crianças Já Cadastradas (Toque p/ selecionar e fazer Check-in)</div>
         <div id="saved-kids-grid" class="saved-kids-grid"></div>
@@ -1163,8 +1062,8 @@
   <section id="screen-home" class="screen">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-        <h2 style="margin:0; font-size:1.15rem; color:#fff;">Sessão Ativa</h2>
-        <span style="font-size:0.72rem; color:var(--neon-green); font-weight:900; letter-spacing:1px;">● EM ANDAMENTO</span>
+        <h2 style="margin:0; font-size:1.15rem; color:#fff;">Minhas Crianças</h2>
+        <span style="font-size:0.72rem; color:var(--neon-green); font-weight:900; letter-spacing:1px;">● SESSÃO ATIVA</span>
       </div>
 
       <div class="red-bucket-banner" role="alert">
@@ -1182,10 +1081,11 @@
 
       <div id="home-child-roster" class="children-roster"></div>
 
-      <div class="session-kid-hero">
+      <div id="session-kid-hero" class="session-kid-hero">
         <img id="home-kid-photo" src="" alt="Criança" />
-        <strong id="home-kid-name" style="color:var(--accent-yellow); font-size:1rem;"></strong>
-        <span id="home-kid-time" style="font-size:0.76rem; color:var(--text-white); font-weight:600; margin-top:2px;"></span>
+        <strong id="home-kid-name" style="color:var(--accent-yellow); font-size:1.12rem;"></strong>
+        <span id="home-kid-time" style="font-size:0.78rem; color:var(--text-white); font-weight:600; margin-top:3px;"></span>
+        <span id="home-kid-status-badge" class="kid-status-badge badge-ativa">ATIVA</span>
       </div>
 
       <div class="timer-box">
@@ -1194,23 +1094,6 @@
           <div id="home-kid-pkg" style="font-size:0.82rem; font-weight:800; color:var(--primary-neon);"></div>
         </div>
         <div class="timer-value" id="home-countdown">00:00</div>
-      </div>
-
-      <div class="responsible-bar">
-        <div class="responsible-name-wrap">
-          <span>Responsável: <strong id="home-parent-name" style="color:#fff;"></strong></span>
-        </div>
-        <button type="button" class="btn-contact-pill" onclick="openContactSheet()">
-          Contato
-        </button>
-      </div>
-
-      <button type="button" class="btn btn-call-action" onclick="toggleCallPanel()">
-        📣 Chamar Criança / Encerrar
-      </button>
-
-      <div id="call-panel" class="call-panel">
-        <div id="call-children-list"></div>
       </div>
 
       <button type="button" class="btn btn-outline" onclick="addAnotherChild()">
@@ -1231,27 +1114,15 @@
         <button type="button" class="btn-logout-small" onclick="logoutStaff()">Sair</button>
       </div>
 
-      <div id="monitor-urgent-banner" class="monitor-urgent-banner" role="alert">
-        <div class="urgent-title">🚨 ALERTA: ENCERRAMENTO SOLICITADO PELO RESPONSÁVEL</div>
-        <div id="monitor-urgent-list"></div>
+      <div class="section-box">
+        <h3>🔎 Pesquisar Histórico de Crianças</h3>
+        <input type="text" id="monitor-search-input" placeholder="Digite o nome da criança para buscar no histórico..." oninput="renderMonitorLists()" />
+        <div id="monitor-history-results" class="text-list"></div>
       </div>
 
       <div class="section-box">
-        <h3>⏱ Últimas 10 (Até 5 Minutos Finais)</h3>
-        <div id="monitor-last10-list" class="text-list"></div>
-      </div>
-
-      <div class="section-box">
-        <h3>🔎 Pesquisar Criança (Dia Atual)</h3>
-        <input type="text" id="monitor-search-input" placeholder="Digite o nome da criança..." oninput="renderMonitorLists()" />
-
-        <h3 style="margin-top:14px;">🟢 Crianças Ativas no Momento</h3>
+        <h3>🟢 Ativas e 🟡 Finalizando (Aguardando Admin)</h3>
         <div id="monitor-active-list" class="text-list"></div>
-
-        <div id="monitor-search-inactive-wrap" style="display:none; margin-top:12px;">
-          <h3>⚪ Encontradas na Busca (Inativas Hoje)</h3>
-          <div id="monitor-search-inactive-list" class="text-list"></div>
-        </div>
       </div>
     </div>
   </section>
@@ -1268,27 +1139,13 @@
       </div>
 
       <div class="section-box">
-        <h3>🔎 Pesquisa Global de Criança</h3>
-        <input type="text" id="admin-search-input" placeholder="Pesquisar nome da criança (em andamento ou já saiu)..." oninput="renderAdminLists()" />
+        <h3>🔎 Pesquisa de Crianças (Ativas, Finalizando e Finalizadas)</h3>
+        <input type="text" id="admin-search-input" placeholder="Pesquisar nome da criança..." oninput="renderAdminLists()" />
         <div id="admin-search-results" class="text-list"></div>
       </div>
 
       <div class="section-box">
-        <h3>📋 Crianças (Verde Ativas • Amarela Finalizando • Cinza Inativas)</h3>
-        <div class="filter-bar">
-          <label class="filter-chk">
-            <input type="checkbox" id="chk-filter-verde" checked onchange="renderAdminLists()" />
-            <span style="color:#4ade80;">Verde (Ativas)</span>
-          </label>
-          <label class="filter-chk">
-            <input type="checkbox" id="chk-filter-amarela" checked onchange="renderAdminLists()" />
-            <span style="color:#fde047;">Amarela (Finalizando)</span>
-          </label>
-          <label class="filter-chk">
-            <input type="checkbox" id="chk-filter-cinza" onchange="renderAdminLists()" />
-            <span style="color:#cbd5e1;">Cinza (Inativas)</span>
-          </label>
-        </div>
+        <h3>🟢 Ativas e 🟡 Finalizando</h3>
         <div id="admin-children-list" class="text-list"></div>
       </div>
 
@@ -1301,7 +1158,7 @@
 
 </div>
 
-<!-- OVERLAY DE DETALHE COMPLETO / SELETOR DE CONTATO -->
+<!-- OVERLAY DE DETALHE COMPLETO / CONTATO -->
 <div id="detail-overlay" class="detail-overlay" onclick="handleOverlayBackdropClick(event)">
   <div class="detail-card" id="detail-card-content"></div>
 </div>
@@ -1313,7 +1170,7 @@
 
   const ADMIN_USER = "admin";
   const ADMIN_MASTER_PASS_COMPACT = "172812@#";
-  const LOCAL_STORAGE_KEY = "vila_trampolim_persistent_v1";
+  const LOCAL_STORAGE_KEY = "vila_trampolim_persistent_v2";
 
   function normalizePasswordCode(pw) {
     return String(pw || "").replace(/\s+/g, "");
@@ -1321,7 +1178,8 @@
 
   function sanitizePhoneForTel(rawPhone) {
     const digits = String(rawPhone || "").replace(/\D+/g, "");
-    return digits ? `+55${digits.startsWith("55") ? digits.slice(2) : digits}` : "";
+    if (!digits) return "";
+    return `+55${digits.startsWith("55") ? digits.slice(2) : digits}`;
   }
 
   function sanitizePhoneForWa(rawPhone) {
@@ -1331,7 +1189,6 @@
     return digits;
   }
 
-  // Configuração PWA embutida (Manifest + Service Worker)
   (function setupPwaBase() {
     try {
       const manifestObj = {
@@ -1343,16 +1200,8 @@
         background_color: "#0e091d",
         theme_color: "#0e091d",
         icons: [
-          {
-            src: "trampolim.png",
-            sizes: "192x192",
-            type: "image/png"
-          },
-          {
-            src: "trampolim.png",
-            sizes: "512x512",
-            type: "image/png"
-          }
+          { src: "trampolim.png", sizes: "192x192", type: "image/png" },
+          { src: "trampolim.png", sizes: "512x512", type: "image/png" }
         ]
       };
       const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/json" });
@@ -1362,12 +1211,8 @@
 
       if ("serviceWorker" in navigator) {
         const swCode = `
-          self.addEventListener("install", (event) => {
-            self.skipWaiting();
-          });
-          self.addEventListener("activate", (event) => {
-            event.waitUntil(self.clients.claim());
-          });
+          self.addEventListener("install", (event) => { self.skipWaiting(); });
+          self.addEventListener("activate", (event) => { event.waitUntil(self.clients.claim()); });
           self.addEventListener("fetch", (event) => {
             event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
           });
@@ -1376,9 +1221,7 @@
         const swUrl = URL.createObjectURL(swBlob);
         navigator.serviceWorker.register(swUrl).catch(() => {});
       }
-    } catch (e) {
-      // ignora em contextos sem suporte
-    }
+    } catch (e) {}
   })();
 
   let database = null;
@@ -1435,8 +1278,20 @@
     return `${y}-${m}-${day}`;
   }
 
+  function formatHoraAtual(ts = Date.now()) {
+    return new Date(ts).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  }
+
   function normalizeCpf(val) {
     return String(val || "").replace(/\D+/g, "");
+  }
+
+  // Estados válidos de status: "ATIVA", "FINALIZANDO", "FINALIZADA"
+  function normalizeStatusParque(rec) {
+    const st = String(rec?.statusParque || "").toUpperCase();
+    if (st === "FINALIZADA" || st === "INATIVA") return "FINALIZADA";
+    if (st === "FINALIZANDO") return "FINALIZANDO";
+    return "ATIVA";
   }
 
   const sessionState = {
@@ -1493,9 +1348,7 @@
         activeChildIndex: sessionState.activeChildIndex
       };
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(snapshot));
-    } catch (e) {
-      // ignora erro de armazenamento
-    }
+    } catch (e) {}
   }
 
   function restoreLocalSessionSnapshot() {
@@ -1508,19 +1361,20 @@
       sessionState.parent = { ...sessionState.parent, ...(snap.parent || {}) };
       sessionState.registeredKidsCatalog = Array.isArray(snap.registeredKidsCatalog) ? snap.registeredKidsCatalog : [];
       if (Array.isArray(snap.children) && snap.children.length > 0) {
-        sessionState.children = snap.children;
-        sessionState.activeChildIndex = snap.activeChildIndex || 0;
-        sessionState.hasActiveSession = snap.children.some(
-          c => c.statusParque !== "INATIVA" && c.chamadoStatus !== "ENCERRANDO"
+        sessionState.children = snap.children.map(c => ({
+          ...c,
+          statusParque: normalizeStatusParque(c)
+        }));
+        sessionState.activeChildIndex = Math.min(snap.activeChildIndex || 0, sessionState.children.length - 1);
+        sessionState.hasActiveSession = sessionState.children.some(
+          c => normalizeStatusParque(c) !== "FINALIZADA"
         );
         sessionState.children.forEach(c => {
           upsertLocalChildRecord(c);
           rememberKidInCatalog(c);
         });
       }
-    } catch (e) {
-      // ignora erro de parse
-    }
+    } catch (e) {}
   }
 
   function seedDefaultMonitorExample() {
@@ -1541,24 +1395,49 @@
   }
   seedDefaultMonitorExample();
 
+  function belongsToCurrentParent(rec) {
+    if (!rec) return false;
+    if (rec.sessaoId && rec.sessaoId === sessionState.sessionId) return true;
+    const myCpf = normalizeCpf(sessionState.parent.cpf);
+    const recCpf = normalizeCpf(rec.responsavelCpf);
+    return Boolean(myCpf && recCpf && myCpf === recCpf);
+  }
+
   function upsertLocalChildRecord(rec) {
-    const idx = sessionState.allChildrenRecords.findIndex(r => r.id === rec.id);
+    const normalized = {
+      ...rec,
+      statusParque: normalizeStatusParque(rec)
+    };
+    const idx = sessionState.allChildrenRecords.findIndex(r => r.id === normalized.id);
     if (idx >= 0) {
-      sessionState.allChildrenRecords[idx] = { ...sessionState.allChildrenRecords[idx], ...rec };
+      sessionState.allChildrenRecords[idx] = { ...sessionState.allChildrenRecords[idx], ...normalized };
     } else {
-      sessionState.allChildrenRecords.push(rec);
+      sessionState.allChildrenRecords.push(normalized);
+    }
+
+    if (belongsToCurrentParent(normalized)) {
+      const localIdx = sessionState.children.findIndex(c => c.id === normalized.id);
+      if (localIdx >= 0) {
+        sessionState.children[localIdx] = { ...sessionState.children[localIdx], ...normalized };
+      } else {
+        sessionState.children.push(normalized);
+      }
     }
   }
 
   function syncChildToCloud(rec) {
-    rememberKidInCatalog(rec);
-    upsertLocalChildRecord(rec);
+    const normalized = {
+      ...rec,
+      statusParque: normalizeStatusParque(rec)
+    };
+    rememberKidInCatalog(normalized);
+    upsertLocalChildRecord(normalized);
     persistLocalSessionSnapshot();
     updateSessionButtonState();
-    if (!database || !rec.id) return;
-    const dia = rec.diaKey || getTodayKey();
-    database.ref(`vila_trampolim/registros_diarios/${dia}/${rec.id}`).set(rec).catch(() => {});
-    database.ref(`vila_trampolim/todos_registros/${rec.id}`).set(rec).catch(() => {});
+    if (!database || !normalized.id) return;
+    const dia = normalized.diaKey || getTodayKey();
+    database.ref(`vila_trampolim/registros_diarios/${dia}/${normalized.id}`).set(normalized).catch(() => {});
+    database.ref(`vila_trampolim/todos_registros/${normalized.id}`).set(normalized).catch(() => {});
   }
 
   function syncMonitorToCloud(mon) {
@@ -1582,13 +1461,17 @@
         Object.values(val).forEach(rec => {
           if (rec && rec.id) {
             upsertLocalChildRecord(rec);
-            if (rec.sessaoId === sessionState.sessionId && !sessionState.children.some(c => c.id === rec.id)) {
-              sessionState.children.push(rec);
+            if (belongsToCurrentParent(rec)) {
               rememberKidInCatalog(rec);
             }
           }
         });
+        persistLocalSessionSnapshot();
         updateSessionButtonState();
+        if (document.getElementById("screen-home")?.classList.contains("active")) {
+          renderChildRoster();
+          updateHomeSelectedChildView();
+        }
         renderMonitorLists();
         renderAdminLists();
       }
@@ -1625,9 +1508,7 @@
   }
 
   function hasOpenActiveSession() {
-    return sessionState.children.some(
-      c => c.statusParque !== "INATIVA" && c.chamadoStatus !== "ENCERRANDO"
-    );
+    return sessionState.children.some(c => normalizeStatusParque(c) !== "FINALIZADA");
   }
 
   function isParentAlreadyRegistered() {
@@ -1654,36 +1535,6 @@
     updateSessionButtonState();
     if (!hasOpenActiveSession()) return;
     openHomeScreen();
-  }
-
-  function openContactSheet() {
-    const rawPhone = sessionState.parent.whatsapp || "";
-    const telHref = sanitizePhoneForTel(rawPhone);
-    const waDigits = sanitizePhoneForWa(rawPhone);
-    const waHref = waDigits ? `https://wa.me/${waDigits}` : "";
-
-    const overlay = document.getElementById("detail-overlay");
-    const card = document.getElementById("detail-card-content");
-
-    const callMarkup = telHref
-      ? `<a class="contact-choice-link contact-call-btn" href="tel:${telHref}">📞 Fazer Chamada</a>`
-      : `<div class="empty-msg">Telefone não informado</div>`;
-
-    const waMarkup = waHref
-      ? `<a class="contact-choice-link contact-wa-btn" href="${waHref}" target="_blank" rel="noopener noreferrer">💬 Abrir WhatsApp</a>`
-      : `<div class="empty-msg">WhatsApp não informado</div>`;
-
-    card.innerHTML = `
-      <button type="button" class="btn-close-x" onclick="closeDetailOverlay()">✕</button>
-      <h3>Contato do Responsável</h3>
-      <div class="detail-info-line"><strong>Nome:</strong> ${sessionState.parent.name || "Responsável"}</div>
-      <div class="action-row-2">
-        ${callMarkup}
-        ${waMarkup}
-      </div>
-    `;
-
-    overlay.classList.add("active");
   }
 
   function renderSavedKidsMiniCards() {
@@ -1975,15 +1826,9 @@
     return `${mins}:${secs}`;
   }
 
-  function formatElapsedMMSS(child) {
-    if (!child || !child.startTimestamp) return "00:00";
-    const endRef = child.saiuEm || Date.now();
-    return formatSecondsMMSS(Math.max(0, Math.floor((endRef - child.startTimestamp) / 1000)));
-  }
-
   function getRemainingSeconds(child) {
     if (!child || !child.endTimestamp) return 0;
-    if (child.statusParque === "INATIVA" || child.chamadoStatus === "ENCERRANDO") return 0;
+    if (normalizeStatusParque(child) !== "ATIVA") return 0;
     return Math.max(0, Math.floor((child.endTimestamp - Date.now()) / 1000));
   }
 
@@ -2009,8 +1854,7 @@
     }
 
     const nowMs = Date.now();
-    const now = new Date(nowMs);
-    const horaFormatada = now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    const horaFormatada = formatHoraAtual(nowMs);
     const childId = "CRIANCA_" + (sessionState.children.length + 1) + "_" + nowMs;
     const duracaoMinutos = parseMinutesFromText(cPackage);
 
@@ -2032,10 +1876,8 @@
       responsavelEmergencia: sessionState.parent.emergency,
       responsavelFotoBase64: sessionState.parent.photoBase64,
       entradaHora: horaFormatada,
+      saidaHora: "",
       statusParque: "ATIVA",
-      chamadoStatus: "ATIVO",
-      chamadoMsg: "Brincando normalmente",
-      encerramentoSolicitado: false,
       saiuEm: null
     };
 
@@ -2093,105 +1935,60 @@
     roster.innerHTML = "";
 
     sessionState.children.forEach((child, idx) => {
+      const st = normalizeStatusParque(child);
       const card = document.createElement("div");
       card.className = "child-roster-card" + (idx === sessionState.activeChildIndex ? " active" : "");
       card.onclick = () => selectHomeChild(idx);
 
       const firstName = child.nome.split(" ")[0];
-      const remTime = (child.statusParque === "INATIVA" || child.chamadoStatus === "ENCERRANDO")
-        ? "ENCERRADO"
-        : formatSecondsMMSS(getRemainingSeconds(child));
+      let liveLabel = formatSecondsMMSS(getRemainingSeconds(child));
+      if (st === "FINALIZANDO") liveLabel = "FINALIZANDO";
+      if (st === "FINALIZADA") liveLabel = "FINALIZADA";
 
       card.innerHTML = `
         <span class="roster-name">${firstName}</span>
-        <span class="roster-live-time" id="roster-time-${child.id}">${remTime}</span>
+        <span class="roster-live-time" id="roster-time-${child.id}">${liveLabel}</span>
       `;
       roster.appendChild(card);
     });
   }
 
-  function toggleCallPanel() {
-    const panel = document.getElementById("call-panel");
-    panel.classList.toggle("open");
-    if (panel.classList.contains("open")) {
-      renderCallChildrenList();
-    }
-  }
-
-  function renderCallChildrenList() {
-    const list = document.getElementById("call-children-list");
-    list.innerHTML = "";
-
-    sessionState.children.forEach((child, idx) => {
-      const row = document.createElement("div");
-      row.className = "call-child-row";
-      row.innerHTML = `
-        <div class="call-child-info">
-          <strong>${child.nome}</strong>
-          <span id="call-status-${child.id}" style="display:block; font-size:0.74rem; color:var(--text-muted);">${child.chamadoMsg}</span>
-        </div>
-        <div class="call-btns">
-          <button type="button" class="btn-mini btn-call-kid" onclick="triggerChildAlert(${idx}, 'CHAMANDO')">Chamar</button>
-          <button type="button" class="btn-mini btn-end-kid" onclick="triggerChildAlert(${idx}, 'ENCERRANDO')">Encerrar</button>
-        </div>
-      `;
-      list.appendChild(row);
-    });
-  }
-
-  function triggerChildAlert(idx, tipo) {
-    const child = sessionState.children[idx];
+  function updateHomeSelectedChildView() {
+    const child = sessionState.children[sessionState.activeChildIndex];
     if (!child) return;
+    const st = normalizeStatusParque(child);
 
-    const respNome = sessionState.parent.name || "Responsável";
-    const primeiroNome = child.nome.split(" ")[0];
+    const heroEl = document.getElementById("session-kid-hero");
+    heroEl.classList.remove("state-finalizando", "state-finalizada");
+    if (st === "FINALIZANDO") heroEl.classList.add("state-finalizando");
+    if (st === "FINALIZADA") heroEl.classList.add("state-finalizada");
 
-    if (tipo === "CHAMANDO") {
-      child.chamadoStatus = "CHAMANDO";
-      child.chamadoMsg = `Responsável (${respNome}) chamando ${primeiroNome} para o monitor`;
+    document.getElementById("home-kid-photo").src = ehImagemValida(child.fotoBase64) ? child.fotoBase64 : "";
+    document.getElementById("home-kid-name").innerText = child.nome;
+
+    const badgeEl = document.getElementById("home-kid-status-badge");
+    if (st === "ATIVA") {
+      badgeEl.className = "kid-status-badge badge-ativa";
+      badgeEl.innerText = "ATIVA";
+      document.getElementById("home-kid-time").innerText = `Entrada: ${child.entradaHora || "-"}`;
+      document.getElementById("home-kid-pkg").innerText = `Tempo: ${child.pacote || "-"}`;
+    } else if (st === "FINALIZANDO") {
+      badgeEl.className = "kid-status-badge badge-finalizando";
+      badgeEl.innerText = "FINALIZANDO";
+      document.getElementById("home-kid-time").innerText = `Entrada: ${child.entradaHora || "-"} • Retirada iniciada`;
+      document.getElementById("home-kid-pkg").innerText = "Aguardando confirmação final do admin";
     } else {
-      child.chamadoStatus = "ENCERRANDO";
-      child.encerramentoSolicitado = true;
-      child.endTimestamp = Date.now();
-      if (child.statusParque === "ATIVA") {
-        child.statusParque = "FINALIZANDO";
-      }
-      child.chamadoMsg = `Responsável (${respNome}) solicitou encerramento imediato de ${primeiroNome}`;
+      badgeEl.className = "kid-status-badge badge-finalizada";
+      badgeEl.innerText = "FINALIZADA";
+      document.getElementById("home-kid-time").innerText = `Entrada: ${child.entradaHora || "-"} • Saída: ${child.saidaHora || "-"}`;
+      document.getElementById("home-kid-pkg").innerText = "Sessão encerrada";
     }
-
-    const statusEl = document.getElementById(`call-status-${child.id}`);
-    if (statusEl) statusEl.innerText = child.chamadoMsg;
-
-    syncChildToCloud(child);
-
-    if (database) {
-      database.ref(`vila_trampolim/chamados/${child.id}`).set({
-        sessaoId: sessionState.sessionId,
-        criancaId: child.id,
-        nomeCrianca: child.nome,
-        responsavel: respNome,
-        whatsappResponsavel: sessionState.parent.whatsapp,
-        tipo,
-        mensagem: child.chamadoMsg,
-        timestamp: Date.now()
-      }).catch(() => {});
-    }
-
-    refreshAllTimers();
-    renderMonitorLists();
-    renderAdminLists();
   }
 
   function openHomeScreen() {
     if (!sessionState.children.length) return;
-
-    document.getElementById("home-parent-name").innerText = sessionState.parent.name || "Responsável";
-
     renderChildRoster();
     selectHomeChild(sessionState.activeChildIndex);
-    if (document.getElementById("call-panel").classList.contains("open")) {
-      renderCallChildrenList();
-    }
     startRealtimeSync();
     showScreen("screen-home");
   }
@@ -2206,11 +2003,7 @@
       el.classList.toggle("active", i === idx);
     });
 
-    document.getElementById("home-kid-photo").src = ehImagemValida(child.fotoBase64) ? child.fotoBase64 : "";
-    document.getElementById("home-kid-name").innerText = child.nome.split(" ")[0];
-    document.getElementById("home-kid-time").innerText = `Entrada: ${child.entradaHora}`;
-    document.getElementById("home-kid-pkg").innerText = `Tempo: ${child.pacote}`;
-
+    updateHomeSelectedChildView();
     refreshAllTimers();
   }
 
@@ -2221,89 +2014,75 @@
     clockEl.innerText = `Turno: ${sessionState.monitorShift} • ${agora.toLocaleDateString("pt-BR")} às ${agora.toLocaleTimeString("pt-BR")}`;
   }
 
+  function formatFinishedCardText(c) {
+    const entrada = c.entradaHora || "-";
+    const saida = c.saidaHora || formatHoraAtual(c.saiuEm || Date.now());
+    return `${c.nome} • Entrada: ${entrada} • Saída: ${saida}`;
+  }
+
   function renderMonitorLists() {
-    const hoje = getTodayKey();
     const query = (document.getElementById("monitor-search-input")?.value || "").trim().toLowerCase();
 
-    const registrosHoje = sessionState.allChildrenRecords.filter(c => (c.diaKey || hoje) === hoje);
-    const ativasHoje = registrosHoje.filter(c => c.statusParque === "ATIVA" && c.chamadoStatus !== "ENCERRANDO");
-    const encerramentoSolicitado = registrosHoje.filter(c =>
-      c.encerramentoSolicitado || (c.chamadoStatus === "ENCERRANDO" && c.statusParque !== "INATIVA")
-    );
-
-    const urgentBanner = document.getElementById("monitor-urgent-banner");
-    const urgentList = document.getElementById("monitor-urgent-list");
-    if (urgentBanner && urgentList) {
-      if (encerramentoSolicitado.length > 0) {
-        urgentBanner.classList.add("active");
-        urgentList.innerHTML = encerramentoSolicitado.map(c => `
-          <div class="urgent-item-text" onclick="openChildDetailModal('${c.id}')">
-            ${c.nome} • Responsável: ${c.responsavelNome || "-"} • Entrada: ${c.entradaHora || "-"} (Toque p/ ficha)
-          </div>
-        `).join("");
-      } else {
-        urgentBanner.classList.remove("active");
-        urgentList.innerHTML = "";
-      }
-    }
-
-    const last10El = document.getElementById("monitor-last10-list");
-    if (last10El) {
-      const proximas5Min = ativasHoje
-        .map(c => ({ child: c, rem: getRemainingSeconds(c) }))
-        .filter(item => item.rem <= 300)
-        .sort((a, b) => a.rem - b.rem)
-        .slice(0, 10);
-
-      if (!proximas5Min.length) {
-        last10El.innerHTML = `<div class="empty-msg">Nenhuma criança ativa nos últimos 5 minutos no momento.</div>`;
-      } else {
-        last10El.innerHTML = proximas5Min.map(({ child, rem }) => `
-          <div class="text-row status-verde" onclick="openChildDetailModal('${child.id}')">
-            ${child.nome} • Restante: ${formatSecondsMMSS(rem)} • Cadastro: ${formatElapsedMMSS(child)}
-          </div>
-        `).join("");
-      }
-    }
-
+    // Lista principal do monitor: apenas ATIVAS (verde) e FINALIZANDO (amarelo)
     const activeEl = document.getElementById("monitor-active-list");
     if (activeEl) {
-      const filtradasAtivas = query
-        ? ativasHoje.filter(c => (c.nome || "").toLowerCase().includes(query))
-        : ativasHoje;
+      const listaPrincipal = sessionState.allChildrenRecords.filter(c => {
+        const st = normalizeStatusParque(c);
+        return st === "ATIVA" || st === "FINALIZANDO";
+      });
 
-      if (!filtradasAtivas.length) {
-        activeEl.innerHTML = `<div class="empty-msg">Nenhuma criança ativa no momento.</div>`;
+      if (!listaPrincipal.length) {
+        activeEl.innerHTML = `<div class="empty-msg">Nenhuma criança ativa ou finalizando no momento.</div>`;
       } else {
-        activeEl.innerHTML = filtradasAtivas.map(c => `
-          <div class="text-row status-verde" onclick="openChildDetailModal('${c.id}')">
-            ${c.nome} • ${c.idade || "-"} • Restante: ${formatSecondsMMSS(getRemainingSeconds(c))} • Cadastro: ${formatElapsedMMSS(c)}
-          </div>
-        `).join("");
+        activeEl.innerHTML = listaPrincipal.map(c => {
+          const st = normalizeStatusParque(c);
+          if (st === "FINALIZANDO") {
+            return `
+              <div class="text-row card-amarela" onclick="openChildDetailModal('${c.id}')">
+                ${c.nome} • FINALIZANDO (Aguardando Admin) • Entrada: ${c.entradaHora || "-"}
+              </div>
+            `;
+          }
+          return `
+            <div class="text-row card-verde" onclick="openChildDetailModal('${c.id}')">
+              ${c.nome} • ${c.idade || "-"} • Restante: ${formatSecondsMMSS(getRemainingSeconds(c))} • Entrada: ${c.entradaHora || "-"}
+            </div>
+          `;
+        }).join("");
       }
     }
 
-    const inactiveWrap = document.getElementById("monitor-search-inactive-wrap");
-    const inactiveList = document.getElementById("monitor-search-inactive-list");
-    if (inactiveWrap && inactiveList) {
+    // Pesquisa de histórico: só aparece quando há busca digitada; finalizadas ficam em card BRANCO sem timer
+    const historyEl = document.getElementById("monitor-history-results");
+    if (historyEl) {
       if (!query) {
-        inactiveWrap.style.display = "none";
-        inactiveList.innerHTML = "";
+        historyEl.innerHTML = `<div class="empty-msg">Digite um nome para pesquisar no histórico (ativas, finalizando e finalizadas).</div>`;
       } else {
-        const inativasHoje = registrosHoje.filter(c =>
-          (c.statusParque === "INATIVA" || c.statusParque === "FINALIZANDO") &&
+        const matches = sessionState.allChildrenRecords.filter(c =>
           (c.nome || "").toLowerCase().includes(query)
         );
-        inactiveWrap.style.display = "block";
-        if (!inativasHoje.length) {
-          inactiveList.innerHTML = `<div class="empty-msg">Nenhuma criança finalizada/inativa encontrada hoje com esse nome.</div>`;
+        if (!matches.length) {
+          historyEl.innerHTML = `<div class="empty-msg">Nenhum registro encontrado na pesquisa.</div>`;
         } else {
-          inactiveList.innerHTML = inativasHoje.map(c => {
-            const cls = c.statusParque === "FINALIZANDO" ? "status-amarela" : "status-cinza";
-            const rotulo = c.statusParque === "FINALIZANDO" ? "FINALIZANDO" : "INATIVA";
+          historyEl.innerHTML = matches.map(c => {
+            const st = normalizeStatusParque(c);
+            if (st === "FINALIZADA") {
+              return `
+                <div class="text-row card-branca" onclick="openChildDetailModal('${c.id}')">
+                  ${formatFinishedCardText(c)}
+                </div>
+              `;
+            }
+            if (st === "FINALIZANDO") {
+              return `
+                <div class="text-row card-amarela" onclick="openChildDetailModal('${c.id}')">
+                  ${c.nome} • FINALIZANDO • Entrada: ${c.entradaHora || "-"}
+                </div>
+              `;
+            }
             return `
-              <div class="text-row ${cls}" onclick="openChildDetailModal('${c.id}')">
-                ${c.nome} • ${rotulo} • Cadastro: ${formatElapsedMMSS(c)}
+              <div class="text-row card-verde" onclick="openChildDetailModal('${c.id}')">
+                ${c.nome} • ATIVA • Restante: ${formatSecondsMMSS(getRemainingSeconds(c))} • Entrada: ${c.entradaHora || "-"}
               </div>
             `;
           }).join("");
@@ -2312,64 +2091,81 @@
     }
   }
 
-  function formatChildRowForAdmin(c) {
-    const status = c.statusParque || "ATIVA";
-    let cls = "status-verde";
-    let label = "ATIVA";
-    let tempoInfo = `Restante: ${formatSecondsMMSS(getRemainingSeconds(c))} • Tempo de cadastro: ${formatElapsedMMSS(c)}`;
-
-    if (status === "FINALIZANDO") {
-      cls = "status-amarela";
-      label = "FINALIZANDO";
-      tempoInfo = `Restante: ${formatSecondsMMSS(getRemainingSeconds(c))} • Tempo de cadastro: ${formatElapsedMMSS(c)}`;
-    } else if (status === "INATIVA") {
-      cls = "status-cinza";
-      label = "INATIVA";
-      tempoInfo = `Tempo de cadastro: ${formatElapsedMMSS(c)} • Já saiu`;
-    }
-
-    return `<div class="text-row ${cls}" onclick="openChildDetailModal('${c.id}')">${c.nome} • ${label} • ${tempoInfo}</div>`;
-  }
-
   function renderAdminLists() {
-    const searchEl = document.getElementById("admin-search-results");
     const query = (document.getElementById("admin-search-input")?.value || "").trim().toLowerCase();
 
+    // Pesquisa do admin: busca em ativas, finalizando e finalizadas (finalizadas em BRANCO sem timer)
+    const searchEl = document.getElementById("admin-search-results");
     if (searchEl) {
       if (!query) {
-        searchEl.innerHTML = `<div class="empty-msg">Digite um nome para buscar em crianças ativas e já encerradas.</div>`;
+        searchEl.innerHTML = `<div class="empty-msg">Digite um nome para buscar crianças ativas, finalizando ou finalizadas.</div>`;
       } else {
-        const matches = sessionState.allChildrenRecords.filter(c => (c.nome || "").toLowerCase().includes(query));
-        searchEl.innerHTML = matches.length
-          ? matches.map(formatChildRowForAdmin).join("")
-          : `<div class="empty-msg">Nenhuma criança encontrada.</div>`;
+        const matches = sessionState.allChildrenRecords.filter(c =>
+          (c.nome || "").toLowerCase().includes(query)
+        );
+        if (!matches.length) {
+          searchEl.innerHTML = `<div class="empty-msg">Nenhuma criança encontrada.</div>`;
+        } else {
+          searchEl.innerHTML = matches.map(c => {
+            const st = normalizeStatusParque(c);
+            if (st === "FINALIZADA") {
+              return `
+                <div class="text-row card-branca" onclick="openChildDetailModal('${c.id}')">
+                  ${formatFinishedCardText(c)}
+                </div>
+              `;
+            }
+            if (st === "FINALIZANDO") {
+              return `
+                <div class="text-row card-amarela" onclick="openChildDetailModal('${c.id}')">
+                  ${c.nome} • FINALIZANDO • Entrada: ${c.entradaHora || "-"}
+                </div>
+              `;
+            }
+            return `
+              <div class="text-row card-verde" onclick="openChildDetailModal('${c.id}')">
+                ${c.nome} • ATIVA • Restante: ${formatSecondsMMSS(getRemainingSeconds(c))} • Entrada: ${c.entradaHora || "-"}
+              </div>
+            `;
+          }).join("");
+        }
       }
     }
 
-    const showVerde = Boolean(document.getElementById("chk-filter-verde")?.checked);
-    const showAmarela = Boolean(document.getElementById("chk-filter-amarela")?.checked);
-    const showCinza = Boolean(document.getElementById("chk-filter-cinza")?.checked);
-
+    // Lista principal do admin: apenas ATIVAS (verde) e FINALIZANDO (amarelo)
     const adminListEl = document.getElementById("admin-children-list");
     if (adminListEl) {
-      const filtradas = sessionState.allChildrenRecords.filter(c => {
-        const st = c.statusParque || "ATIVA";
-        if (st === "ATIVA" && showVerde) return true;
-        if (st === "FINALIZANDO" && showAmarela) return true;
-        if (st === "INATIVA" && showCinza) return true;
-        return false;
+      const listaPrincipal = sessionState.allChildrenRecords.filter(c => {
+        const st = normalizeStatusParque(c);
+        return st === "ATIVA" || st === "FINALIZANDO";
       });
 
-      adminListEl.innerHTML = filtradas.length
-        ? filtradas.map(formatChildRowForAdmin).join("")
-        : `<div class="empty-msg">Nenhuma criança corresponde aos filtros selecionados.</div>`;
+      if (!listaPrincipal.length) {
+        adminListEl.innerHTML = `<div class="empty-msg">Nenhuma criança ativa ou finalizando no momento.</div>`;
+      } else {
+        adminListEl.innerHTML = listaPrincipal.map(c => {
+          const st = normalizeStatusParque(c);
+          if (st === "FINALIZANDO") {
+            return `
+              <div class="text-row card-amarela" onclick="openChildDetailModal('${c.id}')">
+                ${c.nome} • FINALIZANDO (Clique p/ Finalizar) • Entrada: ${c.entradaHora || "-"}
+              </div>
+            `;
+          }
+          return `
+            <div class="text-row card-verde" onclick="openChildDetailModal('${c.id}')">
+              ${c.nome} • ATIVA • Restante: ${formatSecondsMMSS(getRemainingSeconds(c))} • Entrada: ${c.entradaHora || "-"}
+            </div>
+          `;
+        }).join("");
+      }
     }
 
     const monListEl = document.getElementById("admin-monitors-list");
     if (monListEl) {
       monListEl.innerHTML = sessionState.monitorsList.length
         ? sessionState.monitorsList.map(m => `
-            <div class="text-row" onclick="openMonitorDetailModal('${m.cpfKey}')">
+            <div class="text-row card-verde" onclick="openMonitorDetailModal('${m.cpfKey}')">
               Monitor ${m.nome} • CPF ${m.cpfDisplay || m.cpfKey} • Status: ${m.status}
             </div>
           `).join("")
@@ -2381,6 +2177,7 @@
     const child = sessionState.allChildrenRecords.find(c => c.id === childId);
     if (!child) return;
 
+    const st = normalizeStatusParque(child);
     const overlay = document.getElementById("detail-overlay");
     const card = document.getElementById("detail-card-content");
 
@@ -2391,51 +2188,92 @@
       ? `<div class="detail-photo-item"><img src="${child.responsavelFotoBase64}" alt="Responsável"><span>Responsável</span></div>`
       : "";
 
+    const telHref = sanitizePhoneForTel(child.responsavelWhatsapp || "");
+    const waDigits = sanitizePhoneForWa(child.responsavelWhatsapp || "");
+    const waHref = waDigits ? `https://wa.me/${waDigits}` : "";
+
+    const contactMarkup = `
+      <div class="action-row-2">
+        ${telHref ? `<a class="contact-choice-link contact-call-btn" href="tel:${telHref}">📞 Fazer Chamada</a>` : `<div class="empty-msg">Sem telefone</div>`}
+        ${waHref ? `<a class="contact-choice-link contact-wa-btn" href="${waHref}" target="_blank" rel="noopener noreferrer">💬 Abrir WhatsApp</a>` : `<div class="empty-msg">Sem WhatsApp</div>`}
+      </div>
+    `;
+
+    let actionButtonsHtml = "";
+    if (sessionState.staffRole === "monitor") {
+      if (st === "ATIVA") {
+        actionButtonsHtml = `
+          <button type="button" class="btn btn-primary" onclick="monitorStartFinishing('${child.id}')">
+            Finalizar Criança (Enviar p/ Admin)
+          </button>
+        `;
+      } else if (st === "FINALIZANDO") {
+        actionButtonsHtml = `
+          <div class="detail-info-line" style="margin-top:10px; color:#fde047;">
+            <strong>Status:</strong> Em FINALIZANDO — aguardando o administrador confirmar o encerramento definitivo.
+          </div>
+        `;
+      }
+    } else if (sessionState.staffRole === "admin") {
+      if (st === "FINALIZANDO" || st === "ATIVA") {
+        actionButtonsHtml = `
+          <button type="button" class="btn btn-primary" onclick="adminConfirmFinished('${child.id}')">
+            ✓ Confirmar Finalizado Definitivo
+          </button>
+        `;
+      }
+    }
+
+    const timingLine = st === "FINALIZADA"
+      ? `<div class="detail-info-line"><strong>Entrada:</strong> ${child.entradaHora || "-"} • <strong>Saída:</strong> ${child.saidaHora || "-"}</div>`
+      : `<div class="detail-info-line"><strong>Entrada:</strong> ${child.entradaHora || "-"} • <strong>Tempo Restante:</strong> ${formatSecondsMMSS(getRemainingSeconds(child))}</div>`;
+
     card.innerHTML = `
       <button type="button" class="btn-close-x" onclick="closeDetailOverlay()">✕</button>
       <h3>${child.nome}</h3>
       <div class="detail-photos">${kidPhotoHtml}${parentPhotoHtml}</div>
       <div class="detail-info-line"><strong>Idade:</strong> ${child.idade || "-"}</div>
-      <div class="detail-info-line"><strong>Status:</strong> ${child.statusParque || "ATIVA"}</div>
-      <div class="detail-info-line"><strong>Entrada:</strong> ${child.entradaHora || "-"} • <strong>Pacote:</strong> ${child.pacote || "-"}</div>
-      <div class="detail-info-line"><strong>Tempo Restante:</strong> ${formatSecondsMMSS(getRemainingSeconds(child))} • <strong>Tempo de Cadastro:</strong> ${formatElapsedMMSS(child)}</div>
-      <div class="detail-info-line"><strong>Responsável:</strong> ${child.responsavelNome || "-"} (${child.responsavelWhatsapp || "-"})</div>
+      <div class="detail-info-line"><strong>Status:</strong> ${st}</div>
+      ${timingLine}
+      <div class="detail-info-line"><strong>Responsável:</strong> ${child.responsavelNome || "-"}</div>
       <div class="detail-info-line"><strong>Autorizado Retirada:</strong> ${child.autorizadoRetirada || "-"}</div>
-      <div class="detail-info-line"><strong>Ocorrência / Chamado:</strong> ${child.chamadoMsg || "Normal"}</div>
-
-      <div class="action-row-2">
-        <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="changeChildParqueStatus('${child.id}', 'FINALIZANDO')">
-          Marcar Finalizando
-        </button>
-        <button type="button" class="btn btn-call-action" style="margin-top:0;" onclick="changeChildParqueStatus('${child.id}', 'INATIVA')">
-          Confirmar Saída (Inativa)
-        </button>
-      </div>
+      ${contactMarkup}
+      ${actionButtonsHtml}
     `;
 
     overlay.classList.add("active");
   }
 
-  function changeChildParqueStatus(childId, novoStatus) {
+  function monitorStartFinishing(childId) {
     const child = sessionState.allChildrenRecords.find(c => c.id === childId);
     if (!child) return;
-
-    child.statusParque = novoStatus;
-    if (novoStatus === "INATIVA") {
-      child.saiuEm = Date.now();
-      child.chamadoStatus = "ENCERRANDO";
-      child.chamadoMsg = "Saída confirmada (Inativa)";
-    } else if (novoStatus === "FINALIZANDO") {
-      child.chamadoMsg = "Finalizando no caixa";
-    }
-
-    const localChild = sessionState.children.find(c => c.id === childId);
-    if (localChild) Object.assign(localChild, child);
-
+    child.statusParque = "FINALIZANDO";
+    child.endTimestamp = Date.now();
     syncChildToCloud(child);
     renderMonitorLists();
     renderAdminLists();
+    if (document.getElementById("screen-home")?.classList.contains("active")) {
+      renderChildRoster();
+      updateHomeSelectedChildView();
+    }
     openChildDetailModal(childId);
+  }
+
+  function adminConfirmFinished(childId) {
+    const child = sessionState.allChildrenRecords.find(c => c.id === childId);
+    if (!child) return;
+    const nowMs = Date.now();
+    child.statusParque = "FINALIZADA";
+    child.saiuEm = nowMs;
+    child.saidaHora = formatHoraAtual(nowMs);
+    syncChildToCloud(child);
+    renderMonitorLists();
+    renderAdminLists();
+    if (document.getElementById("screen-home")?.classList.contains("active")) {
+      renderChildRoster();
+      updateHomeSelectedChildView();
+    }
+    closeDetailOverlay();
   }
 
   function openMonitorDetailModal(cpfKey) {
@@ -2514,21 +2352,30 @@
     updateSessionButtonState();
 
     sessionState.children.forEach((child) => {
-      const remSec = getRemainingSeconds(child);
+      const st = normalizeStatusParque(child);
       const rosterTimerEl = document.getElementById(`roster-time-${child.id}`);
       if (rosterTimerEl) {
-        rosterTimerEl.innerText = (child.statusParque === "INATIVA" || child.chamadoStatus === "ENCERRANDO")
-          ? "ENCERRADO"
-          : formatSecondsMMSS(remSec);
+        if (st === "FINALIZADA") {
+          rosterTimerEl.innerText = "FINALIZADA";
+        } else if (st === "FINALIZANDO") {
+          rosterTimerEl.innerText = "FINALIZANDO";
+        } else {
+          rosterTimerEl.innerText = formatSecondsMMSS(getRemainingSeconds(child));
+        }
       }
     });
 
     const activeChild = sessionState.children[sessionState.activeChildIndex];
     const mainTimerEl = document.getElementById("home-countdown");
     if (activeChild && mainTimerEl) {
-      mainTimerEl.innerText = (activeChild.statusParque === "INATIVA" || activeChild.chamadoStatus === "ENCERRANDO")
-        ? "ENCERRADO"
-        : formatSecondsMMSS(getRemainingSeconds(activeChild));
+      const st = normalizeStatusParque(activeChild);
+      if (st === "FINALIZADA") {
+        mainTimerEl.innerText = "ENCERRADO";
+      } else if (st === "FINALIZANDO") {
+        mainTimerEl.innerText = "FINALIZANDO";
+      } else {
+        mainTimerEl.innerText = formatSecondsMMSS(getRemainingSeconds(activeChild));
+      }
     }
 
     updateMonitorClock();
